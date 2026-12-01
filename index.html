@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'self' 'unsafe-inline' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夜神 · 高级编程圣殿 | 代码不眠 · 升阶成神</title>
+<meta name="description" content="夜神 NOCTURNE·DEV —— 深夜程序员的编程圣殿：28 种语言图鉴、算法可视化、在线编辑器、试炼答题、十阶等阶与成就奖励系统。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="夜神 NOCTURNE·DEV">
+<meta property="og:title" content="夜神 · 高级编程圣殿 | 代码不眠 · 升阶成神">
+<meta property="og:description" content="深夜程序员的编程圣殿：28 种语言图鉴、算法可视化、在线编辑器、试炼答题、十阶等阶与成就奖励系统。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="夜神 · 高级编程圣殿 | 代码不眠 · 升阶成神">
+<meta name="twitter:description" content="深夜程序员的编程圣殿：28 种语言图鉴、算法可视化、在线编辑器、试炼答题、十阶等阶与成就奖励系统。">
+<meta name="theme-color" content="#070818">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M23 16a8 8 0 1 1-9.7-7.9A10 10 0 1 0 26.4 19 8 8 0 0 1 23 16z' fill='%237c6cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">跳到主内容</a>
+<noscript><p class="noscript-warn">夜神圣殿需要启用 JavaScript 才能运行 —— 星空、编辑器、试炼、签到等全部功能均依赖 JS。当前 JS 已被禁用，仅能浏览静态文字。</p></noscript>
+
+<!-- ====== 导航 ====== -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#home">
+      <span class="brand-mark" aria-hidden="true">🌙</span>
+      <span class="brand-name">夜神 <em>NOCTURNE·DEV</em></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#languages">语言圣殿</a>
+      <a href="#algorithms">算法神域</a>
+      <a href="#quiz">试炼场</a>
+      <a href="#playground">在线编辑器</a>
+      <a href="#ranks">等阶之路</a>
+      <a href="#achievements">成就殿堂</a>
+    </nav>
+    <div class="nav-right">
+      <button type="button" class="checkin-btn" id="checkinBtn" title="每日签到 · 随机 XP">🌙 签到</button>
+      <button type="button" class="level-chip" id="levelChip" title="查看修行档案">
+        <span class="chip-lv" id="chipLv">Lv.1</span>
+        <span class="chip-meta">
+          <span class="chip-name" id="chipName">微光学徒</span>
+          <span class="chip-bar"><span class="chip-fill" id="chipFill"></span></span>
+          <span class="chip-xp" id="chipXp">0 / 60</span>
+        </span>
+      </button>
+      <a class="nav-cta" href="#playground">开始编码</a>
+    </div>
+    <button type="button" class="nav-burger" id="navBurger" aria-label="打开菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main-content">
+
+<!-- ====== Hero ====== -->
+<section class="hero" id="home">
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="hero-kicker">NOCTURNE · CODE TEMPLE</p>
+    <h1 class="hero-title">
+      <span class="grad">夜神</span><br>
+      代码不眠，<span class="grad">升阶成神</span>
+    </h1>
+    <p class="hero-sub">为深夜里的程序员而生的编程圣殿 —— 28 种语言图鉴、算法推演、试炼答题、在线编辑器，修行升阶，与星辰同在。</p>
+
+    <div class="hero-code" aria-label="代码示例">
+      <div class="code-head">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="code-title">night_god.ts</span>
+      </div>
+      <pre class="code-body"><code id="typeTarget"></code><span class="caret" id="caret" aria-hidden="true"></span></pre>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#quiz">进入试炼场 ⚔️</a>
+      <a class="btn btn-ghost" href="#languages">巡游语言圣殿</a>
+    </div>
+
+    <ul class="hero-stats">
+      <li><b data-count="28">0</b><span>种语言图鉴</span></li>
+      <li><b data-count="10">0</b><span>阶等阶之路</span></li>
+      <li><b data-count="12">0</b><span>枚成就徽章</span></li>
+      <li><b>∞</b><span>种创造可能</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ====== 语言圣殿 ====== -->
+<section class="section" id="languages">
+  <div class="section-head">
+    <p class="section-kicker">LANGUAGES</p>
+    <h2 class="section-title">语言圣殿</h2>
+    <p class="section-desc">二十八尊大神，各守一方天地。点选卡牌，收录图鉴可得 XP。</p>
+  </div>
+  <div class="filter-tabs" id="langFilter"></div>
+  <div class="lang-grid" id="langGrid"></div>
+</section>
+
+<!-- ====== 算法神域 ====== -->
+<section class="section section-alt" id="algorithms">
+  <div class="section-head">
+    <p class="section-kicker">ALGORITHMS</p>
+    <h2 class="section-title">算法神域</h2>
+    <p class="section-desc">观星者以柱状星轨推演排序之律 —— 选择算法，点亮夜空。升阶可解锁归并排序。</p>
+  </div>
+  <div class="algo-lab">
+    <div class="algo-controls">
+      <label class="field">
+        <span>算法</span>
+        <select id="algoSelect">
+          <option value="bubble">冒泡排序 · Bubble</option>
+          <option value="insertion">插入排序 · Insertion</option>
+          <option value="selection">选择排序 · Selection</option>
+          <option value="quick" selected>快速排序 · Quick</option>
+          <option value="merge" disabled>🔒 归并排序 · Lv.3 解锁</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>星轨数量 <b id="sizeVal">64</b></span>
+        <input type="range" id="sizeRange" min="16" max="120" value="64">
+      </label>
+      <label class="field">
+        <span>速度 <b id="speedVal">×8</b></span>
+        <input type="range" id="speedRange" min="1" max="30" value="8">
+      </label>
+      <button type="button" class="btn btn-primary" id="algoRun">推演 ▶</button>
+      <button type="button" class="btn btn-ghost" id="algoShuffle">打乱星轨 ⟳</button>
+    </div>
+    <canvas id="sortCanvas" height="360" aria-label="排序算法可视化"></canvas>
+    <p class="algo-meta">
+      比较 <b id="statCompare">0</b> 次 · 交换 <b id="statSwap">0</b> 次 ·
+      <span id="algoName">快速排序</span> · 复杂度 <code id="algoComplex">O(n log n)</code>
+    </p>
+  </div>
+</section>
+
+<!-- ====== 试炼场 ====== -->
+<section class="section" id="quiz">
+  <div class="section-head">
+    <p class="section-kicker">TRIAL</p>
+    <h2 class="section-title">试炼场</h2>
+    <p class="section-desc">十道天问，验你修行。每答对一题可得随机 XP，通关另有嘉奖；Lv.4 解锁月轮高阶题库。</p>
+  </div>
+  <div class="quiz-lab">
+    <div class="quiz-diff">
+      <button type="button" class="qtab active" data-diff="basic">星光 · 基础试炼</button>
+      <button type="button" class="qtab locked" data-diff="adv" id="quizTabAdv">🔒 月轮 · 高阶试炼</button>
+    </div>
+    <div class="quiz-body">
+      <div class="quiz-start" id="quizStart">
+        <p class="quiz-intro">夜神将随机降下十道编程天问 —— 从 Rust 所有权到 CAP 定理。<br>答对即得 XP，连升数阶，全看你今夜的表现。</p>
+        <button type="button" class="btn btn-primary" id="quizStartBtn">开始试炼 ⚔️</button>
+      </div>
+      <div class="quiz-play hidden" id="quizPlay">
+        <div class="quiz-progress">第 <b id="quizNo">1</b> / 10 题</div>
+        <h3 class="quiz-q" id="quizQ"></h3>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <p class="quiz-why hidden" id="quizWhy"></p>
+        <button type="button" class="btn btn-ghost hidden" id="quizNext">下一题 →</button>
+      </div>
+      <div class="quiz-result hidden" id="quizResult">
+        <h2 class="quiz-score" id="quizScore">0 / 10</h2>
+        <p class="quiz-rating" id="quizRating"></p>
+        <p class="quiz-xp" id="quizXp"></p>
+        <button type="button" class="btn btn-primary" id="quizAgain">再战一局 ⟳</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 在线编辑器 ====== -->
+<section class="section section-alt" id="playground">
+  <div class="section-head">
+    <p class="section-kicker">PLAYGROUND</p>
+    <h2 class="section-title">在线编辑器</h2>
+    <p class="section-desc">夜神的炼金炉 —— 左手编码，右手显形，即刻运行；支持 console.log、表达式求值与报错（每次运行可获随机 XP）。</p>
+  </div>
+  <div class="editor-wrap">
+    <div class="editor-pane">
+      <div class="editor-tabs">
+        <button type="button" class="tab active" data-pane="html">&lt;/&gt; HTML</button>
+        <button type="button" class="tab" data-pane="css">{ } CSS</button>
+        <button type="button" class="tab" data-pane="js">( ) JS</button>
+      </div>
+      <textarea id="ed-html" class="editor-area" spellcheck="false" aria-label="HTML 代码编辑区"></textarea>
+      <textarea id="ed-css" class="editor-area hidden" spellcheck="false" aria-label="CSS 代码编辑区"></textarea>
+      <textarea id="ed-js" class="editor-area hidden" spellcheck="false" aria-label="JavaScript 代码编辑区"></textarea>
+    </div>
+    <div class="preview-pane">
+      <div class="preview-bar">
+        <span class="preview-label">✦ 夜神显形 · Live Preview</span>
+        <div class="preview-actions">
+          <label class="autorun-toggle" title="开启后停止输入 600ms 自动运行（不计 XP）">
+            <input type="checkbox" id="autoRun">
+            <span class="autorun-track"><span class="autorun-thumb"></span></span>
+            <span class="autorun-label">自动运行</span>
+          </label>
+          <button type="button" class="btn-run" id="runBtn">运行 ⚡</button>
+        </div>
+      </div>
+      <iframe id="preview" title="代码运行结果" sandbox="allow-scripts allow-modals"></iframe>
+      <div class="console-panel">
+        <div class="console-bar">
+          <span>▸ 输出 Console</span>
+          <button id="consoleClear" type="button">清空</button>
+        </div>
+        <div class="console-out" id="consoleOut"><span class="console-hint">运行代码后，console.log 与表达式结果（如 1+1 → 2）将显示于此。</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 等阶之路 ====== -->
+<section class="section" id="ranks">
+  <div class="section-head">
+    <p class="section-kicker">RANKS</p>
+    <h2 class="section-title">等阶之路</h2>
+    <p class="section-desc">修行积攒 XP，从微光学徒一路升阶至夜神。每一阶都有神赐奖励。</p>
+  </div>
+  <div class="xp-sources">
+    <div class="xp-src"><b>0.1~0.9</b><span>每日归返</span></div>
+    <div class="xp-src"><b>0.1~0.9</b><span>每日签到</span></div>
+    <div class="xp-src"><b>0.1~0.9</b><span>运行代码</span></div>
+    <div class="xp-src"><b>0.1~0.9</b><span>完成推演</span></div>
+    <div class="xp-src"><b>0.1~0.9</b><span>图鉴收录</span></div>
+    <div class="xp-src"><b>0.1~0.9</b><span>试炼答对</span></div>
+  </div>
+  <div class="rank-road" id="rankRoad"></div>
+</section>
+
+<!-- ====== 成就殿堂 ====== -->
+<section class="section section-alt" id="achievements">
+  <div class="section-head">
+    <p class="section-kicker">ACHIEVEMENTS</p>
+    <h2 class="section-title">成就殿堂</h2>
+    <p class="section-desc">十二枚徽章，皆是修行印记。达成即获 XP 嘉奖。</p>
+  </div>
+  <div class="badge-wall" id="badgeWall"></div>
+</section>
+
+<!-- ====== 深夜道场 ====== -->
+<section class="section" id="dojo">
+  <div class="section-head">
+    <p class="section-kicker">DOJO</p>
+    <h2 class="section-title">深夜道场</h2>
+    <p class="section-desc">夜神为不眠者备下的修行之路，从入门到飞升。</p>
+  </div>
+  <div class="roadmap">
+    <div class="road">
+      <span class="road-no">01</span>
+      <h3>筑基 · 语言心法</h3>
+      <p>精读一门语言之本：类型、内存、并发模型。夜神建议每位修行者精通一尊、泛览三尊。</p>
+    </div>
+    <div class="road">
+      <span class="road-no">02</span>
+      <h3>炼体 · 数据结构与算法</h3>
+      <p>百道排序、千般查找、万象图论。在算法神域反复推演，直至肌肉记住复杂度。</p>
+    </div>
+    <div class="road">
+      <span class="road-no">03</span>
+      <h3>御剑 · 工程与架构</h3>
+      <p>版本控制、测试、CI/CD、可观测性。写得出，也养得起、测得稳、扛得住流量之重。</p>
+    </div>
+    <div class="road">
+      <span class="road-no">04</span>
+      <h3>飞升 · 创造与开源</h3>
+      <p>以代码造物，回馈开源宇宙。当你的星光照亮他人，便已成神。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 关于 / 页脚 ====== -->
+<section class="section" id="about">
+  <div class="about-card">
+    <h2>关于夜神</h2>
+    <p>夜神 NOCTURNE·DEV，是献给深夜程序员的高级编程圣殿。白昼属于会议与喧嚣，深夜属于真正的心流 —— 此处以星为灯，以码为经，供奉语言之神、算法之律与创造之火。修行升阶、收集徽章、试炼答题，皆为了让每一个不眠之夜有所得。</p>
+    <p class="about-sig">—— 愿每个不眠之夜，皆有神迹相伴。</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p>🌙 夜神 NOCTURNE·DEV · 代码不眠，升阶成神</p>
+    <p class="footer-dim">Built with HTML · CSS · JavaScript — 纯手工锻造，无框架之神迹</p>
+  </div>
+</footer>
+
+<!-- ====== 修行档案弹窗 ====== -->
+<dialog class="modal-overlay" id="profileModal" aria-labelledby="profileTitle">
+  <div class="modal-card profile-card">
+    <button type="button" class="modal-close" data-close aria-label="关闭修行档案">✕</button>
+    <h3 class="modal-title" id="profileTitle">修行档案</h3>
+    <div class="rank-hero">
+      <div class="rank-badge" id="pLv">Lv.1</div>
+      <div class="rank-info">
+        <h3 id="pName">微光学徒</h3>
+        <p class="rank-en" id="pEn">SPARK NOVICE</p>
+        <div class="progress"><div class="progress-fill" id="pBar"></div></div>
+        <p class="progress-text" id="pXp">0 / 60 XP</p>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><b id="sRuns">0</b><span>代码运行</span></div>
+      <div class="stat"><b id="sSorts">0</b><span>推演次数</span></div>
+      <div class="stat"><b id="sQuizzes">0</b><span>试炼局数</span></div>
+      <div class="stat"><b id="sCorrect">0%</b><span>试炼正确率</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>连续签到</span></div>
+      <div class="stat"><b id="sVisits">0</b><span>累计访问</span></div>
+      <div class="stat"><b id="sLangs">0</b><span>图鉴收录</span></div>
+      <div class="stat"><b id="sXp">0</b><span>总 XP</span></div>
+    </div>
+    <h4 class="badge-title">成就徽章 <span id="badgeCount">0 / 12</span></h4>
+    <div class="badge-grid" id="pBadges"></div>
+    <button type="button" class="reset-btn" id="resetBtn">重置修行（清空进度）</button>
+  </div>
+</dialog>
+
+<!-- ====== 升阶庆典弹窗 ====== -->
+<dialog class="modal-overlay" id="levelupModal" aria-labelledby="luName">
+  <div class="modal-card levelup-card">
+    <button type="button" class="modal-close" data-close aria-label="关闭升阶庆典">✕</button>
+    <div class="levelup-glow" aria-hidden="true"></div>
+    <p class="levelup-kicker">LEVEL UP · 升阶</p>
+    <h2 class="levelup-lv" id="luLv">Lv.2</h2>
+    <h3 class="levelup-name" id="luName">守夜人</h3>
+    <p class="levelup-en" id="luEn">NIGHT WATCHER</p>
+    <p class="levelup-reward" id="luReward">解锁 · 编辑器「月白」主题</p>
+    <button type="button" class="btn btn-primary" data-close>继续修行 →</button>
+  </div>
+</dialog>
+
+<!-- ====== Toast 通知 ====== -->
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/langs.js?v=4" defer></script>
+<script src="js/level.js?v=4" defer></script>
+<script src="js/main.js?v=4" defer></script>
+<script src="js/quiz.js?v=4" defer></script>
+</body>
+</html>
