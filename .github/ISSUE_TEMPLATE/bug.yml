@@ -1,0 +1,74 @@
+name: 🐞 报一个 Bug
+description: 报错、卡死、显示异常、文案错误 —— 有复现步骤的问题修得最快
+title: "【Bug】"
+labels:
+  - "type:bug"
+  - "status:pending"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本站纯静态、无账号，所以出问题的大多能定位到某个文件或某段代码。请尽量给出可复现的步骤与浏览器信息。
+        如果怀疑是**安全问题**（XSS、CSP 绕过、密钥泄露），不要开公开 Issue，用 README 里的方式私下联系维护者。
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 现象
+      description: 看到了什么（原文报错信息最有用）
+      placeholder: 例：点「运行 ⚡」后预览空白，Console 出现 Uncaught ReferenceError …
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开页面开始，一步一步写清
+      placeholder: |
+        1. 打开「在线编辑器」
+        2. JS 栏输入 while(true){}
+        3. 点「运行 ⚡」
+        4. 等待约 6~8 秒
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 期望
+      description: 按设计应该发生什么
+      placeholder: 例：自动切断并在 Console 提示「代码无响应（可能有死循环）」
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出问题的模块
+      options:
+        - 语言圣殿
+        - 算法神域
+        - 试炼场 / 每日一题
+        - 在线编辑器
+        - 等阶与成就 / 签到
+        - 共建圣殿
+        - 主题切换
+        - 全站 / 不确定
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 浏览器与系统
+      description: 例：Chrome 141 / macOS 26 · 是否用 file:// 直接打开
+      placeholder: Chrome 141 / macOS
+    validations:
+      required: true
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: 已经自查过
+      options:
+        - label: 已强制刷新（Cmd/Ctrl + Shift + R），不是旧缓存导致
+          required: true
+        - label: 已用 http 本地服务器打开过（file:// 下 fetch 与部分 API 受限，不算 Bug）
+          required: false
+        - label: 已在现有 Issue 里搜过相同问题
+          required: true

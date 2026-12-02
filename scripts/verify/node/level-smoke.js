@@ -1,0 +1,171 @@
+/* level.js 逻辑冒烟测试：不依赖浏览器，桩掉 DOM/localStorage */
+const fs = require("fs");
+const SRC = require("path").join(__dirname, "..", "..", "..", "js", "level.js");
+
+function makeEnv(savedProfile) {
+  const store = {};
+  if (savedProfile !== undefined) store["yeshen-profile-v2"] = JSON.stringify(savedProfile);
+  const els = {};
+  const mk = () => {
+    const el = {
+      _t: "", _h: "", style: {}, className: "", title: "",
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      dataset: {}, children: [],
+      appendChild(c) { el.children.push(c); return c; },
+      addEventListener() {}, setAttribute() {}, getAttribute() { return null; },
+      querySelector: () => null, querySelectorAll: () => [], closest: () => null,
+      remove() {},
+    };
+    Object.defineProperty(el, "textContent", { get: () => el._t, set: v => { el._t = v; } });
+    Object.defineProperty(el, "innerHTML", { get: () => el._h, set: v => { el._h = v; if (v === "") el.children = []; } });
+    return el;
+  };
+  const doc = {
+    getElementById: id => els[id] || (els[id] = mk()),
+    createElement: () => mk(),
+    querySelector: () => mk(),
+    querySelectorAll: () => [],
+    addEventListener() {},
+    body: mk(),
+    hidden: false,
+    _els: els,
+  };
+  const win = {
+    document: doc,
+    localStorage: {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: k => { delete store[k]; },
+    },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    LANGS: Array.from({ length: 28 }, (_, i) => ({ id: "l" + i })),
+    confirm: () => true,
+  };
+  doc.localStorage = win.localStorage;
+  return { win, doc, store };
+}
+
+function load(savedProfile) {
+  const env = makeEnv(savedProfile);
+  const fn = new Function("window", "document", "localStorage", "setTimeout", "clearTimeout", "requestAnimationFrame", "confirm", fs.readFileSync(SRC, "utf8") + "\nreturn window.NG;");
+  const NG = fn(env.win, env.doc, env.win.localStorage, () => 0, () => {}, () => 0, () => true);
+  return { NG, env };
+}
+
+let fails = 0;
+function check(name, cond, detail) {
+  console.log((cond ? "  ✓ " : "  ✗ ") + name + (detail ? "  → " + detail : ""));
+  if (!cond) fails++;
+}
+
+console.log("\n[1] 旧存档（v2 字段缺失）不应崩溃");
+{
+  const old = { xp: 12.34, visitDays: 3, lastVisit: "2026-11-01", lastCheckIn: "2026-11-01", streak: 2,
+    seenLangs: ["rust", "go"], runs: 4, dailyRuns: 1, dailyRunDate: "2026-11-01", sorts: 2,
+    dailySorts: 1, dailySortDate: "2026-11-01", quizzes: 1, quizCorrect: 8, quizQuestions: 10,
+    bestQuiz: 8, dailyXp: 3.2, dailyXpDate: "2026-11-01", ach: ["first-run"] };
+  let ok = true, err = "";
+  let NG;
+  try { NG = load(old).NG; } catch (e) { ok = false; err = e.message; }
+  check("加载成功", ok, err);
+  if (ok) {
+    const S = NG.state();
+    check("旧 xp 并入整数（不再有小数）", Number.isInteger(S.xp) && S.xp >= 12, "xp=" + S.xp + " fmt=" + NG.fmt(S.xp));
+    check("旧 ach 保留", S.ach.includes("first-run"));
+    check("新字段 checkinDays 补齐为数组", Array.isArray(S.checkinDays), JSON.stringify(S.checkinDays));
+    check("新字段 bestCombo 补齐为 0", S.bestCombo === 0, String(S.bestCombo));
+    check("新字段 dailyDone 补齐为空串", S.dailyDone === "", JSON.stringify(S.dailyDone));
+    let n = null;
+    try { n = NG.onQuizCorrect(6); } catch (e) { check("连击调用不抛错", false, e.message); }
+    if (n !== null) check("连击调用不抛错", true, "xp=" + n);
+  }
+}
+
+console.log("\n[2] 新存档：签到防重复 + 7 日周期");
+{
+  const { NG } = load();
+  const first = NG.checkIn();
+  const xpAfterFirst = NG.state().xp;
+  check("首次签到返回修行笺", !!first && first.day === 1, first && JSON.stringify({ xp: first.xp, day: first.day }));
+  const second = NG.checkIn();
+  check("同日重复签到返回 null", second === null, String(second));
+  check("同日重复签到 XP 未增加", NG.state().xp === xpAfterFirst, xpAfterFirst + " → " + NG.state().xp);
+  check("checkinDays 记录今天", NG.state().checkinDays.length === 1);
+}
+
+console.log("\n[3] 日期种子确定性（每日一题/修行笺靠它）");
+{
+  const { NG } = load();
+  const a = NG.seedRand("2026-12-01")(), b = NG.seedRand("2026-12-01")(), c = NG.seedRand("2026-12-02")();
+  check("同一天 → 同一个数", a === b, a + " vs " + b);
+  check("不同天 → 不同数", a !== c, a + " vs " + c);
+  check("值落在 [0,1)", a >= 0 && a < 1 && c >= 0 && c < 1);
+  const picks = new Set();
+  for (let i = 1; i <= 60; i++) {
+    const d = new Date(2026, 0, i);
+    picks.add(Math.floor(NG.seedRand(NG.dayStr(d))() * 30));
+  }
+  check("60 天覆盖到 ≥20 个不同题位", picks.size >= 20, "覆盖 " + picks.size + "/30");
+  check("dayStr 用本地日期", NG.dayStr(new Date(2026, 11, 1)) === "2026-12-01", NG.dayStr(new Date(2026, 11, 1)));
+  check("today 非 UTC 偏移串", NG.today().length === 10, NG.today());
+}
+
+console.log("\n[4] 试炼答对 XP 固定为 1（连击不再乘 XP）");
+{
+  const { NG } = load();
+  check("comboMult 已从 NG API 移除", NG.comboMult === undefined, String(NG.comboMult));
+  const x0 = NG.state().xp;
+  const a = NG.onQuizCorrect(0);
+  const b = NG.onQuizCorrect(12);
+  check("无连击答对 = 1 XP", a === 1, "xp=" + a);
+  check("12 连击答对仍是 1 XP", b === 1, "xp=" + b);
+  /* 只算答题本身：成就发放会顺带加 XP，所以用返回值之和核对，并确认总 XP 至少涨了这些 */
+  check("两次答题共 +2 XP（另算成就）", a + b === 2 && NG.state().xp >= x0 + 2, "Δ>=" + (NG.state().xp - x0));
+  check("连击数仍被统计", NG.state().bestCombo === 12, "bestCombo=" + NG.state().bestCombo);
+}
+
+console.log("\n[5] 等阶阈值与曲线可达性");
+{
+  const { NG } = load();
+  const th = [0, 60, 220, 600, 1500, 3200, 6500, 12000, 22000, 40000];
+  th.forEach((t, i) => {
+    const lvAt = xp => { let n = 0; th.forEach(v => { if (xp >= v) n = th.indexOf(v); }); return n + 1; };
+    check("Lv." + (i + 1) + " 阈值 " + t, lvAt(t) === i + 1, "在 " + t + " 处判到 Lv." + lvAt(t));
+  });
+  const S = NG.state();
+  th.forEach((t, i) => {
+    S.xp = t;
+    check("Lv." + (i + 1) + " 在 " + t + " XP 达成", NG.getLevel() === i + 1, "实际 Lv." + NG.getLevel());
+  });
+  const days = (t, rate) => Math.ceil(t / (rate || 30));
+  console.log("    30 XP/天：" + th.map(t => "Lv" + (th.indexOf(t) + 1) + " " + days(t) + "d").join(" · "));
+  console.log("    45 XP/天：" + th.map(t => "Lv" + (th.indexOf(t) + 1) + " " + days(t, 45) + "d").join(" · "));
+  check("Lv.3（归并解锁）在 30 天内可达", days(220) <= 30);
+  check("Lv.4（高阶题库）在 90 天内可达", days(600) <= 90);
+  check("Lv.10 在 4 年内可达", days(40000) <= 1460, days(40000) + " 天 @30/天 · " + days(40000, 45) + " 天 @45/天");
+}
+
+console.log("\n[6] 试炼每日封顶（防刷穿曲线）");
+{
+  const { NG } = load();
+  let awarded = 0;
+  for (let i = 0; i < 60; i++) awarded += NG.onQuizCorrect(1) || 0;
+  const gained = NG.state().xp;
+  check("60 次答对仅前 30 次计 XP", NG.state().dailyQuiz === 30, "dailyQuiz=" + NG.state().dailyQuiz);
+  check("总 XP 有上界", gained > 0 && gained < 400, "xp=" + gained);
+  check("答题统计仍全量记录", NG.state().quizQuestions === 60, "questions=" + NG.state().quizQuestions);
+}
+
+console.log("\n[7] 每日一题同日不重复发 XP");
+{
+  const { NG } = load();
+  const g1 = NG.onDailyAnswer(true);
+  const g2 = NG.onDailyAnswer(true);
+  check("首次答对得 6~10 XP", g1 >= 6 && g1 <= 10, String(g1));
+  check("同日再答得 0", g2 === 0, String(g2));
+  check("连续数 +1", NG.state().dailyStreak === 1);
+  check("daily-one 徽章已发", NG.state().ach.includes("daily-one"), NG.state().ach.join(","));
+}
+
+console.log("\n" + (fails ? "✗ " + fails + " 项失败" : "✓ 全部通过") + "\n");
+process.exit(fails ? 1 : 0);

@@ -1,0 +1,141 @@
+name: 同步共建内容
+
+# 把 GitHub Issues / PR 当成内容后台：审核后生成静态快照，
+# 浏览器只读同源的 data/contents.json —— 前端永远不碰 GitHub API。
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
+  schedule:
+    - cron: "17 3 * * *"       # 每天 UTC 03:17 兜一次，避开整点排队
+  workflow_dispatch:
+
+permissions:
+  contents: write              # 提交快照回仓库
+  issues: read                 # 只读 Issues，不写
+
+concurrency:
+  group: sync-content
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 由 Issues 与 data/changelog.json 生成快照
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("node:fs");
+            const { owner, repo } = context.repo;
+            const KINDS = ["code", "language", "bug", "content", "idea", "changelog"];
+            const WALL = ["idea", "content", "bug", "language"];   // 想法墙收录的类型；changelog 已在日志里，不重复列
+
+            const labelsOf = i => (i.labels || [])
+              .map(l => (typeof l === "string" ? l : (l && l.name) || ""))
+              .filter(Boolean);
+            const has = (i, name) => labelsOf(i).indexOf(name) >= 0;
+            const day = s => String(s || "").slice(0, 10);
+            const accepted = i => has(i, "status:accepted");
+            const hidden = i => has(i, "status:hidden");
+            const login = i => (i.user && i.user.login) || "";
+            const kindOf = i => {
+              for (const k of KINDS) if (has(i, "type:" + k)) return k;
+              return i.pull_request ? "code" : "";        // 没打类型标签的普通 Issue 不进快照
+            };
+            // Issue 正文里以 - / * 开头的行才是日志条目；模板说明与 HTML 注释丢掉
+            const bullets = body => String(body || "")
+              .replace(/<!--[\s\S]*?-->/g, "")
+              .split(/\r?\n/)
+              .map(s => s.trim())
+              .filter(s => /^[-*]\s+\S/.test(s))
+              .map(s => s.replace(/^[-*]\s+/, ""));
+
+            const raw = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: "all", per_page: 100, sort: "updated", direction: "desc"
+            });
+            const issues = raw.filter(i => !i.pull_request);
+            const prs = raw.filter(i => i.pull_request);
+
+            const hand = JSON.parse(fs.readFileSync("data/changelog.json", "utf8"));
+            const fromIssues = issues
+              .filter(i => accepted(i) && has(i, "type:changelog"))
+              .map(i => ({
+                date: day(i.closed_at || i.updated_at),
+                title: i.title,
+                items: bullets(i.body),
+                thanks: login(i) ? [login(i)] : []
+              }));
+
+            const contributors = []
+              .concat(prs.filter(p => p.pull_request.merged_at).map(p => ({
+                handle: login(p), kind: kindOf(p), title: p.title,
+                url: p.html_url, date: day(p.pull_request.merged_at)
+              })))
+              .concat(issues.filter(i => accepted(i) &&
+                ["content", "language", "bug", "idea"].indexOf(kindOf(i)) >= 0).map(i => ({
+                handle: login(i), kind: kindOf(i), title: i.title,
+                url: i.html_url, date: day(i.closed_at || i.updated_at)
+              })))
+              .filter(c => c.handle)
+              .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+              .slice(0, 300);
+
+            const statusOf = i => {
+              if (accepted(i)) return "已采纳";
+              if (has(i, "status:rejected")) return "未采纳";
+              if (i.state === "closed") return "已关闭";
+              return "讨论中";
+            };
+            const ideas = issues
+              .filter(i => !hidden(i) && WALL.indexOf(kindOf(i)) >= 0)
+              .map(i => ({
+                number: i.number,
+                title: i.title,
+                kind: kindOf(i),
+                status: statusOf(i),
+                author: login(i),
+                url: i.html_url,
+                summary: String(i.body || "")
+                  .replace(/<!--[\s\S]*?-->/g, " ")
+                  .replace(/\s+/g, " ")
+                  .trim()
+                  .slice(0, 120)
+              }))
+              .sort((a, b) => b.number - a.number)
+              .slice(0, 120);
+
+            const out = {
+              schema: 1,
+              updatedAt: new Date().toISOString().slice(0, 10),
+              generatedBy: ".github/workflows/sync-content.yml",
+              notice: "本文件由 Actions 从 Issues / PR 与 data/changelog.json 生成；浏览器不直接调用 GitHub API。"
+            };
+            out.changelog = (hand.entries || []).concat(fromIssues)
+              .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+              .slice(0, 40);
+            out.ideas = ideas;
+            out.contributors = contributors;
+
+            fs.mkdirSync("data", { recursive: true });
+            fs.writeFileSync("data/contents.json", JSON.stringify(out, null, 2) + "\n");
+            core.notice("快照：" + out.changelog.length + " 条日志 / " +
+              ideas.length + " 条想法 / " + contributors.length + " 条贡献");
+
+      - name: 提交快照
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain data/contents.json)" ]; then
+            echo "快照无变化，跳过提交"
+            exit 0
+          fi
+          git add data/contents.json
+          git commit -m "content: 同步共建快照 [skip ci]"
+          git push

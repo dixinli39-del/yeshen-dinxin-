@@ -1,0 +1,11 @@
+const L=c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const Y=a=>0.2126*L(a[0])+0.7152*L(a[1])+0.0722*L(a[2]);
+const cr=(a,b)=>{const x=Y(hx(a)),y=Y(hx(b));return ((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)).toFixed(2)};
+console.log('ink #06070f on neon stops :', cr('#06070f','#38e1ff'), cr('#06070f','#7c6cff'), cr('#06070f','#ff5c8a'));
+console.log('white on neon stops      :', cr('#ffffff','#38e1ff'), cr('#ffffff','#7c6cff'), cr('#ffffff','#ff5c8a'));
+console.log('text-faint candidates on #070818 / #233259 / glow #2a2f5d:');
+['#6b74a8','#7d88bc','#8b96c4','#949fd0'].forEach(c=>console.log(' ',c,cr(c,'#070818'),cr(c,'#233259'),cr(c,'#2a2f5d')));
+console.log('dark ink for light editor strip #dee0ea / #d6d7ed:');
+['#3a4272','#2f3763','#414877'].forEach(c=>console.log(' ',c,cr(c,'#dee0ea'),cr(c,'#d6d7ed'),cr(c,'#ffffff')));
+console.log('cyan #38e1ff on light strip #d6d7ed:', cr('#38e1ff','#d6d7ed'), '| #5b48e8:', cr('#5b48e8','#d6d7ed'), '| #0a4f74:', cr('#0a4f74','#d6d7ed'));

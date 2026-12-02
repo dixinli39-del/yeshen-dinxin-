@@ -1,0 +1,17 @@
+const L=c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const Y=a=>0.2126*L(a[0])+0.7152*L(a[1])+0.0722*L(a[2]);
+const cr=(a,b)=>{const x=Y(Array.isArray(a)?a:hx(a)),y=Y(Array.isArray(b)?b:hx(b));return((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)).toFixed(2)};
+const over=(fg,alpha,bg)=>fg.map((v,i)=>Math.round(v*alpha+hx(bg)[i]*(1-alpha)));
+const t=(label,fg,a,bg,txt)=>console.log(label,'=>#'+over(hx(fg),a,hx(bg)).map(v=>v.toString(16).padStart(2,'0')).join(''),'|',txt?cr(txt,over(hx(fg),a,hx(bg))):'');
+t('hero-code .85 over moon bg','#0a0c1e',0.85,'#f4f5ff','#c9d2ff');
+t('code-mini .75 over white','#070818',0.75,'#ffffff','#c9d2ff');
+t('opt.right tint .10 over white','#38e1ff',0.10,'#ffffff','#14173a');
+t('opt.wrong tint .08 over white','#ff5c8a',0.08,'#ffffff','#14173a');
+t('qtab.active tint .07 over white','#38e1ff',0.07,'#ffffff','#08688f');
+t('ftab.active mid blend','#5b48e8',0.5,'#ffffff','#ffffff');
+console.log('white on #5b48e8',cr('#ffffff','#5b48e8'),'| on #08688f',cr('#ffffff','#08688f'),'| on #b8285c',cr('#ffffff','#b8285c'));
+console.log('mid #08688f/#5b48e8',cr(over(hx('#5b48e8'),0.5,'#08688f').length?over(hx('#5b48e8'),0.5,'#08688f'):0,'#ffffff'));
+console.log('mid #5b48e8/#b8285c on white',cr(over(hx('#b8285c'),0.5,'#5b48e8'),'#ffffff'));
+console.log('tk-cm #8b96c4 on blended hero-code',cr('#8b96c4',over(hx('#0a0c1e'),0.85,'#f4f5ff')));
+console.log('tk-cm #8b96c4 on dark theme page #070818',cr('#8b96c4','#070818'));

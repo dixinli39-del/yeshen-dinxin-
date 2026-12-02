@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先看投稿规则（含授权声明与禁止清单）
+    url: https://github.com/dixinli39-del/yeshen-dinxin-/blob/main/CONTRIBUTING.md
+    about: 零服务端、零依赖、浏览器不直连 GitHub API —— 不符合的投稿无法合并
+  - name: 全部想法与 Bug 讨论
+    url: https://github.com/dixinli39-del/yeshen-dinxin-/issues
+    about: 站内「想法墙」区块即由这里审核后生成的快照渲染

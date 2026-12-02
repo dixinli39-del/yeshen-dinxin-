@@ -1,0 +1,64 @@
+name: 💡 提一个想法
+description: 新玩法、文案改进、界面建议 —— 不写代码也能贡献
+title: "【想法】"
+labels:
+  - "type:idea"
+  - "status:pending"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        夜神是纯静态、零服务端的个人项目。写清「动机 → 方案 → 验收标准 → 影响范围」四件事，比贴一大段代码更容易被采纳。
+        需要先了解红线？看 [CONTRIBUTING.md](https://github.com/dixinli39-del/yeshen-dinxin-/blob/main/CONTRIBUTING.md)。
+  - type: textarea
+    id: idea
+    attributes:
+      label: 我想建议
+      description: 一句话说清想加什么、改什么
+      placeholder: 例：每日一题想要一个「答错也能看解析」的开关
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么值得做
+      description: 解决什么痛点？不做会怎样？（不写也行，但会加快审核）
+      placeholder: 例：现在答错直接跳下一题，只知道错了、不知道错在哪
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 怎样算做完了？给可以点出来验证的步骤
+      placeholder: |
+        1. 每日一题答错后出现「看解析」按钮
+        2. 点开后显示正确选项与 explain 文案
+        3. 不额外给 XP
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 影响范围
+      multiple: true
+      options:
+        - 语言圣殿
+        - 算法神域
+        - 试炼场 / 每日一题
+        - 在线编辑器
+        - 等阶与成就
+        - 共建圣殿
+        - 视觉与主题
+        - 无障碍
+        - 文案
+    validations:
+      required: true
+  - type: checkboxes
+    id: limits
+    attributes:
+      label: 我知道这个想法不需要新的服务端 / 依赖 / 账号
+      description: 需要后端、数据库、登录、支付或第三方 CDN 的想法不会被合并，可以先在讨论里说明替代方案
+      options:
+        - label: 不引入服务端、依赖、CDN、账号或数据采集
+          required: true

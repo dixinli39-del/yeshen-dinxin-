@@ -1,0 +1,59 @@
+name: 质量门禁
+
+# PR 与 main 推送都跑；全部是浏览器可直接执行的静态文件，没有构建步骤。
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: JS 语法检查
+        run: |
+          set -euo pipefail
+          for f in js/*.js scripts/*.js game/js/*.js game/js/realms/*.js game/scripts/*.js; do
+            node --check "$f" && echo "ok  $f"
+          done
+
+      - name: 冒烟检查（锚点 · 沙箱 · CSP · 引用 · 数据 · 零 API · 秘境桥接）
+        run: node scripts/smoke.js
+
+      - name: 符阵秘境测试（6 套）
+        run: |
+          set -euo pipefail
+          cd game
+          for t in smoke logic-test fix-test systems-test bridge-test brood-test; do
+            echo "--- $t"
+            node "scripts/$t.js"
+          done
+
+      - name: HTML 结构校验
+        run: npx --yes html-validate@8 index.html
+        continue-on-error: true    # 规则集偏保守，先当提示，不阻塞合并
+
+      - name: 关键区块内容抽查
+        run: |
+          set -euo pipefail
+          test -s data/contents.json
+          node -e '
+            const d = JSON.parse(require("fs").readFileSync("data/contents.json", "utf8"));
+            if (!Array.isArray(d.changelog)) throw new Error("changelog 不是数组");
+            if (!Array.isArray(d.ideas) || !Array.isArray(d.contributors)) throw new Error("ideas / contributors 缺失");
+            if (d.changelog.some(e => !e.date || !e.title)) throw new Error("更新日志缺 date 或 title");
+            console.log("ok  data/contents.json：" + d.changelog.length + " 条日志");
+          '

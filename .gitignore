@@ -1,1 +1,4 @@
 .DS_Store
+dist/
+# wrangler 按需拉取的本地缓存，里面有账号 id 与邮箱，不进仓库
+.wrangler/

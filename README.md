@@ -1,2 +1,161 @@
-# yeshen-dinxin-
-yeshen
+# 夜神 NOCTURNE·DEV
+
+> 代码不眠，升阶成神 —— 献给深夜程序员的高级编程圣殿。
+
+纯静态网站：零服务端、零数据库、无账号、无支付、不收集任何用户数据。
+本仓库同时充当网站的「后台」：想法与内容投稿走 Issue，代码走 Pull Request，共建数据由 GitHub Actions 生成静态快照。
+
+## 站点里有什么
+
+| 模块 | 说明 |
+| --- | --- |
+| 语言圣殿 | 28 种语言图鉴卡牌，收录得 XP，支持键盘操作（Enter / 空格） |
+| 算法神域 | 5 种排序可视化推演，含比较 / 交换计数，归并排序 Lv.3 解锁；附「手动排序挑战」小游戏（键盘可玩，不计 XP） |
+| 试炼场 | 每日一题（按日期种子，全站同题）+ 十题随机试炼，答对固定 1 XP，连击只计入成就与统计 |
+| 在线编辑器 | HTML / CSS / JS 三栏，沙箱 iframe 运行 + console 桥接 + 死循环看门狗与停止按钮 |
+| 等阶之路 | 10 阶 XP 曲线，按「3 年长跑」节奏标定 |
+| 成就殿堂 | 18 枚徽章，其中 3 枚（开源之神 / 语言使者 / Bug 猎手）只认 GitHub 上真实合并过的投稿 |
+| 共建圣殿 | 更新日志、想法墙、共建者名录，数据源为 `data/contents.json` 静态快照 |
+| 符阵秘境 | 原生 Canvas 2D 小游戏（6 种玩法），独立页面 `game/`，进度与主站经 `nocturne_shared` 契约互通，游戏侧零网络 |
+| 主题 | 「夜神」暗色与「月白」浅色可切换并记忆，配色按 WCAG AA 对比度取值 |
+
+## 本地运行
+
+只需要一个静态服务器（`fetch` 读快照不能用 `file://` 直接双击打开）：
+
+```bash
+python3 -m http.server 8811
+# 打开 http://127.0.0.1:8811/index.html
+```
+
+改动后自检：
+
+```bash
+for f in js/*.js scripts/*.js; do node --check "$f"; done
+node scripts/smoke.js          # 锚点 · 沙箱 · CSP · 引用 · 数据 · 前端零 API · 秘境桥接
+node scripts/verify/node/level-smoke.js            # XP 曲线 · 签到 · 连击 · 徽章
+node scripts/verify/actions/sync-content.test.cjs  # 用假 Issues 跑一遍快照生成
+
+cd game                                            # 符阵秘境的 6 套测试
+for t in smoke logic-test fix-test systems-test bridge-test brood-test; do node "scripts/$t.js"; done
+
+node scripts/verify/node/live-check.js             # 发布后跑：两个宿主的 CSP / 快照 / 有无泄漏
+```
+
+## 发布产物
+
+托管平台要的是一个「只含公开文件」的输出目录（仓库根不能直接当 web 目录），测试、文档、投稿原稿都不进快照：
+
+```bash
+rm -rf dist && mkdir -p dist
+rsync -a index.html LICENSE css js data yeshen-patch.css yeshen-patch.js dist/
+mkdir -p dist/game
+rsync -a game/index.html dist/game/
+rsync -a game/css game/js dist/game/
+node scripts/verify/node/dist-check.js   # 引用完整 · CSP 未被削弱 · 零 GitHub API · 无仓库专属内容
+```
+
+根目录那两个 `yeshen-patch.*` 是给 `<head>` / `</body>` 直接引用的散件，不在 `css/` `js/` 里，所以 rsync 要单独点名，漏了线上就是 404。护栏文件 `css/patch-guard.css`、`js/patch-guard.js` 随目录一起走。
+
+`dist/` 已在 `.gitignore` 里：它是构建输出，不是源码。
+
+### 两个托管入口
+
+同一份 `dist/` 推给两个静态宿主，两边都不需要服务端：
+
+| 宿主 | 地址 | 可见性 |
+| --- | --- | --- |
+| Qoder Sites | <https://yeshen-nocturne-wz9mek9jmf2.qoder.website> | 站点工具 prepare → publish，新建站点默认需登录访问 |
+| Cloudflare Pages | <https://yeshen-1aj.pages.dev> | 公开静态托管 |
+
+Pages 侧完整流程（wrangler 按需拉取，不装进仓库、不进 `package.json`）：
+
+```bash
+npx --yes wrangler pages project list                       # 先看账号里有没有同名项目
+npx --yes wrangler pages deploy dist --project-name yeshen --branch main --commit-dirty=true
+node scripts/verify/node/live-check.js                      # 两个宿主的 CSP / 快照 / 泄漏自检
+```
+
+> **Pages 的项目域名不一定是 `yeshen.pages.dev`。** `pages.dev` 项目名全局唯一，`yeshen` 已被别的账号占用，
+> Cloudflare 给我们分配的是 `yeshen-1aj.pages.dev`。用 `wrangler pages project list` 的 `Project Domains` 列取实际地址，
+> 别把记忆里的名字当事实——按 `yeshen.pages.dev` 探测得到的是别人的站点。
+
+> 本机网络走 IPv6 连 `api.cloudflare.com` 会被重置（Node 侧表现为 `fetch failed / ECONNRESET`，curl 时通时不通）。
+> 给 wrangler 加一层 IPv4 优先即可绕过，与站点代码无关：`export NODE_OPTIONS=--dns-result-order=ipv4first`。
+
+两个地址是**两个不同来源**，localStorage 不互通：在一边练出的等级与修为不会出现在另一边。
+想让进度跟着人走只能固定用一个地址；不要为此加任何同步服务或跨站请求（红线不变）。
+自定义域名与项目改名在 Cloudflare 控制台做，不要往仓库里塞部署配置文件。
+
+**一个已知行为**：两个宿主上访问不存在的路径都会以 200 返回首页（软 404，站点没有 `404.html`，Pages 未匹配时回落 `index.html`）。
+内容不泄漏，但浏览器地址栏看不出打错了。要改就是加一个 `404.html` 进 `dist/` 一并发布，属独立改动，走 PR 评审。
+
+## 目录结构
+
+```
+index.html                  单页站点
+css/style.css               全站样式（含夜神 / 月白两套主题 token）
+js/langs.js                 28 种语言图鉴数据
+js/quiz.js                  题库与试炼逻辑
+js/level.js                 XP · 等阶 · 成就 · 签到（localStorage）
+js/main.js                  星空 · 编辑器 · 算法 · 交互
+js/community.js             共建圣殿：读取静态快照并渲染
+js/nocturne-bridge-adapter.js 主站侧桥接：把进度并进 nocturne_shared 契约
+js/rune.js                  「符阵秘境」入口卡与战绩同步条（#runeSync）
+game/                       符阵秘境（原生 Canvas 2D，独立页面，零网络）
+game/js/bridge.js           游戏侧桥接：探测主站存档、写回共享契约
+game/docs/数据打通部署说明.md 两边进度如何互通（已按本站真实结构改写）
+data/changelog.json         更新日志的手工源（随 PR 审核）
+data/contents.json          共建快照（Actions 生成，前端只读它）
+scripts/smoke.js            冒烟检查：锚点 · 沙箱 · CSP · 引用 · 零 API · 秘境桥接
+scripts/verify/             历次验收记录（node 测试 · Actions 测试 · 页面探针 · 截图）
+.github/                    Issue / PR 模板与 Actions 工作流
+docs/branch-protection.md   分支保护、标签、Pages 的一次性配置说明
+CONTRIBUTING.md             投稿规则与授权声明
+LICENSE                     MIT
+```
+
+## 共建数据流
+
+```
+玩家开 Issue（idea / content / bug）
+        ↓  维护者审核、打标签 status:accepted
+GitHub Actions · sync-content.yml
+        ↓  只读 Issues API，生成静态 JSON
+data/contents.json（提交回仓库）
+        ↓  随站点一起部署
+浏览器 fetch 同源快照 → 更新日志 / 想法墙 / 共建者名录
+```
+
+关键约束：**浏览器绝不直接调用 GitHub API**。密钥不进前端，不受未认证速率限制，也没有跨域问题。
+
+哪些数据放 GitHub、哪些留本机：
+
+| 数据 | 位置 | 原因 |
+| --- | --- | --- |
+| 题库、语言资料、更新日志、想法、贡献者名单 | GitHub Issues / `data/contents.json` | 低频、公开、需要协作与审核 |
+| XP、等级、徽章、签到记录、图鉴收录、GitHub 用户名 | 浏览器 localStorage | 高频、私有，属于本机用户 |
+| 符阵秘境战绩（修为、各玩法最高分、游戏成就） | 浏览器 localStorage（`nocturne_rune_v1` + 共享契约 `nocturne_shared`） | 同上；游戏侧 CSP 为 `connect-src 'none'`，连同源请求都不发 |
+
+主站与游戏在同源下共享进度，合并策略是「只增不减」：等级与 XP 取大、徽章取并集；`fromGame` 是游戏独占区，由游戏权威写入。详见 [game/docs/数据打通部署说明.md](game/docs/数据打通部署说明.md)。
+
+## 边界（不做的事）
+
+- 不做服务端代码执行、不自建 Judge 集群
+- 不做付费墙、账号体系与支付
+- 不做移动端适配（只做电脑端）
+- 不引入框架、构建工具、第三方 CDN 或运行时依赖
+- 不设站内评论区与作品展厅；讨论留在 GitHub Issues
+- 符阵秘境的「虫母」匿名停留统计默认关闭，只写本机 localStorage，不开就是空实现；游戏页不发起任何网络请求
+
+## 许可
+
+MIT（见 `LICENSE`）。代码与文档可自由复用、修改、再分发，无需事先许可；本站世界观文案请注明出处。
+
+## 行为准则
+
+提问、审稿、合并前请先读 [CONTRIBUTING.md](CONTRIBUTING.md)。简单说：对事不对人，拒绝任何侵权、涉黄涉政与人身攻击内容；收到侵权投诉立即回滚并留存沟通记录。
+
+## 致谢
+
+功能与文案的改进想法欢迎通过 Issue 提出。被采纳的投稿会在更新日志里署名（`@用户名`），并计入「开源之神 / 语言使者 / Bug 猎手」徽章。

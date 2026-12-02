@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-01",
+  "generatedBy": ".github/workflows/sync-content.yml（首个快照由 data/changelog.json 手工落盘，之后由 Actions 覆盖）",
+  "notice": "本文件是审核合并后的静态快照。浏览器绝不直接调用 GitHub API。",
+  "changelog": [
+    {
+      "date": "2026-12-01",
+      "title": "共建圣殿上线",
+      "items": [
+        "新增「共建圣殿」区块：更新日志、想法墙、共建者名录，数据只读同源快照 data/contents.json",
+        "接入 GitHub 投稿入口：想法走 Issue、内容走 Issue、代码走 PR，网站保持零服务端、零数据库",
+        "成就徽章 +3：开源之神 / 语言使者 / Bug 猎手，按名录中真实合并过的条目结算",
+        "仓库治理文件落地：README、CONTRIBUTING、LICENSE、Issue 与 PR 模板、Actions 工作流",
+        "浏览器不直连 GitHub API，不引入 token、依赖或第三方 CDN —— 并由 CI 检查把关"
+      ],
+      "thanks": []
+    },
+    {
+      "date": "2026-12-01",
+      "title": "先让它真的能跑",
+      "items": [
+        "在线编辑器加运行看门狗与「停止 ■」按钮：死循环自动切断，父页面不再被冻结，下一次运行可自愈",
+        "XP 曲线按「3 年长跑」重设：Lv.3 约 1 周、Lv.4 约 1 月、Lv.10 约 3 年可达，解锁门槛不再是假门",
+        "新增每日一题：按日期种子全站同题，答对得 XP 并累计连续日",
+        "试炼加连击倍率：5 连 ×1.2、10 连 ×1.5，答错清零不扣分",
+        "签到升级为 7 日修炼日程，附「今日修行笺」",
+        "语言卡牌支持键盘操作（Enter / 空格收录），不再只依赖鼠标",
+        "新增「月白」浅色主题，可切换并记忆，配色按 WCAG AA 对比度重算",
+        "补齐无障碍与安全基线：skip-link、原生 <dialog> 弹窗、CSP、<noscript> 降级、prefers-reduced-motion"
+      ],
+      "thanks": []
+    }
+  ],
+  "ideas": [],
+  "contributors": []
+}
