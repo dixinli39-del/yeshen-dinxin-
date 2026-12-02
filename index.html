@@ -15,7 +15,16 @@
 <meta name="twitter:description" content="深夜程序员的编程圣殿：28 种语言图鉴、算法可视化、在线编辑器、试炼答题、十阶等阶与成就奖励系统。">
 <meta name="theme-color" content="#070818">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M23 16a8 8 0 1 1-9.7-7.9A10 10 0 1 0 26.4 19 8 8 0 0 1 23 16z' fill='%237c6cff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=8">
+<script>
+/* 主题需在首屏绘制前落定，否则浅色主题会先闪一下暗底。 */
+try {
+  var t = localStorage.getItem("yeshen-theme");
+  document.documentElement.dataset.theme = t === "moon" ? "moon" : "night";
+} catch (e) { document.documentElement.dataset.theme = "night"; }
+</script>
+<link rel="stylesheet" href="yeshen-patch.css">
+<link rel="stylesheet" href="css/patch-guard.css">
 </head>
 <body>
 
@@ -33,11 +42,14 @@
       <a href="#languages">语言圣殿</a>
       <a href="#algorithms">算法神域</a>
       <a href="#quiz">试炼场</a>
+      <a href="game/index.html">符阵秘境</a>
       <a href="#playground">在线编辑器</a>
       <a href="#ranks">等阶之路</a>
       <a href="#achievements">成就殿堂</a>
+      <a href="#community">共建圣殿</a>
     </nav>
     <div class="nav-right">
+      <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false" title="切换夜神 / 月白外观">🌙 夜神</button>
       <button type="button" class="checkin-btn" id="checkinBtn" title="每日签到 · 随机 XP">🌙 签到</button>
       <button type="button" class="level-chip" id="levelChip" title="查看修行档案">
         <span class="chip-lv" id="chipLv">Lv.1</span>
@@ -85,7 +97,8 @@
     <ul class="hero-stats">
       <li><b data-count="28">0</b><span>种语言图鉴</span></li>
       <li><b data-count="10">0</b><span>阶等阶之路</span></li>
-      <li><b data-count="12">0</b><span>枚成就徽章</span></li>
+      <li><b data-count="18">0</b><span>枚成就徽章</span></li>
+      <li><b data-count="6">0</b><span>种秘境玩法</span></li>
       <li><b>∞</b><span>种创造可能</span></li>
     </ul>
   </div>
@@ -137,6 +150,17 @@
       比较 <b id="statCompare">0</b> 次 · 交换 <b id="statSwap">0</b> 次 ·
       <span id="algoName">快速排序</span> · 复杂度 <code id="algoComplex">O(n log n)</code>
     </p>
+    <div class="sort-duel" id="sortDuel">
+      <div class="duel-head">
+        <div>
+          <h3 class="duel-title">🎮 手动排序挑战</h3>
+          <p class="duel-tip">键盘也能玩：Tab 选中柱子，Enter 交换。把星轨从矮到高排好即胜，不计 XP。</p>
+        </div>
+        <p class="duel-stat" id="duelStat" role="status">步数 <b id="duelMoves">0</b> · 最优 <b id="duelPar">–</b> 步 · 用时 <b id="duelTime">0.0s</b></p>
+        <button type="button" class="btn btn-ghost" id="duelReset">重新开始 ⟳</button>
+      </div>
+      <div class="duel-bars" id="duelBars" role="group" aria-label="手动排序挑战：依次选中两根柱子交换位置"></div>
+    </div>
   </div>
 </section>
 
@@ -145,7 +169,16 @@
   <div class="section-head">
     <p class="section-kicker">TRIAL</p>
     <h2 class="section-title">试炼场</h2>
-    <p class="section-desc">十道天问，验你修行。每答对一题可得随机 XP，通关另有嘉奖；Lv.4 解锁月轮高阶题库。</p>
+    <p class="section-desc">十道天问，验你修行。每答对一题得 1 点 XP，通关另有嘉奖；Lv.4 解锁月轮高阶题库。</p>
+  </div>
+  <div class="daily" id="dailyBox">
+    <div class="daily-head">
+      <span class="daily-kicker">📅 每日一题 · <b id="dailyDate">----</b></span>
+      <span class="daily-streak" id="dailyStreak">连续 0 日</span>
+    </div>
+    <p class="daily-q" id="dailyQ">正在起卦……</p>
+    <div class="daily-opts" id="dailyOpts"></div>
+    <p class="daily-why hidden" id="dailyWhy"></p>
   </div>
   <div class="quiz-lab">
     <div class="quiz-diff">
@@ -154,11 +187,11 @@
     </div>
     <div class="quiz-body">
       <div class="quiz-start" id="quizStart">
-        <p class="quiz-intro">夜神将随机降下十道编程天问 —— 从 Rust 所有权到 CAP 定理。<br>答对即得 XP，连升数阶，全看你今夜的表现。</p>
+        <p class="quiz-intro">夜神将随机降下十道编程天问 —— 从 Rust 所有权到 CAP 定理。<br>答对即得 XP（固定 1 点），连续答对累计连击，点亮「星火燎原」成就；连击不再加成经验。</p>
         <button type="button" class="btn btn-primary" id="quizStartBtn">开始试炼 ⚔️</button>
       </div>
       <div class="quiz-play hidden" id="quizPlay">
-        <div class="quiz-progress">第 <b id="quizNo">1</b> / 10 题</div>
+        <div class="quiz-progress">第 <b id="quizNo">1</b> / 10 题 <span class="quiz-combo hidden" id="quizCombo"></span></div>
         <h3 class="quiz-q" id="quizQ"></h3>
         <div class="quiz-opts" id="quizOpts"></div>
         <p class="quiz-why hidden" id="quizWhy"></p>
@@ -166,11 +199,36 @@
       </div>
       <div class="quiz-result hidden" id="quizResult">
         <h2 class="quiz-score" id="quizScore">0 / 10</h2>
+        <p class="quiz-combo-max" id="quizComboMax">最高连击 0</p>
         <p class="quiz-rating" id="quizRating"></p>
         <p class="quiz-xp" id="quizXp"></p>
         <button type="button" class="btn btn-primary" id="quizAgain">再战一局 ⟳</button>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ====== 符阵秘境（Canvas 小游戏，与主站共享进度） ====== -->
+<section class="section" id="rune">
+  <div class="section-head">
+    <p class="section-kicker">NOCTURNE RUNE</p>
+    <h2 class="section-title">符阵秘境</h2>
+    <p class="section-desc">敌方源码对你是公开的 —— 读懂它接下来要干什么，把符文排成序列反制。预判命中触发「心流共鸣」，读懂代码本身就是战斗力。原生 Canvas 2D，纯前端零依赖。</p>
+  </div>
+  <div class="rune-card">
+    <ul class="rune-modes">
+      <li><b>符文织阵</b><span>读敌源码 · 编排符文 · 心流共鸣</span></li>
+      <li><b>心流节奏</b><span>按拍判定 Perfect / Good 累计连击</span></li>
+      <li><b>Bug 猎杀</b><span>限时点出含 bug 的那一行</span></li>
+      <li><b>卦象推演</b><span>每日一卦，日期种子出题</span></li>
+      <li><b>星轨弹幕</b><span>躲弹幕收星尘，撑满 45 秒</span></li>
+      <li><b>代码炼金</b><span>两两道纹合成更高阶</span></li>
+    </ul>
+    <div class="rune-foot">
+      <a class="btn btn-primary rune-cta" href="game/index.html">进入秘境 →</a>
+      <p class="rune-sync" id="runeSync">正在核对修行进度……</p>
+    </div>
+    <p class="rune-note">进度与主站同源共享：等级与修为只增不减，徽章取并集。游戏成就以 <code>game:</code> 前缀记录，不与站内 18 枚徽章混用。</p>
   </div>
 </section>
 
@@ -202,6 +260,7 @@
             <span class="autorun-label">自动运行</span>
           </label>
           <button type="button" class="btn-run" id="runBtn">运行 ⚡</button>
+          <button type="button" class="btn-run btn-stop" id="stopBtn" title="卡死时可强制切断运行">停止 ■</button>
         </div>
       </div>
       <iframe id="preview" title="代码运行结果" sandbox="allow-scripts allow-modals"></iframe>
@@ -224,13 +283,16 @@
     <p class="section-desc">修行积攒 XP，从微光学徒一路升阶至夜神。每一阶都有神赐奖励。</p>
   </div>
   <div class="xp-sources">
-    <div class="xp-src"><b>0.1~0.9</b><span>每日归返</span></div>
-    <div class="xp-src"><b>0.1~0.9</b><span>每日签到</span></div>
-    <div class="xp-src"><b>0.1~0.9</b><span>运行代码</span></div>
-    <div class="xp-src"><b>0.1~0.9</b><span>完成推演</span></div>
-    <div class="xp-src"><b>0.1~0.9</b><span>图鉴收录</span></div>
-    <div class="xp-src"><b>0.1~0.9</b><span>试炼答对</span></div>
+    <div class="xp-src"><b>1~3</b><span>每日归返</span></div>
+    <div class="xp-src"><b>3~6</b><span>每日签到</span></div>
+    <div class="xp-src"><b>2~4</b><span>运行代码</span></div>
+    <div class="xp-src"><b>2~4</b><span>完成推演</span></div>
+    <div class="xp-src"><b>2~5</b><span>图鉴收录</span></div>
+    <div class="xp-src"><b>1</b><span>试炼答对 · 固定</span></div>
+    <div class="xp-src"><b>4~8</b><span>完成试炼</span></div>
+    <div class="xp-src"><b>6~10</b><span>每日一题</span></div>
   </div>
+  <p class="xp-note">按一夜正常修行实测（归返 + 签到 + 每日一题 + 运行 3 次 + 推演 2 次 + 图鉴 2 种 + 一局 10 问试炼，约 43~63 XP，中位 52；可用 `node scripts/verify/node/xp-night.js` 复算）：Lv.3 约 5 天、Lv.4 约 12 天、Lv.10 约 770 天（2.1 年）—— 与「三年免费」同一条时间线。运行与推演每日各 5 次、试炼每日 30 答封顶。</p>
   <div class="rank-road" id="rankRoad"></div>
 </section>
 
@@ -239,7 +301,7 @@
   <div class="section-head">
     <p class="section-kicker">ACHIEVEMENTS</p>
     <h2 class="section-title">成就殿堂</h2>
-    <p class="section-desc">十二枚徽章，皆是修行印记。达成即获 XP 嘉奖。</p>
+    <p class="section-desc">十八枚徽章，皆是修行印记。达成即获 XP 嘉奖；其中三枚只认 GitHub 上真实合并过的投稿。</p>
   </div>
   <div class="badge-wall" id="badgeWall"></div>
 </section>
@@ -275,6 +337,44 @@
   </div>
 </section>
 
+<!-- ====== 共建圣殿 ====== -->
+<section class="section" id="community">
+  <div class="section-head">
+    <p class="section-kicker">COLLABORATE</p>
+    <h2 class="section-title">共建圣殿</h2>
+    <p class="section-desc">夜神把自己的 GitHub 仓库当后端：想法与内容投稿走 Issue，代码走 Pull Request，经维护者审核后合并上线 —— 网站仍是纯静态、零服务端。</p>
+  </div>
+
+  <div class="gh-entry">
+    <a class="btn btn-primary" href="https://github.com/dixinli39-del/yeshen-dinxin-/issues/new?template=idea.yml&amp;title=%E3%80%90%E6%83%B3%E6%B3%95%E3%80%91" target="_blank" rel="noopener noreferrer">💡 提一个想法</a>
+    <a class="btn btn-ghost" href="https://github.com/dixinli39-del/yeshen-dinxin-/issues/new?template=content.yml&amp;title=%E3%80%90%E5%86%85%E5%AE%B9%E6%8A%95%E7%A8%BF%E3%80%91" target="_blank" rel="noopener noreferrer">📬 投稿内容</a>
+    <a class="btn btn-ghost" href="https://github.com/dixinli39-del/yeshen-dinxin-/issues/new?template=bug.yml&amp;title=%E3%80%90Bug%E3%80%91" target="_blank" rel="noopener noreferrer">🐞 报一个 Bug</a>
+    <a class="btn btn-ghost" href="https://github.com/dixinli39-del/yeshen-dinxin-/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">🔧 投稿代码</a>
+    <p class="gh-note">本站为个人非商业技术演示，不收集用户数据、不设账号与评论区。投稿即表示你授权本站维护者使用、修改并重新许可该贡献；未审核的内容不会出现在页面上，收到侵权投诉将立即回滚并留存沟通记录。</p>
+  </div>
+
+  <div class="filter-tabs comm-tabs" id="commTabs" role="tablist" aria-label="共建内容">
+    <button type="button" class="ftab active" role="tab" id="tabLog" data-panel="log" aria-controls="commLog" aria-selected="true">更新日志</button>
+    <button type="button" class="ftab" role="tab" id="tabIdea" data-panel="idea" aria-controls="commIdeas" aria-selected="false" tabindex="-1">想法墙</button>
+    <button type="button" class="ftab" role="tab" id="tabContrib" data-panel="contrib" aria-controls="commContribs" aria-selected="false" tabindex="-1">共建者名录</button>
+  </div>
+  <p class="comm-status" id="commStatus" role="status">正在读取共建数据……</p>
+
+  <div class="comm-panel" id="commLog" role="tabpanel" aria-labelledby="tabLog" tabindex="0"></div>
+  <div class="comm-panel hidden" id="commIdeas" role="tabpanel" aria-labelledby="tabIdea" tabindex="0"></div>
+  <div class="comm-panel hidden" id="commContribs" role="tabpanel" aria-labelledby="tabContrib" tabindex="0">
+    <div class="handle-form">
+      <label class="field">
+        <span>我的 GitHub 用户名</span>
+        <input type="text" id="ghHandle" maxlength="39" autocomplete="off" spellcheck="false" placeholder="例如 dixinli39-del">
+      </label>
+      <button type="button" class="btn-run" id="ghHandleSave">记下</button>
+      <p class="handle-note">只写进这台电脑的 localStorage，用于在名录里找到你并结算贡献徽章；不上传、不外发，也拿不到任何权限。</p>
+    </div>
+    <div id="contribList"></div>
+  </div>
+</section>
+
 <!-- ====== 关于 / 页脚 ====== -->
 <section class="section" id="about">
   <div class="about-card">
@@ -289,6 +389,17 @@
 <footer class="footer">
   <div class="footer-inner">
     <p>🌙 夜神 NOCTURNE·DEV · 代码不眠，升阶成神</p>
+    <p class="footer-links">
+      <a href="https://github.com/dixinli39-del/yeshen-dinxin-/issues/new?template=idea.yml&amp;title=%E3%80%90%E6%83%B3%E6%B3%95%E3%80%91" target="_blank" rel="noopener noreferrer">💡 提一个想法</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/dixinli39-del/yeshen-dinxin-/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">🔧 投稿代码</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/dixinli39-del/yeshen-dinxin-/issues" target="_blank" rel="noopener noreferrer">🌌 全部讨论</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/dixinli39-del/yeshen-dinxin-" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+    </p>
+    <p class="footer-dim">纯静态 · 零服务端 · 无账号 · 不收集用户数据 —— 共建内容取自同仓库审核合并后的快照 <a href="data/contents.json">data/contents.json</a></p>
+    <p class="footer-dim">符阵秘境的「虫母」匿名停留统计默认关闭，需站长在本机设置里显式开启，数据只写本机 localStorage、零网络上传。</p>
     <p class="footer-dim">Built with HTML · CSS · JavaScript — 纯手工锻造，无框架之神迹</p>
   </div>
 </footer>
@@ -312,12 +423,14 @@
       <div class="stat"><b id="sSorts">0</b><span>推演次数</span></div>
       <div class="stat"><b id="sQuizzes">0</b><span>试炼局数</span></div>
       <div class="stat"><b id="sCorrect">0%</b><span>试炼正确率</span></div>
+      <div class="stat"><b id="sCombo">0</b><span>最高连击</span></div>
       <div class="stat"><b id="sStreak">0</b><span>连续签到</span></div>
+      <div class="stat"><b id="sDaily">0</b><span>每日一题连续</span></div>
       <div class="stat"><b id="sVisits">0</b><span>累计访问</span></div>
       <div class="stat"><b id="sLangs">0</b><span>图鉴收录</span></div>
       <div class="stat"><b id="sXp">0</b><span>总 XP</span></div>
     </div>
-    <h4 class="badge-title">成就徽章 <span id="badgeCount">0 / 12</span></h4>
+    <h4 class="badge-title">成就徽章 <span id="badgeCount">0 / 15</span></h4>
     <div class="badge-grid" id="pBadges"></div>
     <button type="button" class="reset-btn" id="resetBtn">重置修行（清空进度）</button>
   </div>
@@ -337,12 +450,30 @@
   </div>
 </dialog>
 
+<!-- ====== 今日修行笺（签到后弹出） ====== -->
+<dialog class="modal-overlay" id="checkinModal" aria-labelledby="slipQuote">
+  <div class="modal-card slip-card">
+    <button type="button" class="modal-close" data-close aria-label="关闭今日修行笺">✕</button>
+    <p class="slip-kicker">🌙 今日修行笺</p>
+    <h3 class="slip-quote" id="slipQuote">……</h3>
+    <p class="slip-xp" id="slipXp">+0 XP</p>
+    <p class="slip-streak" id="slipStreak">连续 1 夜</p>
+    <div class="slip-days" id="slipDays"></div>
+    <button type="button" class="btn btn-primary" data-close>继续修行 →</button>
+  </div>
+</dialog>
+
 <!-- ====== Toast 通知 ====== -->
 <div id="toasts" aria-live="polite"></div>
 
-<script src="js/langs.js?v=4" defer></script>
-<script src="js/level.js?v=4" defer></script>
-<script src="js/main.js?v=4" defer></script>
-<script src="js/quiz.js?v=4" defer></script>
+<script src="js/langs.js?v=8" defer></script>
+<script src="js/level.js?v=8" defer></script>
+<script src="js/nocturne-bridge-adapter.js?v=8" defer></script>
+<script src="js/rune.js?v=8" defer></script>
+<script src="js/community.js?v=8" defer></script>
+<script src="js/main.js?v=8" defer></script>
+<script src="js/quiz.js?v=8" defer></script>
+<script src="yeshen-patch.js" defer></script>
+<script src="js/patch-guard.js" defer></script>
 </body>
 </html>

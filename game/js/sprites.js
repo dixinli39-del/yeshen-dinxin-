@@ -1,0 +1,242 @@
+/* =============================================================
+ * 渲染层 sprites.js —— 2D 图形 / 角色 / 敌人 / 动画
+ * 全部用 Canvas 程序化绘制，无外部图片依赖
+ * ============================================================= */
+(function (global) {
+  'use strict';
+  const NG = global.NG = global.NG || {};
+  const U = NG.util;
+  const S = NG.sprites = {};
+
+  /* ---------------- 星空背景（视差） ---------------- */
+  const stars = [];
+  S.initStars = function (w, h, n) {
+    stars.length = 0;
+    for (let i = 0; i < n; i++) {
+      stars.push({ x: Math.random() * w, y: Math.random() * h, z: U.rand(0.3, 1), r: U.rand(0.4, 1.8), tw: U.rand(0, Math.PI * 2) });
+    }
+  };
+  S.drawStarfield = function (ctx, w, h, t) {
+    if (!stars.length) S.initStars(w, h, 140);
+    // 深空渐变
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0a0a1f'); g.addColorStop(0.5, '#0d0d26'); g.addColorStop(1, '#08081a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // 星点
+    for (const s of stars) {
+      const tw = 0.5 + 0.5 * Math.sin(t * 0.002 + s.tw);
+      ctx.globalAlpha = 0.3 + 0.7 * tw * s.z;
+      ctx.fillStyle = s.z > 0.7 ? '#c7c7ff' : '#8888bb';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.z, 0, Math.PI * 2); ctx.fill();
+      s.y += s.z * 0.15;
+      if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  /* ---------------- 玩家：夜神修士（几何法术体） ---------------- */
+  // x,y 中心；scale 缩放；glow 发光强度；pose 姿态相位
+  S.drawPlayer = function (ctx, x, y, scale, color, t, hurt) {
+    scale = scale || 1;
+    ctx.save();
+    ctx.translate(x, y);
+    // 脚下光晕
+    const glow = ctx.createRadialGradient(0, 20 * scale, 2, 0, 20 * scale, 46 * scale);
+    glow.addColorStop(0, U.rgba(color, 0.5)); glow.addColorStop(1, U.rgba(color, 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.ellipse(0, 20 * scale, 40 * scale, 12 * scale, 0, 0, Math.PI * 2); ctx.fill();
+
+    const bob = Math.sin(t * 0.004) * 3 * scale;
+    ctx.translate(0, bob);
+    if (hurt) ctx.filter = 'brightness(2) saturate(0.3)';
+
+    // 身体：菱形法袍
+    ctx.fillStyle = U.rgba(color, 0.9);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -40 * scale);
+    ctx.lineTo(24 * scale, 0);
+    ctx.lineTo(0, 26 * scale);
+    ctx.lineTo(-24 * scale, 0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // 内层
+    ctx.fillStyle = U.rgba(color, 0.5);
+    ctx.beginPath();
+    ctx.moveTo(0, -26 * scale); ctx.lineTo(12 * scale, 2 * scale);
+    ctx.lineTo(0, 16 * scale); ctx.lineTo(-12 * scale, 2 * scale);
+    ctx.closePath(); ctx.fill();
+    // 头部光珠
+    const headG = ctx.createRadialGradient(0, -46 * scale, 1, 0, -46 * scale, 10 * scale);
+    headG.addColorStop(0, '#fff'); headG.addColorStop(1, U.rgba(color, 0.2));
+    ctx.fillStyle = headG;
+    ctx.beginPath(); ctx.arc(0, -46 * scale, 8 * scale, 0, Math.PI * 2); ctx.fill();
+    // 环绕法环
+    ctx.strokeStyle = U.rgba(color, 0.6);
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 2; i++) {
+      const a = t * 0.002 + i * Math.PI;
+      ctx.beginPath();
+      ctx.arc(0, -10 * scale, (30 + i * 8) * scale, a, a + Math.PI * 1.3);
+      ctx.stroke();
+    }
+    ctx.filter = 'none';
+    ctx.restore();
+  };
+
+  /* ---------------- 敌人：代码实体 ---------------- */
+  S.drawEnemy = function (ctx, x, y, scale, enemy, t, hurt) {
+    scale = scale || 1;
+    ctx.save();
+    ctx.translate(x, y);
+    const bob = Math.sin(t * 0.003 + 1) * 4 * scale;
+    ctx.translate(0, bob);
+    if (hurt) ctx.filter = 'brightness(2.2)';
+
+    const col = enemy.color || '#8b5cf6';
+    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 60 * scale);
+    glow.addColorStop(0, U.rgba(col, 0.35)); glow.addColorStop(1, U.rgba(col, 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, 60 * scale, 0, Math.PI * 2); ctx.fill();
+
+    if (enemy.skin === 'boss') {
+      // 夜神残念：多重旋涡 + 眼
+      ctx.save();
+      ctx.rotate(t * 0.0008);
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = U.rgba(col, 0.7 - i * 0.15);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 2; a += 0.2) {
+          const r = (30 + i * 10) * scale + Math.sin(a * 5 + t * 0.003) * 6 * scale;
+          const px = Math.cos(a) * r, py = Math.sin(a) * r;
+          a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+      ctx.restore();
+      // 核心眼
+      ctx.fillStyle = U.rgba(col, 0.9);
+      ctx.beginPath(); ctx.arc(0, 0, 24 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0a0a1f';
+      ctx.beginPath(); ctx.ellipse(0, 0, 6 * scale, 14 * scale, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(0, -4 * scale, 2.5 * scale, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // 普通妖兽：多边形 + 抖动
+      const sides = 5 + (enemy.skin === 'shield' ? 1 : 0);
+      ctx.save();
+      ctx.rotate(Math.sin(t * 0.001) * 0.15);
+      ctx.fillStyle = U.rgba(col, 0.85);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = (i / sides) * Math.PI * 2 - Math.PI / 2;
+        const r = 32 * scale + (i % 2 ? 4 : -4) * scale;
+        const px = Math.cos(a) * r, py = Math.sin(a) * r;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // 两眼光点
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-9 * scale, -4 * scale, 3.5 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(9 * scale, -4 * scale, 3.5 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0a0a1f';
+      ctx.beginPath(); ctx.arc(-9 * scale, -4 * scale, 1.6 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(9 * scale, -4 * scale, 1.6 * scale, 0, Math.PI * 2); ctx.fill();
+      // 防御壳有护盾环
+      if (enemy.skin === 'shield') {
+        ctx.strokeStyle = U.rgba('#6cffb0', 0.7); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 44 * scale, 0, Math.PI * 2); ctx.stroke();
+      }
+      // 死循环妖兽有旋转箭头
+      if (enemy.skin === 'loop') {
+        ctx.strokeStyle = U.rgba('#ffcf5c', 0.8); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 46 * scale, t * 0.004, t * 0.004 + Math.PI * 1.4); ctx.stroke();
+      }
+    }
+    ctx.filter = 'none';
+    ctx.restore();
+  };
+
+  /* ---------------- 符文图标 ---------------- */
+  S.drawRune = function (ctx, x, y, r, rune, t, selected) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (selected) {
+      const g = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.8);
+      g.addColorStop(0, U.rgba(rune.color, 0.5)); g.addColorStop(1, U.rgba(rune.color, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    // 外环
+    ctx.strokeStyle = U.rgba(rune.color, 0.9);
+    ctx.lineWidth = selected ? 3 : 2;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    // 旋转内环
+    ctx.strokeStyle = U.rgba(rune.color, 0.5);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.7, t * 0.002, t * 0.002 + Math.PI * 1.5); ctx.stroke();
+    // 符文符号
+    ctx.fillStyle = rune.color;
+    ctx.font = `bold ${r * 1.1}px system-ui`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(rune.icon, 0, 1);
+    // 消耗角标
+    ctx.fillStyle = '#0a0a1f';
+    ctx.fillRect(r * 0.5, r * 0.5, r * 0.8, r * 0.6);
+    ctx.fillStyle = '#ffcf5c';
+    ctx.font = `${r * 0.55}px system-ui`;
+    ctx.fillText(rune.cost, r * 0.9, r * 0.8);
+    ctx.restore();
+  };
+
+  /* ---------------- 伤害飘字 & 血条 ---------------- */
+  S.drawHpBar = function (ctx, x, y, w, h, ratio, color, label) {
+    ratio = U.clamp(ratio, 0, 1);
+    ctx.save();
+    // 底槽
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(x, y, w, h);
+    // 血条
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, color); g.addColorStop(1, U.rgba(color, 0.6));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w * ratio, h);
+    // 边框
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    if (label) {
+      ctx.fillStyle = '#fff'; ctx.font = `${h}px system-ui`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x + w / 2, y + h / 2);
+    }
+    ctx.restore();
+  };
+
+  /* ---------------- 按钮 ---------------- */
+  S.drawButton = function (ctx, btn, t) {
+    const { x, y, w, h, label, color, hover, disabled } = btn;
+    ctx.save();
+    ctx.globalAlpha = disabled ? 0.4 : 1;
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, hover ? U.rgba(color, 0.35) : U.rgba(color, 0.18));
+    g.addColorStop(1, U.rgba(color, 0.05));
+    ctx.fillStyle = g;
+    ctx.strokeStyle = U.rgba(color, hover ? 0.9 : 0.6);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 10); else ctx.rect(x, y, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = hover ? '#fff' : U.rgba(color, 1);
+    ctx.font = '600 16px system-ui';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + w / 2, y + h / 2);
+    ctx.restore();
+  };
+
+  NG.hitRect = function (mx, my, b) { return mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h; };
+
+})(window);

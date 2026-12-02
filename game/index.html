@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 与主站同一条红线：零网络、零内联脚本、零外部资源。游戏不 fetch 任何东西，connect-src 直接掐死。 -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#05050f">
+  <title>夜神 · 符阵 NOCTURNE RUNE</title>
+  <meta name="description" content="夜神·符阵——原创「代码即肉身」编程战斗游戏。读敌源码、编排符文反制，6 大玩法纯前端零依赖。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="site-back" href="../index.html#rune">← 返回夜神</a>
+  <div class="frame">
+    <canvas id="game" tabindex="0" aria-label="夜神符阵游戏画面"></canvas>
+    <div class="hint" id="hint">点击画面以激活音效 · 按 ESC 返回</div>
+  </div>
+  <noscript><p class="noscript">符阵秘境靠 Canvas 与键盘交互运行，需要开启 JavaScript。主站不依赖脚本的内容在 <a href="../index.html">index.html</a>。</p></noscript>
+
+  <!-- 引擎与数据 -->
+  <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/systems.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/brood.js"></script>
+  <!-- 场景 -->
+  <script src="js/menu.js"></script>
+  <script src="js/realms/weave.js"></script>
+  <script src="js/realms/rhythm.js"></script>
+  <script src="js/realms/bughunt.js"></script>
+  <script src="js/realms/hexagram.js"></script>
+  <script src="js/realms/danmaku.js"></script>
+  <script src="js/realms/alchemy.js"></script>
+  <!-- 启动 -->
+  <script src="js/main.js"></script>
+</body>
+</html>

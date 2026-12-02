@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-02",
+  "generatedBy": ".github/workflows/sync-content.yml",
+  "notice": "本文件由 Actions 从 Issues / PR 与 data/changelog.json 生成；浏览器不直接调用 GitHub API。",
+  "changelog": [
+    {
+      "date": "2026-12-02",
+      "title": "代码演练场 · 补丁护栏",
+      "items": [
+        "按 docs/yeshen-patch.css 与 docs/yeshen-patch.js 原样装上两份散件（根目录，逐字节未改），index.html 以 yeshen-patch.css → css/patch-guard.css、yeshen-patch.js → js/patch-guard.js 的顺序加载；删掉这两个护栏文件即回到补丁的原始表现",
+        "语言图鉴卡接入「代码演练场」弹窗：26 种语言的起始代码，JavaScript / HTML / CSS 在沙箱 iframe 内真运行并回显 console，其余语言可编辑后复制到本地跑；iframe 只给 allow-scripts allow-modals、不给同源，运行过程不发任何网络请求（13 个请求全部同源）",
+        "护栏补上弹窗的对话框语义：给 .ypg-panel 加 role=dialog / aria-modal / aria-label=代码演练场，打开时焦点进关闭键、关闭后回到原卡片，Esc 仍由补丁处理；读屏不再把背景当正文继续念",
+        "护栏把补丁写死的深色改回主题变量：月白主题下算法仪表条、显形标签、console 条、未激活 tab 重新取 --text / --text-dim / --text-faint / --cyan / --pink，夜神与月白 × 明亮编辑器开关共四种组合复测均 0 项不达标（装护栏前月白 12 项）",
+        "鼠标点语言卡恢复收录：补丁在捕获阶段 stopPropagation，实测点卡 XP 238→238（键盘回车 238→240）。护栏记下被点的卡片并补发一次 keydown，现在鼠标点卡与键盘一致 —— 卡面「✓ 已收录」、aria-pressed=true，XP 走图鉴原有的 randXP(2,5)；本次实测 +3，卡面文案仍写「+3」，口径待统一",
+        "排序挑战去重：主站已有原生 .sort-duel，补丁又注入一份 #ypg-sortgame，护栏检测到原生版存在时移除注入版，页面只留一个十柱小游戏",
+        "布局以主站为准：语言卡仍用 auto-fit minmax(320px, 1fr) 与 26px 间距，编辑区仍不可手动拖拽、预览区仍 flex:1，已收录卡悬停保留金色描边；补丁的弹窗与仪表条样式保留"
+      ],
+      "thanks": []
+    },
+    {
+      "date": "2026-12-02",
+      "title": "试炼 XP 收敛 · 手动排序挑战",
+      "items": [
+        "试炼答对 XP 由「randXP(2,4) × 连击倍率 × Lv.8 加成」改为固定 1 XP：一局 10 题最多 10 点，刷题不再顶掉半条成长曲线；连击仍计入 bestCombo 与「连击如流」成就，但不再乘经验",
+        "连击提示去掉「×1.2 / ×1.5」倍率字样，Lv.8 的奖励文案改为称号晋位 —— 原「试炼答题加成 +50%」随倍率一并移除，不留无法兑现的承诺",
+        "算法神域新增「手动排序挑战」：点两根柱子交换位置，键盘 Tab + Enter 可玩；显示步数、用时与最优步数（n − 置换环数），计时从第一次点击起算、切后台不涨，本玩法不发 XP",
+        "算法区统计行（比较 / 交换 / 复杂度）改为独立仪表条，与画布拉开 16px；采纳 docs/yeshen-patch.css 的这一处意图。当时其余规则因会写死深色而未装，后来按「原样装上 + 另加护栏」处理，见上一条",
+        "一夜 XP 量级改用实测口径：新增 scripts/verify/node/xp-night.js，测得中位 52 XP/夜（旧注释写 30~40 偏低），Lv.10 约 770 天 ≈ 2.1 年，仍在三年线内",
+        "站点新增第二个静态宿主 Cloudflare Pages（yeshen-1aj.pages.dev）；它与 Qoder Sites 是两个不同来源，进度各记各的，不做任何跨站同步",
+        "无障碍收尾：页脚 data/contents.json 链接原先没写颜色，吃浏览器默认蓝（夜神底 2.11:1，低于 4.5:1），现按正文链接取 --cyan，夜神 / 月白两主题四种状态复测均 0 项不达标"
+      ],
+      "thanks": []
+    },
+    {
+      "date": "2026-12-02",
+      "title": "符阵秘境并入主站",
+      "items": [
+        "新增「符阵秘境」区块与独立游戏页 game/：原生 Canvas 2D，6 种玩法（符文织阵 / 心流节奏 / Bug 猎杀 / 六爻推演 / 弹幕 / 代码炼金），零依赖、零网络请求",
+        "进度打通：主站与游戏共用 localStorage 契约 nocturne_shared，跨来源字段只增不减，游戏战绩在主站入口卡实时显示",
+        "修为口径修正：秘境贡献按游戏累计修为（含升级已消耗）计算，不再把各玩法最高分当修为",
+        "修复 Retina 屏上的点击偏移：绘制空间是 CSS 像素，原写法在 dpr=2 时点击整体偏一倍，菜单与秘境卡点不中",
+        "「虫母」匿名停留统计默认关闭：需站长在本机设置里显式开启，数据只写本机、无上传路径，并由 CI 断言游戏侧不出现 fetch/XHR/sendBeacon",
+        "测试与 CI 覆盖游戏：新增 6 套游戏测试（77 条断言）与冒烟检查的秘境桥接项，主站仍保持前端零 GitHub API、零 token"
+      ],
+      "thanks": []
+    },
+    {
+      "date": "2026-12-01",
+      "title": "共建圣殿上线",
+      "items": [
+        "新增「共建圣殿」区块：更新日志、想法墙、共建者名录，数据只读同源快照 data/contents.json",
+        "接入 GitHub 投稿入口：想法走 Issue、内容走 Issue、代码走 PR，网站保持零服务端、零数据库",
+        "成就徽章 +3：开源之神 / 语言使者 / Bug 猎手，按名录中真实合并过的条目结算",
+        "仓库治理文件落地：README、CONTRIBUTING、LICENSE、Issue 与 PR 模板、Actions 工作流",
+        "浏览器不直连 GitHub API，不引入 token、依赖或第三方 CDN —— 并由 CI 检查把关"
+      ],
+      "thanks": []
+    },
+    {
+      "date": "2026-12-01",
+      "title": "先让它真的能跑",
+      "items": [
+        "在线编辑器加运行看门狗与「停止 ■」按钮：死循环自动切断，父页面不再被冻结，下一次运行可自愈",
+        "XP 曲线按「3 年长跑」重设：Lv.3 约 1 周、Lv.4 约 1 月、Lv.10 约 3 年可达，解锁门槛不再是假门",
+        "新增每日一题：按日期种子全站同题，答对得 XP 并累计连续日",
+        "试炼加连击倍率：5 连 ×1.2、10 连 ×1.5，答错清零不扣分",
+        "签到升级为 7 日修炼日程，附「今日修行笺」",
+        "语言卡牌支持键盘操作（Enter / 空格收录），不再只依赖鼠标",
+        "新增「月白」浅色主题，可切换并记忆，配色按 WCAG AA 对比度重算",
+        "补齐无障碍与安全基线：skip-link、原生 <dialog> 弹窗、CSP、<noscript> 降级、prefers-reduced-motion"
+      ],
+      "thanks": []
+    }
+  ],
+  "ideas": [],
+  "contributors": []
+}

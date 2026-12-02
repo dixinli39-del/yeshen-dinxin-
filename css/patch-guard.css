@@ -1,0 +1,36 @@
+/* =============================================================
+ * 补丁护栏 CSS —— 必须在 yeshen-patch.css 之后加载
+ * yeshen-patch.css / .js 两个文件保持原文不动，这里只把三处「装上就会脱离
+ * 站点既有口径」的地方拉回来；删掉本文件即回到补丁原样。
+ *   ① 月白主题：补丁 §1 / §2 把统计行、预览标签、控制台条的颜色写死成
+ *      #b9b9d6 / #c7c7ff / #ffcf5c / #a9a9c9 / #8b8bb0（实测月白下 1.1~3.2:1，
+ *      站点 AA 基线需要 4.5:1）。这些位置改回主题变量。
+ *   ② Lv.1（没开护眼模式）：补丁 §2 让选中页签变成「白字压紫渐变」，实测 3.86:1；
+ *      恢复站点自己的 --cyan + 下划线写法，两个主题都靠变量走。
+ *   ③ 尺寸与描边：补丁 §2 把 #preview 写死 360px、.editor-area 允许纵向拖拽，
+ *      §3 把语言卡网格改窄一档、hover 用 !important 盖掉「已收录」金色描边。
+ * 说明：本文件不新增观感，只覆盖补丁；夜神主题下的实测数值见文末注释。
+ * ============================================================= */
+
+/* ---------- ① 月白：补丁写死的浅色文字换回主题变量 ---------- */
+:root[data-theme="moon"] .algo-meta { color: var(--text-dim); }        /* #414877 → 7.79:1 */
+:root[data-theme="moon"] .algo-meta b { color: var(--text); }          /* #14173a → 15.52:1 */
+:root[data-theme="moon"] .algo-meta code { color: var(--pink); }       /* #b8285c → 4.62:1 */
+:root[data-theme="moon"] .preview-label { color: var(--cyan); }        /* #06607f → 6.31:1 */
+:root[data-theme="moon"] .console-bar { color: var(--text-faint); }    /* #4d5486 → 6.43:1 */
+:root[data-theme="moon"] .console-bar button { color: var(--text-dim); }   /* #414877 → 7.79:1 */
+
+/* ---------- ② 未开护眼模式时的编辑器页签 ---------- */
+body:not(.editor-light) .editor-tabs .tab { color: var(--text-faint); }        /* 夜神 6.82:1 · 月白 6.43:1 */
+body:not(.editor-light) .editor-tabs .tab:hover { color: var(--text-dim); background: rgba(124, 108, 255, 0.12); }
+body:not(.editor-light) .editor-tabs .tab.active {
+  color: var(--cyan);                                                         /* 夜神 11.96:1 · 月白 6.31:1 */
+  background: rgba(56, 225, 255, 0.06);
+  box-shadow: inset 0 -2px 0 var(--cyan);
+}
+
+/* ---------- ③ 站点原有的排版尺寸与已收录描边 ---------- */
+:root .lang-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px; }
+:root .lang-card.seen:hover { border-color: rgba(255, 209, 102, 0.35) !important; }
+:root .editor-area { resize: none; }
+:root #preview { flex: 1; height: auto; }

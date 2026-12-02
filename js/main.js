@@ -36,6 +36,24 @@
 
   function lv() { return NG ? NG.getLevel() : 1; }
 
+  /* ---------------- 主题：夜神（暗）/ 月白（浅） ---------------- */
+  const THEME_KEY = "yeshen-theme";
+  let lightTheme = document.documentElement.dataset.theme === "moon";
+
+  function setTheme(name) {
+    lightTheme = name === "moon";
+    document.documentElement.dataset.theme = name;
+    try { localStorage.setItem(THEME_KEY, name); } catch (e) { /* 隐私模式 */ }
+    const btn = document.getElementById("themeBtn");
+    if (btn) {
+      btn.textContent = lightTheme ? "☀️ 月白" : "🌙 夜神";
+      btn.setAttribute("aria-pressed", lightTheme ? "true" : "false");
+      btn.title = lightTheme ? "当前：月白（浅色）· 点击切回夜神" : "当前：夜神（暗色）· 点击切到月白";
+    }
+    resize();                       // 星点配色按主题重建，否则浅底上白星不可见
+    if (!starsRunning) drawStarsStatic();
+  }
+
   function resize() {
     const hero = document.querySelector(".hero");
     W = canvas.width = hero.offsetWidth;
@@ -48,6 +66,7 @@
       a: Math.random(),
       da: (Math.random() * 0.02 + 0.004) * (Math.random() > 0.5 ? 1 : -1),
       hue: Math.random() > 0.75 ? (Math.random() > 0.5 ? "190,225,255" : "160,150,255") : "255,255,255",
+      hueLight: Math.random() > 0.75 ? (Math.random() > 0.5 ? "30,110,150" : "105,90,205") : "70,78,145",
     }));
   }
 
@@ -57,7 +76,7 @@
     for (const s of stars) {
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(" + s.hue + "," + s.a.toFixed(3) + ")";
+      ctx.fillStyle = "rgba(" + (lightTheme ? s.hueLight : s.hue) + "," + s.a.toFixed(3) + ")";
       ctx.fill();
     }
   }
@@ -83,7 +102,7 @@
       if (s.a > 1 || s.a < 0.15) s.da *= -1;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(" + s.hue + "," + s.a.toFixed(3) + ")";
+      ctx.fillStyle = "rgba(" + (lightTheme ? s.hueLight : s.hue) + "," + s.a.toFixed(3) + ")";
       ctx.fill();
     }
     /* 流星 —— Lv.5 夜航家解锁加成 */
@@ -117,6 +136,11 @@
   window.addEventListener("resize", () => { resize(); if (!starsRunning) drawStarsStatic(); });
   document.addEventListener("visibilitychange", () => { document.hidden ? stopStars() : startStars(); });
   startStars();
+
+  /* 主题按钮：<head> 的内联脚本已按存档设好 data-theme，这里只同步按钮文案与事件 */
+  const themeBtn = document.getElementById("themeBtn");
+  if (themeBtn) themeBtn.addEventListener("click", () => setTheme(lightTheme ? "night" : "moon"));
+  setTheme(lightTheme ? "moon" : "night");
 
   /* ---------------- 打字机 + 高亮 ---------------- */
   const CODE_LINES = [
@@ -234,18 +258,30 @@
     langGrid.innerHTML = "";
     LANGS.filter(l => cat === "all" || l.cat === cat).forEach(l => {
       const card = document.createElement("article");
-      card.className = "lang-card reveal" + (seenLangs.indexOf(l.id) >= 0 ? " seen" : "");
+      const seen = seenLangs.indexOf(l.id) >= 0;
+      card.className = "lang-card reveal" + (seen ? " seen" : "");
       card.dataset.lang = l.id;
+      /* 卡牌是「可收录」的控件，不能只响应鼠标：补 tab 焦点与 Enter/Space */
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-pressed", seen ? "true" : "false");
+      card.setAttribute("aria-label", l.name + " · " + l.tag + (seen ? " · 已收录" : " · 回车收录得 XP"));
       card.innerHTML =
         "<header><span class='lang-glyph'>" + l.glyph + "</span><h3>" + l.name +
         "</h3><span class='tag'>" + l.tag + "</span></header>" +
         "<p class='lang-quote'>\"" + l.quote + "\"</p>" +
         "<pre class='code-mini'>" + highlightSnippet(l.code) + "</pre>";
       io.observe(card);
-      card.addEventListener("click", () => {
+      const collect = () => {
         if (card.classList.contains("seen")) return;
         card.classList.add("seen");
+        card.setAttribute("aria-pressed", "true");
+        card.setAttribute("aria-label", l.name + " · " + l.tag + " · 已收录");
         if (NG) NG.markLangSeen(l.id);
+      };
+      card.addEventListener("click", collect);
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); collect(); }
       });
       langGrid.appendChild(card);
     });
@@ -471,6 +507,106 @@
   shuffleData();
   updateStats();
 
+  /* ---------------- 手动排序挑战 ----------------
+     站点原来只有「看算法自动推演」，这里补一个动手版本：点两根柱子交换，排好即胜。
+     刻意不发 XP —— 加一个新 XP 来源会牵动整条等阶曲线（见 level.js RANKS 注释），
+     而这个小游戏的定位是「再玩一次」的乐子，不是打卡任务。 */
+  (function sortDuel() {
+    const barsEl = document.getElementById("duelBars");
+    if (!barsEl) return;
+    const movesEl = document.getElementById("duelMoves");
+    const parEl = document.getElementById("duelPar");
+    const timeEl = document.getElementById("duelTime");
+    const N = 10;
+    let arr = [], btns = [], sel = -1, moves = 0, parVal = 0, startT = 0, timer = null, won = false, hiddenAt = 0;
+
+    const sorted = () => arr.every((v, i) => v === i + 1);
+
+    /* 最优步数 = n − 置换环数：长度 k 的环只要 k−1 次交换就能归位 */
+    function optimal(a) {
+      const seen = new Array(a.length).fill(false);
+      let cycles = 0;
+      for (let i = 0; i < a.length; i++) {
+        if (seen[i]) continue;
+        cycles++;
+        for (let j = i; !seen[j]; j = a[j] - 1) seen[j] = true;   // 值 v 的目标下标是 v−1
+      }
+      return a.length - cycles;
+    }
+
+    function paint() {
+      arr.forEach((v, i) => {
+        const b = btns[i];
+        b.style.height = (v / N * 100) + "%";
+        b.classList.toggle("sel", i === sel);
+        b.classList.toggle("win", won);
+        b.setAttribute("aria-pressed", i === sel ? "true" : "false");
+        b.setAttribute("aria-label", "第 " + (i + 1) + " 根柱子，高度 " + v + (won ? " · 已排好" : ""));
+        b.title = "数值 " + v;
+      });
+    }
+
+    function build() {
+      barsEl.innerHTML = "";
+      btns = arr.map((v, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "duel-bar";
+        b.addEventListener("click", () => onBar(i));
+        barsEl.appendChild(b);
+        return b;
+      });
+      paint();   // 按钮不随点击重建，键盘焦点才不会跑掉
+    }
+
+    function onBar(i) {
+      if (won) return;
+      if (!startT) startT = performance.now();   // 计时从第一次动手开始，读文案的时间不算成绩
+      if (sel === -1) { sel = i; paint(); return; }
+      if (sel === i) { sel = -1; paint(); return; }
+      const t = arr[sel]; arr[sel] = arr[i]; arr[i] = t;
+      moves++; movesEl.textContent = moves;
+      sel = -1; paint();
+      if (sorted()) {
+        won = true;
+        clearInterval(timer);
+        paint();
+        const sec = ((performance.now() - startT) / 1000).toFixed(1);
+        if (NG) NG.msg("🎉 星轨归位！" + moves + " 步（最优 " + parVal + " 步）· " + sec + " 秒");
+      }
+    }
+
+    function shuffle() {
+      arr = Array.from({ length: N }, (_, i) => i + 1);
+      do {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+      } while (sorted());
+      sel = -1; moves = 0; won = false; parVal = optimal(arr);
+      movesEl.textContent = "0";
+      parEl.textContent = parVal;
+      timeEl.textContent = "0.0s";
+      startT = 0;          // 0 = 还没开始计时，等第一次点击（见 onBar）
+      hiddenAt = 0;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!won && startT && !document.hidden) timeEl.textContent = ((performance.now() - startT) / 1000).toFixed(1) + "s";
+      }, 100);
+      build();
+    }
+
+    /* 切后台不让时间白涨 —— 与符阵秘境的自动暂停同一原则 */
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hiddenAt = performance.now();
+      else if (hiddenAt && startT) { startT += performance.now() - hiddenAt; hiddenAt = 0; }
+    });
+
+    document.getElementById("duelReset").addEventListener("click", shuffle);
+    shuffle();
+  })();
+
   /* ---------------- 在线编辑器 ---------------- */
   const DEFAULT_HTML = '<div class="moon">夜神</div>\n<p class="motto">代码不眠 · 神游太虚</p>';
   const DEFAULT_CSS = `body {
@@ -512,7 +648,7 @@ setInterval(() => {
     css: document.getElementById("ed-css"),
     js: document.getElementById("ed-js"),
   };
-  const preview = document.getElementById("preview");
+  let preview = document.getElementById("preview");
   const consoleOut = document.getElementById("consoleOut");
 
   function loadDefaults() {
@@ -527,6 +663,8 @@ setInterval(() => {
 
   function consoleAppend(kind, args) {
     if (!consoleOut) return;
+    const hint = consoleOut.querySelector(".console-hint");
+    if (hint) hint.remove();
     const line = document.createElement("div");
     const isResult = args.length && args[0] === "→";
     line.className = "console-line " + (isResult ? "result" : kind);
@@ -535,12 +673,82 @@ setInterval(() => {
     consoleOut.scrollTop = consoleOut.scrollHeight;
   }
 
+  /* ---- 运行看门狗 ----
+     eval 是同步的，一次 while(true){} 就再也拿不回 iframe 的主线程，所以事后无法中断，
+     只能靠「还在不在回应」来判定。沙箱 iframe 未给 allow-same-origin，属 unique origin，
+     Chrome/Safari 会把它分到独立进程，父窗口的事件循环不受阻塞，ping/pong 才测得出对端卡死。
+     死循环还可能卡在解析阶段，连一条 postMessage 都来不及送出，所以另加 load 事件兜底 ——
+     load 由浏览器进程派发，不看 iframe 主线程的脸色。 */
+  let watchdog = 0, awaiting = false, misses = 0, frameDone = true, alive = false, loaded = false, startedAt = 0, retried = false, recovering = false, lastDoc = "";
+  const ALIVE_GRACE = 12000;   // 已 load 却没听到 ngAlive：沙箱上下文回收期间不给判死
+  const LOAD_GRACE = 6000;     // 连 load 都没提交：文档卡在解析里，按无响应处理
+  const MISS_LIMIT = 4;        // 存活之后连丢 4 次心跳才切断，合法的重计算还有余地
+
+  function stopWatchdog() { if (watchdog) { clearInterval(watchdog); watchdog = 0; } }
+
+  // 换新 frame 元素：仍在忙的执行上下文会拖延导航，改 srcdoc 不如换容器
+  function swapFrame() {
+    const fresh = preview.cloneNode(false);
+    fresh.removeAttribute("srcdoc");
+    fresh.removeAttribute("src");
+    preview.replaceWith(fresh);
+    preview = fresh;
+  }
+
+  function armDoc(doc) {
+    alive = false; loaded = false; awaiting = false; misses = 0;
+    startedAt = Date.now();
+    preview.onload = () => { loaded = true; };
+    preview.srcdoc = doc;
+  }
+
+  function startWatchdog() {
+    stopWatchdog();
+    frameDone = false; retried = false;
+    startedAt = Date.now();
+    watchdog = setInterval(watchTick, 1000);
+  }
+
+  function watchTick() {
+    if (frameDone) { stopWatchdog(); return; }
+    const waited = Date.now() - startedAt;
+    if (alive) {
+      if (awaiting && ++misses >= MISS_LIMIT) return killFrame("代码无响应（可能有死循环），已自动切断运行。");
+    } else if (!loaded) {
+      if (waited < LOAD_GRACE) return;
+      /* 连文档都没提交：切断过一次的沙箱进程可能还攥着上一个死循环，导航排在它后面永远不动。
+         这种局面换个壳重投一次就能自愈；真正的死循环（没切断过）不重试，免得白跑一轮。 */
+      if (recovering && !retried) { retried = true; swapFrame(); armDoc(lastDoc); return; }
+      return killFrame("运行卡住了（可能有死循环，或上一次运行仍在回收），已切断。再点一次「运行 ⚡」。");
+    } else if (waited >= ALIVE_GRACE) {
+      return killFrame("预览没能启动（上一次运行可能仍在回收），已切断。再点一次「运行 ⚡」。");
+    }
+    awaiting = true;
+    try {
+      if (preview.contentWindow) preview.contentWindow.postMessage({ ngPing: 1 }, "*");
+    } catch (e) { stopWatchdog(); }
+  }
+
+  function killFrame(reason) {
+    stopWatchdog();
+    frameDone = true;
+    /* cloneNode 连 srcdoc 一起复制 —— 替身会立刻再去跑那段死循环，
+       于是之后每次改 srcdoc 都被它拖住，看起来像「卡死之后再也运行不了」。
+       摘掉 srcdoc/src，让替身先停在空白文档，下一次运行才接得进去。 */
+    swapFrame();
+    alive = false; loaded = false; recovering = true;
+    if (reason) consoleAppend("error", ["⚠ " + reason]);
+  }
+
   // 仅接收来自预览 iframe 的消息，避免被其它窗口伪造
   window.addEventListener("message", (e) => {
     if (e.source !== (preview && preview.contentWindow)) return;
     const d = e.data;
-    if (!d || d.ngConsole !== true) return;
-    consoleAppend(d.kind || "log", Array.isArray(d.args) ? d.args : []);
+    if (!d) return;
+    if (d.ngAlive === 1) { alive = true; awaiting = false; misses = 0; recovering = false; return; }
+    if (d.ngPong === 1) { awaiting = false; misses = 0; return; }
+    if (d.ngDone === 1) { frameDone = true; stopWatchdog(); return; }
+    if (d.ngConsole === true) consoleAppend(d.kind || "log", Array.isArray(d.args) ? d.args : []);
   });
 
   const clearBtn = document.getElementById("consoleClear");
@@ -549,6 +757,8 @@ setInterval(() => {
   /* 注入 iframe <head>：劫持 console + 捕获全局错误，postMessage 回传父窗口 */
   const CONSOLE_BRIDGE =
     "<script>(function(){" +
+    /* 一进场就自报存活：父窗口由此区分「还没加载完」与「加载完但卡在循环里」 */
+    "try{parent.postMessage({ngAlive:1},'*');}catch(x){}" +
     "function fmt(v){if(v===null)return'null';if(v===undefined)return'undefined';" +
     "var t=typeof v;if(t==='string')return v;if(t==='number'||t==='boolean')return String(v);" +
     "if(t==='bigint')return v.toString()+'n';if(t==='function')return v.toString();" +
@@ -562,6 +772,8 @@ setInterval(() => {
     "try{o.apply(null,arguments);}catch(e){}};});" +
     "window.addEventListener('error',function(e){send('error',(e.error&&e.error.stack)?e.error.stack:((e.message||'Error')+(e.filename?' @'+e.filename+':'+e.lineno+':'+e.colno:'')));});" +
     "window.addEventListener('unhandledrejection',function(e){send('error','Unhandled rejection: '+(e.reason&&e.reason.stack?e.reason.stack:String(e.reason)));});" +
+    /* 看门狗心跳：主线程被占住时这条回调排不上队，父窗口据此判定卡死 */
+    "window.addEventListener('message',function(e){if(e.data&&e.data.ngPing===1){try{parent.postMessage({ngPong:1},'*');}catch(x){}}});" +
     "})();<\/script>";
 
   /* iframe 运行器：取 text/plain 脚本的 textContent，eval 以捕获完成值（裸表达式 1+1 → 2） */
@@ -572,6 +784,7 @@ setInterval(() => {
     "try{var __res=eval(el.textContent);" +
     "if(typeof __res!=='undefined'){console.log('→',__res);}}" +
     "catch(e){console.error(e);}" +
+    "try{parent.postMessage({ngDone:1},'*');}catch(e){}" +
     "})();<\/script>";
 
   /* 将任意文本安全放进 <script type="text/plain">：原始文本元素不解码实体，不能转义 &lt;/&gt;
@@ -593,11 +806,18 @@ setInterval(() => {
       "<script type=\"text/plain\" id=\"ng-user-code\">" + safeRawScript(editors.js.value) + "<\/script>" +
       USER_RUNNER +
       "</body></html>";
-    preview.srcdoc = doc;
+    lastDoc = doc;
+    armDoc(doc);
+    startWatchdog();
     if (award && NG) NG.onRun();
   }
 
   document.getElementById("runBtn").addEventListener("click", () => run(true));
+  const stopBtn = document.getElementById("stopBtn");
+  if (stopBtn) stopBtn.addEventListener("click", () => {
+    killFrame("已手动停止运行 · 点「运行 ⚡」重新执行。");
+    if (NG) NG.msg("运行已停止 ■");
+  });
 
   /* ---- 自动运行：开关开启后，输入停止 600ms 自动渲染（不计 XP） ---- */
   const autoRunEl = document.getElementById("autoRun");
@@ -647,7 +867,7 @@ setInterval(() => {
   run(false);   // 初次渲染不计 XP
 
   /* ---------------- 滚动浮现 ---------------- */
-  document.querySelectorAll(".section-head, .lang-card, .road, .algo-lab, .editor-wrap, .about-card, .quiz-lab, .rank-road, .badge-wall, .xp-sources")
+  document.querySelectorAll(".section-head, .lang-card, .road, .algo-lab, .editor-wrap, .about-card, .quiz-lab, .rank-road, .badge-wall, .xp-sources, .gh-entry, .comm-panel, .rune-card")
     .forEach(el => el.classList.add("reveal"));
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 

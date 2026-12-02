@@ -1,0 +1,60 @@
+/* =============================================================
+ * 启动 main.js —— 初始化画布、设置、触摸、成就、启动循环
+ * ============================================================= */
+(function (global) {
+  'use strict';
+  const NG = global.NG;
+
+  function boot() {
+    const canvas = document.getElementById('game');
+    if (!canvas) { console.error('找不到 #game 画布'); return; }
+
+    // 先加载设置（音效/动效/对比度）
+    if (NG.settings) NG.settings.load();
+    if (NG.tutorial) NG.tutorial.load();
+
+    NG.save.load();
+    NG.game.init(canvas);
+    NG.game.reduceMotion = NG.settings ? NG.settings.data.reduceMotion : false;
+    NG.game.start();
+
+    // 数据打通：初始化桥接（读主站存档 + 汇总游戏进度到共享契约）
+    let shared = null;
+    if (NG.bridge) {
+      try {
+        shared = NG.bridge.init();
+        NG.bridge.hook();
+        NG.bridge.pullToGame();
+      } catch (e) { console.warn('桥接初始化失败（不影响游戏）:', e.message); }
+    }
+
+    // 虫母：隐藏的站内匿名统计（普通用户无感，Ctrl+Shift+B 唤出）
+    if (NG.brood) { try { NG.brood.init(); } catch (e) { console.warn('虫母初始化失败:', e.message); } }
+
+    // 触摸支持（移动端可玩）
+    if (NG.touch) NG.touch.init(canvas);
+
+    // 首次进入菜单
+    NG.scenes.go('menu');
+
+    // 等级解锁监听
+    NG.bus.on('levelup', () => { NG.Weave.checkUnlocks(); if (NG.achievements) NG.achievements.check(); });
+    NG.bus.on('achievement', (a) => {
+      if (NG.Menu) NG.Menu.showToast('🏆 成就解锁：' + a.name, '#ffcf5c');
+    });
+
+    // 初次根据等级补解锁 + 巡检一次成就
+    NG.Weave.checkUnlocks();
+    if (NG.achievements) setTimeout(() => NG.achievements.check(), 500);
+
+    // 点击任意处激活音频
+    canvas.addEventListener('click', () => NG.audio.init(), { once: true });
+    document.addEventListener('keydown', () => NG.audio.init(), { once: true });
+
+    console.log('[夜神·符阵] 已启动 · 6 大玩法 + 设置/成就/触摸 · 纯前端零依赖');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+})(window);

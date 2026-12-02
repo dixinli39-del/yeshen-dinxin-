@@ -113,7 +113,7 @@
   const diffTabs = document.querySelectorAll(".qtab");
 
   let bank = BASIC, diff = "basic";
-  let round = [], idx = 0, correct = 0, xpEarned = 0;
+  let round = [], idx = 0, correct = 0, xpEarned = 0, combo = 0, maxCombo = 0;
 
   function show(el) {
     [startPanel, playPanel, resultPanel].forEach(p => p && p.classList.add("hidden"));
@@ -144,6 +144,66 @@
       b.addEventListener("click", () => answer(i, b));
       opts.appendChild(b);
     });
+    renderCombo();
+  }
+
+  /* ---- 每日一题：以本地日期为种子，全站同日同题，零服务端 ---- */
+  const DAILY_POOL = BASIC.concat(ADV);
+  const dailyBox = document.getElementById("dailyBox");
+
+  function dailyQuestion() {
+    const rand = window.NG ? NG.seedRand(NG.today()) : Math.random;
+    return DAILY_POOL[Math.floor(rand() * DAILY_POOL.length)];
+  }
+
+  function renderDaily() {
+    if (!dailyBox) return;
+    const item = dailyQuestion();
+    const st = window.NG ? NG.dailyState() : { done: false, date: "", streak: 0 };
+    document.getElementById("dailyDate").textContent = st.date;
+    document.getElementById("dailyStreak").textContent = "连续 " + st.streak + " 日";
+    document.getElementById("dailyQ").textContent = item.q;
+    const opts = document.getElementById("dailyOpts");
+    const why = document.getElementById("dailyWhy");
+    opts.innerHTML = "";
+    why.classList.add("hidden");
+    dailyBox.classList.toggle("done", !!st.done);
+    item.o.forEach((text, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt" + (st.done && i === item.a ? " right" : "");
+      b.textContent = "ABCD"[i] + " · " + text;
+      b.disabled = !!st.done;
+      if (!st.done) b.addEventListener("click", () => answerDaily(i, b, item));
+      opts.appendChild(b);
+    });
+    if (st.done) {
+      why.textContent = "✅ 今日已完成 · 明日换题";
+      why.classList.remove("hidden");
+    }
+  }
+
+  function answerDaily(i, btn, item) {
+    const ok = i === item.a;
+    dailyBox.querySelectorAll(".opt").forEach(b => (b.disabled = true));
+    btn.classList.add(ok ? "right" : "wrong");
+    if (!ok) dailyBox.querySelectorAll(".opt")[item.a].classList.add("right");
+    const gained = window.NG ? NG.onDailyAnswer(ok) : 0;
+    const why = document.getElementById("dailyWhy");
+    why.textContent = (ok ? "✅ " : "💡 ") + item.why + (gained ? " · +" + gained + " XP" : "");
+    why.classList.remove("hidden");
+    dailyBox.classList.add("done");
+    document.getElementById("dailyStreak").textContent =
+      "连续 " + (window.NG ? NG.dailyState().streak : 0) + " 日";
+  }
+
+  /* ---- 连击 ---- */
+  function renderCombo() {
+    const el = document.getElementById("quizCombo");
+    if (!el) return;
+    if (combo < 2) { el.classList.add("hidden"); return; }
+    el.classList.remove("hidden");
+    el.textContent = "⚡ " + combo + " 连击";   // 连击只作荣誉计数，不再乘 XP（见 level.js onQuizCorrect）
   }
 
   function answer(i, btn) {
@@ -152,12 +212,16 @@
     buttons.forEach(b => (b.disabled = true));
     if (i === item.a) {
       btn.classList.add("right");
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
       correct++;
-      if (window.NG) xpEarned += NG.onQuizCorrect() || 0;
+      if (window.NG) xpEarned += NG.onQuizCorrect(combo) || 0;
     } else {
       btn.classList.add("wrong");
       buttons[item.a].classList.add("right");
+      combo = 0;                      // 断连击，不扣分
     }
+    renderCombo();
     whyEl.textContent = "💡 " + item.why;
     whyEl.classList.remove("hidden");
     nextBtn.classList.remove("hidden");
@@ -173,7 +237,8 @@
   function finish() {
     if (window.NG) xpEarned += NG.onQuizDone(correct) || 0;
     document.getElementById("quizScore").textContent = correct + " / " + round.length;
-    document.getElementById("quizXp").textContent = "本局获得 " + xpEarned.toFixed(2) + " XP";
+    document.getElementById("quizComboMax").textContent = "最高连击 " + maxCombo;
+    document.getElementById("quizXp").textContent = "本局获得 " + xpEarned + " XP";
     const rating =
       correct === 10 ? "夜神认证 · 天资绝伦 ⭐⭐⭐" :
       correct >= 8  ? "智勇双全 · 夜空为你闪烁 ⭐⭐" :
@@ -181,12 +246,14 @@
                      "初窥门径 · 星光会等你回来 🌱";
     document.getElementById("quizRating").textContent = rating;
     show(resultPanel);
+    renderDaily();
   }
 
   function start() {
-    idx = 0; correct = 0; xpEarned = 0;
+    idx = 0; correct = 0; xpEarned = 0; combo = 0; maxCombo = 0;
     pickRound();
     renderQ();
+    renderCombo();
     show(playPanel);
   }
 
@@ -205,4 +272,6 @@
       bank = diff === "adv" ? ADV : BASIC;
     });
   });
+
+  renderDaily();
 })();
