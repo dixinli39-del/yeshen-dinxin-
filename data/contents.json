@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-04",
   "generatedBy": ".github/workflows/sync-content.yml",
   "notice": "本文件由 Actions 从 Issues / PR 与 data/changelog.json 生成；浏览器不直接调用 GitHub API。",
   "changelog": [
