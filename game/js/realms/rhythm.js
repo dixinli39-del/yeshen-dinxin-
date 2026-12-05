@@ -9,6 +9,7 @@
   const KEY_LANES = { d: 0, f: 1, j: 2, k: 3, D: 0, F: 1, J: 2, K: 3 };
 
   const Rhythm = {
+    keyLane: KEY_LANES,
     notes: [], lineY: 0, score: 0, combo: 0, maxCombo: 0, hit: 0, miss: 0,
     spawnT: 0, idx: 0, done: false, songIndex: 0, difficultyIndex: 1, flowActive: false,
     enter() { this.songIndex = 0; this.difficultyIndex = 1; this.resetRun(); },
@@ -120,6 +121,7 @@
           if (best.type === 'hold') {
             best.holding = true;
             best.holdKey = lane;
+            best.y = this.lineY;
             best.holdRemaining = 0.48;
           } else this.judge(best);
         } else if (lane !== null) { this.combo = 0; A.wrong(); }
