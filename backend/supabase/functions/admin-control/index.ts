@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BOOTSTRAP_EMAIL = "18172629825@163.com";
 const ALLOWED_ROLES = new Set(["super_admin", "admin", "moderator", "reviewer", "user"]);
-const ADMIN_ROLES = new Set(["super_admin", "admin", "moderator", "reviewer"]);
+const ADMIN_ROLES = new Set(["super_admin", "admin"]);
 
 function corsHeaders(origin: string | null) {
   const allowed = origin === "https://yeshan.pages.dev" ||
