@@ -166,6 +166,23 @@
         ctx.beginPath(); ctx.arc(0, 0, 46 * scale, t * 2, t * 2 + Math.PI * 1.4); ctx.stroke();
       }
     }
+    /* 敌方状态由真实战斗字段驱动：防御、蓄力和冻结各有独立视觉信号。 */
+    if (enemy.guard || enemy.charging || enemy.frozen) {
+      ctx.save();
+      const ringColor = enemy.frozen ? '#6cf0ff' : enemy.charging ? '#ffcf5c' : '#6cffb0';
+      ctx.strokeStyle = U.rgba(ringColor, 0.88);
+      ctx.lineWidth = enemy.frozen ? 3 : 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, (enemy.skin === 'boss' ? 72 : 52) * scale, t * 1.1, t * 1.1 + Math.PI * (enemy.frozen ? 1.9 : 1.45));
+      ctx.stroke();
+      ctx.fillStyle = ringColor;
+      ctx.font = `bold ${14 * scale}px system-ui`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (enemy.frozen) ctx.fillText('❄', 0, -58 * scale);
+      else if (enemy.charging) ctx.fillText('⚡', 0, -55 * scale);
+      else ctx.fillText('盾', 0, -54 * scale);
+      ctx.restore();
+    }
     ctx.filter = 'none';
     ctx.restore();
   };
