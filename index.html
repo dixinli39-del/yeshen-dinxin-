@@ -340,9 +340,16 @@ try {
         <div class="cloud-actions">
           <button class="btn btn-primary" id="cloudLogin" type="submit">登录云端</button>
           <button class="btn btn-ghost" id="cloudSignup" type="button">创建账号</button>
+          <button class="btn btn-ghost" id="cloudResetRequest" type="button">忘记密码</button>
           <button class="btn btn-ghost" id="cloudLogout" type="button" hidden>退出登录</button>
         </div>
-        <p class="cloud-help">会话只保存在当前浏览器标签页的会话存储中。注册后可能需要先完成邮箱验证。</p>
+        <div class="cloud-recovery" id="cloudRecoveryPanel" hidden>
+          <p class="cloud-recovery-title">设置新密码</p>
+          <label class="cloud-field"><span>新密码（8–128 位）</span><input id="cloudRecoveryPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128"></label>
+          <label class="cloud-field"><span>确认新密码</span><input id="cloudRecoveryConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128"></label>
+          <button class="btn btn-primary" id="cloudRecoverySave" type="button">保存新密码</button>
+        </div>
+        <p class="cloud-help">会话只保存在当前浏览器标签页的会话存储中。注册后可能需要先完成邮箱验证。密码仅提交给 Supabase Auth，不会写入业务日志。</p>
       </form>
 
       <div class="cloud-card cloud-data">
