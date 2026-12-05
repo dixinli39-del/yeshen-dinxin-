@@ -2,8 +2,8 @@
 
 > 代码不眠，升阶成神 —— 献给深夜程序员的高级编程圣殿。
 
-纯静态网站：零服务端、零数据库、无账号、无支付、不收集任何用户数据。
-本仓库同时充当网站的「后台」：想法与内容投稿走 Issue，代码走 Pull Request，共建数据由 GitHub Actions 生成静态快照。
+当前线上前端仍以静态方式托管，原有学习进度默认保存在浏览器本机。项目正在渐进升级为动静结合的平台：`backend/` 已加入 Supabase 数据库与权限基础，但在真实 Supabase 项目部署、RLS 验证及前端接入完成前，云端账号、跨设备同步和虫母后台均未启用。
+本仓库继续承担公开内容协作：想法与内容投稿走 Issue，代码走 Pull Request，共建数据由 GitHub Actions 生成静态快照。
 
 ## 站点里有什么
 
@@ -35,6 +35,7 @@ for f in js/*.js scripts/*.js; do node --check "$f"; done
 node scripts/smoke.js          # 锚点 · 沙箱 · CSP · 引用 · 数据 · 前端零 API · 秘境桥接
 node scripts/verify/node/level-smoke.js            # XP 曲线 · 签到 · 连击 · 徽章
 node scripts/verify/actions/sync-content.test.cjs  # 用假 Issues 跑一遍快照生成
+node scripts/verify/backend-foundation.test.cjs    # 后端迁移安全结构检查
 
 cd game                                            # 符阵秘境的 6 套测试
 for t in smoke logic-test fix-test systems-test bridge-test brood-test; do node "scripts/$t.js"; done
@@ -141,12 +142,12 @@ data/contents.json（提交回仓库）
 
 ## 边界（不做的事）
 
-- 不做服务端代码执行、不自建 Judge 集群
-- 不做付费墙、账号体系与支付
+- 当前不做服务端代码执行、不自建 Judge 集群；用户代码仍在浏览器侧隔离运行
+- 账号与云端进度同步正在分阶段建设；当前线上版本尚未启用账号、支付或云端数据
 - 不做移动端适配（只做电脑端）
 - 不引入框架、构建工具、第三方 CDN 或运行时依赖
 - 不设站内评论区与作品展厅；讨论留在 GitHub Issues
-- 符阵秘境的「虫母」匿名停留统计默认关闭，只写本机 localStorage，不开就是空实现；游戏页不发起任何网络请求
+- 当前符阵秘境内的旧版「虫母」匿名停留统计默认关闭，只写本机 localStorage；新虫母后台以 `backend/` 中的固定七级职责与服务端权限模型为基础，尚未部署；游戏页现阶段仍不发起网络请求
 
 ## 许可
 
