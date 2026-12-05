@@ -58,6 +58,20 @@
       <p class="hint">角色变更由服务端执行并写入审计日志；目标账号需要重新登录或刷新会话才能取得最新权限。</p>
     </section>
 
+    <section id="qaPanel" class="panel" hidden>
+      <div class="section-head"><div><p class="eyebrow">QA EXPERIENCE</p><h2>满级体验模式</h2></div><span class="pill warn">仅本机测试</span></div>
+      <p>为超级管理员准备独立的本地体验档案：主站夜神 Lv.10、符阵六大玩法全部开放、七个战役秘境全部可选。不会改写其他用户、不会授予其他账号权限，也不会上传伪造的学习成绩。</p>
+      <p id="qaState" class="hint">正在检查体验档案……</p>
+      <div class="qa-actions">
+        <button id="qaEnableBtn" class="button primary" type="button">启用满级体验档案</button>
+        <button id="qaRestoreBtn" class="button" type="button" hidden>恢复体验前档案</button>
+        <a class="button" href="../index.html" target="_blank" rel="noopener">打开主站</a>
+        <a class="button" href="../game/index.html" target="_blank" rel="noopener">体验六大玩法与七个秘境</a>
+        <a class="button" href="../games/index.html" target="_blank" rel="noopener">打开游戏大厅</a>
+      </div>
+      <p class="hint">说明：满级档案只作用于当前浏览器的本机存档。能量贪吃蛇目前提供三档难度，没有独立等级或关卡系统；不会伪造最高分。</p>
+    </section>
+
     <section class="panel">
       <div class="section-head"><div><p class="eyebrow">IDENTITIES</p><h2>最近注册账号</h2></div></div>
       <div class="table-wrap"><table><thead><tr><th>邮箱</th><th>角色</th><th>邮箱验证</th><th>注册时间</th><th>最近登录</th></tr></thead><tbody id="usersBody"><tr><td colspan="5">加载中……</td></tr></tbody></table></div>
