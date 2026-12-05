@@ -26,6 +26,9 @@ jobs:
       - name: 后端迁移安全结构检查
         run: node scripts/verify/backend-foundation.test.cjs
 
+      - name: 云端客户端安全契约检查
+        run: node scripts/verify/cloud-client.test.cjs
+
       - name: JS 语法检查
         run: |
           set -euo pipefail
