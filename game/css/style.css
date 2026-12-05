@@ -54,3 +54,27 @@ body.high-contrast #game {
   box-shadow: inset 0 0 0 2px #fff;
 }
 body.high-contrast .hint { color: #fff; }
+
+.site-editor {
+  position: fixed;
+  top: 10px;
+  left: 132px;
+  z-index: 5;
+  font-size: 12px;
+  letter-spacing: .5px;
+  color: #7de7ff;
+  text-decoration: none;
+  padding: 6px 12px;
+  border: 1px solid rgba(67, 221, 251, .35);
+  border-radius: 999px;
+  background: rgba(5, 5, 15, .7);
+}
+.site-editor:hover, .site-editor:focus-visible {
+  color: #fff;
+  border-color: rgba(67, 221, 251, .8);
+  outline: 2px solid rgba(67, 221, 251, .28);
+  outline-offset: 2px;
+}
+@media (max-width: 420px) {
+  .site-editor { left: auto; right: 10px; }
+}
