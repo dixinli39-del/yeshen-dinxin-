@@ -353,9 +353,7 @@
 
   function onKeydown(event) {
     const target = event.target;
-    if (target && /INPUT|SELECT|TEXTAREA|BUTTON/.test(target.tagName)) {
-      if (event.code !== "Space") return;
-    }
+    if (target && /INPUT|SELECT|TEXTAREA|BUTTON/.test(target.tagName)) return;
     const map = {
       ArrowUp: "up", KeyW: "up",
       ArrowRight: "right", KeyD: "right",
