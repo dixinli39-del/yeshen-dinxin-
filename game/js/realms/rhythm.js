@@ -85,6 +85,9 @@
       NG.save.addCultivation(gain);
       NG.save.data.best['rhythm'] = Math.max(NG.save.data.best['rhythm'] || 0, this.score);
       NG.save.data.best['rhythmCombo'] = Math.max(NG.save.data.best['rhythmCombo'] || 0, this.maxCombo);
+      const accuracy = this.hit + this.miss ? this.hit / (this.hit + this.miss) : 0;
+      const stars = accuracy >= 0.95 ? 3 : accuracy >= 0.8 ? 2 : accuracy >= 0.6 ? 1 : 0;
+      NG.save.data.best['rhythmStars'] = Math.max(NG.save.data.best['rhythmStars'] || 0, stars);
       NG.save.save();
       this.gain = gain; A.levelup();
     },
