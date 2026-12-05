@@ -207,3 +207,16 @@ html, body {
   .hint{max-width:42vw!important;left:auto!important;right:10px!important;transform:none!important}
   .hint.is-hidden{transform:translateY(-5px)!important}
 }
+
+
+/* 小夜加载精灵：使用六表情 SVG 的开心帧，CSS 仅负责轻量奔跑位移。 */
+.loader-cat{
+  width:88px;height:88px;
+  font-size:0;
+  background-image:url("assets/xiao-ye-sheet.svg");
+  background-repeat:no-repeat;
+  background-size:300% 200%;
+  background-position:0 0;
+  filter:drop-shadow(0 0 18px rgba(155,123,255,.72));
+}
+@media(max-width:560px){.loader-cat{width:76px;height:76px}}
