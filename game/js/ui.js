@@ -25,38 +25,41 @@
   NG.ui.drawTopBar = function (ctx, w) {
     const d = NG.save.data;
     const need = Math.floor(60 * Math.pow(1.35, d.level - 1));
-    const rankName = NG.ui.RANK_NAMES[Math.min(d.level - 1, 9)];
+    const rankName = NG.ui.RANK_NAMES[Math.min(d.level - 1, 9)] || '夜神';
     const compact = w < 620;
+    const ultra = w < 390;
     ctx.save();
-    ctx.fillStyle = 'rgba(10,10,31,0.88)';
+    ctx.fillStyle = 'rgba(10,10,31,0.94)';
     ctx.fillRect(0, 0, w, 48);
-    ctx.strokeStyle = 'rgba(124,108,255,0.3)';
+    ctx.strokeStyle = 'rgba(124,108,255,0.36)';
     ctx.beginPath(); ctx.moveTo(0, 48); ctx.lineTo(w, 48); ctx.stroke();
 
-    ctx.fillStyle = '#e5e4ff';
-    ctx.font = compact ? '600 11px system-ui' : '600 15px system-ui';
+    ctx.fillStyle = '#f1efff';
+    ctx.font = compact ? '700 11px system-ui' : '700 14px system-ui';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(`Lv.${d.level} ${rankName}`, 12, 24);
+    ctx.fillText(ultra ? ('Lv.' + d.level) : ('Lv.' + d.level + ' ' + rankName), 12, 24);
 
     const btns = NG.ui.topButtons(w);
-    const rightLimit = btns.mute.x - 10;
-    const xpX = compact ? Math.min(116, Math.max(92, w * 0.30)) : Math.max(230, Math.min(310, w * 0.32));
-    const xpW = Math.max(42, Math.min(compact ? 120 : 220, rightLimit - xpX - 8));
-    const xpLabel = `✦ 修为 ${Math.floor(d.cultivation)} / ${need}`;
-    ctx.fillStyle = '#d8d5ff';
-    ctx.font = compact ? (w < 370 ? '9px system-ui' : '10px system-ui') : '12px system-ui';
-    ctx.fillText(xpLabel, xpX, 15);
-    const barY = 31, barH = 6;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(xpX, barY, xpW, barH, 3); ctx.fill(); }
+    const rightLimit = btns.mute.x - 9;
+    const xpX = compact ? (ultra ? 72 : Math.min(116, Math.max(92, w * 0.29))) : Math.max(230, Math.min(310, w * 0.32));
+    const xpW = Math.max(34, rightLimit - xpX - 6);
+    const label = '✦ 修为 ' + Math.floor(d.cultivation) + ' / ' + need;
+    ctx.fillStyle = '#e5e2ff';
+    ctx.font = compact ? (ultra ? '9px system-ui' : '10px system-ui') : '12px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, xpX, 14, Math.max(32, xpW));
+    const barY = 30, barH = 7;
+    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(xpX, barY, xpW, barH, 4); ctx.fill(); }
     else ctx.fillRect(xpX, barY, xpW, barH);
-    const ratio = U.clamp(d.cultivation / need, 0, 1);
+    const ratio = U.clamp(d.cultivation / Math.max(1, need), 0, 1);
     const g = ctx.createLinearGradient(xpX, 0, xpX + xpW, 0);
     g.addColorStop(0, '#6ef3d6'); g.addColorStop(1, '#9b7bff');
     ctx.fillStyle = g;
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(xpX, barY, Math.max(0, xpW * ratio), barH, 3); ctx.fill(); }
-    else ctx.fillRect(xpX, barY, xpW * ratio, barH);
+    const fillW = Math.max(0, xpW * ratio);
+    if (ctx.roundRect && fillW > 0) { ctx.beginPath(); ctx.roundRect(xpX, barY, fillW, barH, 4); ctx.fill(); }
+    else if (fillW > 0) ctx.fillRect(xpX, barY, fillW, barH);
 
     ctx.textAlign = 'center'; ctx.font = '15px system-ui';
     const muted = NG.settings && !NG.settings.data.sound;
@@ -65,7 +68,7 @@
     ctx.fillStyle = NG.game.paused ? '#ffcf5c' : '#8b8bb0';
     ctx.fillText(NG.game.paused ? '▶' : '⏸', btns.pause.x + 17, 25);
     ctx.fillStyle = '#8b8bb0'; ctx.font = '12px system-ui';
-    ctx.fillText('返回', btns.back.x + 19, 25);
+    ctx.fillText('⌂', btns.back.x + 19, 25);
     ctx.restore();
   };
 
