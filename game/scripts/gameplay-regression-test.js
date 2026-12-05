@@ -169,6 +169,12 @@ check(NG.data.ALCHEMY.recipes.length >= 30 && Object.keys(NG.data.ALCHEMY.knowle
 check(NG.data.ALCHEMY.recipes.every(function (recipe) { return recipe.code.length === 3 && recipe.desc && recipe.rarity && recipe.icon; }),
   "每个炼金产物都有稀有度、插画符号、三行代码与说明");
 
+/* 心流节奏：三首 WebAudio 曲目、三档难度与 DFJK 四轨映射。 */
+check(NG.data.RHYTHM.songs.length === 3 && NG.data.RHYTHM.difficulties.length === 3, "心流节奏具备三首曲目与三档难度");
+const rhythmKeys = NG.scenes.map.rhythm.keyLane;
+check(rhythmKeys.d === 0 && rhythmKeys.f === 1 && rhythmKeys.j === 2 && rhythmKeys.k === 3, "心流节奏 DFJK 键位映射正确");
+check(NG.data.RHYTHM.great > NG.data.RHYTHM.perfect && NG.data.RHYTHM.good > NG.data.RHYTHM.great, "Perfect / Great / Good 判定窗严格递增");
+
 /* 暂停冻结场景计时与游戏时间 */
 NG.scenes.go("bughunt");
 Bug.timeLeft = 5;
