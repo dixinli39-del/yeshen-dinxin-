@@ -16,7 +16,7 @@
       } catch (_) { this.discovered = []; }
       D.ALCHEMY.base.forEach(b => this.inventory[b] = (this.inventory[b] || 0) + 2);
       // 只带入最近发现的八枚道纹，避免小屏工作台出现过长物品列表；完整图鉴保存在本地。
-      this.discovered.slice(-8).forEach(name => { this.inventory[name] = Math.max(1, this.inventory[name] || 0); });
+      this.discovered.slice(-(G.w < 520 ? 4 : 8)).forEach(name => { this.inventory[name] = Math.max(1, this.inventory[name] || 0); });
     },
     saveProgress() {
       try { global.localStorage.setItem(ALCHEMY_KEY, JSON.stringify({ v: 1, discovered: this.discovered })); } catch (_) {}
