@@ -33,14 +33,28 @@ if (!/connect-src 'self' https:\/\/\*\.supabase\.co data: blob:/.test(html)) fai
   if (p && !fs.existsSync(p)) fail.push("引用了不存在的本地文件：" + r);
 });
 
-/* 5. 首页语言数与 langs.js 一致 —— 数字不许编 */
+/* 5. 语言数据仍保留完整图鉴，但公开工作区只显示 Python / JavaScript / C++ */
 try {
   const scope = {};
   new Function("window", fs.readFileSync("js/langs.js", "utf8"))(scope);
-  const n = (scope.LANGS || []).length;
-  if (n && !html.includes('data-count="' + n + '"')) fail.push("首页 data-count 与 langs.js 的 " + n + " 种语言不符");
+  const languages = scope.LANGS || [];
+  const primary = ["python", "javascript", "cpp"];
+  const visibleCount = primary.filter(id => languages.some(item => item.id === id)).length;
+  const app = fs.readFileSync("js/main.js", "utf8");
+  if (languages.length !== 28) fail.push("内部语言目录数量不再是 28，需确认是否误删语言配置");
+  if (visibleCount !== 3 || !html.includes('data-count="3"')) fail.push("首页主力工作站数量与 Python / JavaScript / C++ 不一致");
+  primary.forEach(id => {
+    if (!html.includes('data-pane="' + id + '"')) fail.push("缺少 " + id + " 工作区标签");
+    if (!html.includes('id="ed-' + id + '"')) fail.push("缺少 " + id + " 独立编辑区");
+    if (!app.includes('"' + id + '"')) fail.push("main.js 未配置 " + id + " 工作区");
+  });
+  if (!/PRIMARY_EDITORS\s*=\s*\["python",\s*"javascript",\s*"cpp"\]/.test(app)) {
+    fail.push("公开语言卡片未限制为三大主力工作站");
+  }
+  if (/data-pane="(?:html|css|typescript|java|rust|go)"/.test(html)) fail.push("首页仍公开显示非主力语言工作区");
+  if (!html.includes("安全运行环境尚未接入")) fail.push("Python/C++ 运行能力边界说明缺失");
 } catch (e) {
-  fail.push("langs.js 无法在 node 里求值：" + e.message);
+  fail.push("langs.js / 主力工作站检查失败：" + e.message);
 }
 
 /* 6. 数据文件必须能 JSON.parse */
