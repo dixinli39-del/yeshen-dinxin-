@@ -89,15 +89,36 @@
   /* ============ 卦象推演（每日谜题，日期种子）============ */
   // 规则：给出 3 条线索，推断卦象对应的数字/属性
   D.HEXAGRAMS = [
-    { name: '乾', hint: '天行健，君子以自强不息', answer: '乾', options: ['乾', '坤', '震', '坎'] },
-    { name: '坤', hint: '地势坤，君子以厚德载物', answer: '坤', options: ['坤', '乾', '艮', '离'] },
-    { name: '震', hint: '洊雷，震；君子以恐惧修省', answer: '震', options: ['震', '巽', '坎', '兑'] },
-    { name: '坎', hint: '水洊至，习坎；君子以常德行', answer: '坎', options: ['坎', '离', '乾', '坤'] },
-    { name: '离', hint: '明两作，离；大人以继明照于四方', answer: '离', options: ['离', '坎', '震', '艮'] },
-    { name: '艮', hint: '兼山，艮；君子以思不出其位', answer: '艮', options: ['艮', '兑', '巽', '震'] },
-    { name: '巽', hint: '随风，巽；君子以申命行事', answer: '巽', options: ['巽', '震', '坎', '离'] },
-    { name: '兑', hint: '丽泽，兑；君子以朋友讲习', answer: '兑', options: ['兑', '艮', '乾', '坤'] }
+    { name: '乾', lines: [1,1,1], hint: '天行健，君子以自强不息', answer: '乾', options: ['乾', '坤', '震', '坎'] },
+    { name: '兑', lines: [0,1,1], hint: '丽泽，兑；君子以朋友讲习', answer: '兑', options: ['兑', '艮', '乾', '坤'] },
+    { name: '离', lines: [1,0,1], hint: '明两作，离；大人以继明照于四方', answer: '离', options: ['离', '坎', '震', '艮'] },
+    { name: '震', lines: [0,0,1], hint: '洊雷，震；君子以恐惧修省', answer: '震', options: ['震', '巽', '坎', '兑'] },
+    { name: '巽', lines: [1,1,0], hint: '随风，巽；君子以申命行事', answer: '巽', options: ['巽', '震', '坎', '离'] },
+    { name: '坎', lines: [0,1,0], hint: '水洊至，习坎；君子以常德行', answer: '坎', options: ['坎', '离', '乾', '坤'] },
+    { name: '艮', lines: [1,0,0], hint: '兼山，艮；君子以思不出其位', answer: '艮', options: ['艮', '兑', '巽', '震'] },
+    { name: '坤', lines: [0,0,0], hint: '地势坤，君子以厚德载物', answer: '坤', options: ['坤', '乾', '艮', '离'] }
   ];
+
+  /* 每次加载自动核验八卦：lines 严格按用户界面约定的「从上到下」存储。 */
+  D.HEXAGRAM_PATTERN_MAP = {
+    '乾': '111', '兑': '011', '离': '101', '震': '001',
+    '巽': '110', '坎': '010', '艮': '100', '坤': '000'
+  };
+  D.validateHexagrams = function () {
+    const expected = D.HEXAGRAM_PATTERN_MAP;
+    const seen = new Set();
+    if (D.HEXAGRAMS.length !== 8) return false;
+    for (const hex of D.HEXAGRAMS) {
+      if (!hex || !Array.isArray(hex.lines) || hex.lines.length !== 3) return false;
+      const pattern = hex.lines.map(v => v === 1 ? '1' : v === 0 ? '0' : '?').join('');
+      if (expected[hex.name] !== pattern || hex.answer !== hex.name || seen.has(pattern)) return false;
+      if (!Array.isArray(hex.options) || !hex.options.includes(hex.answer)) return false;
+      seen.add(pattern);
+    }
+    return seen.size === 8 && Object.keys(expected).length === 8;
+  };
+  D.hexagramDataValid = D.validateHexagrams();
+  if (!D.hexagramDataValid) throw new Error('[夜神] 八卦数据自动校验失败，请检查爻序与卦名映射。');
 
   /* ============ 星轨弹幕：敌人弹幕图案 ============ */
   D.BULLET_PATTERNS = ['ring', 'spiral', 'aimed', 'wall'];
