@@ -91,101 +91,158 @@
     },
 
     cardRect(i) {
-      const mobile = G.w < 560;
-      const cols = mobile ? 1 : (G.w < 920 ? 2 : 3);
-      const gapX = mobile ? 10 : 20, gapY = mobile ? 8 : 18;
-      const margin = mobile ? 18 : 28;
-      const cw = Math.min(280, (G.w - margin * 2 - gapX * (cols - 1)) / cols);
+      const compact = G.w < 380;
+      const cols = compact ? 1 : (G.w < 720 ? 2 : 3);
+      const gapX = compact ? 8 : 18, gapY = compact ? 6 : 18;
+      const margin = compact ? 18 : 32;
+      const cw = compact ? G.w - margin * 2 : Math.min(260, (G.w - margin * 2 - gapX * (cols - 1)) / cols);
       const rows = Math.ceil(cards.length / cols);
-      const availableH = Math.max(rows * 72, G.h - 205 - gapY * (rows - 1));
-      const ch = Math.min(mobile ? 88 : 150, availableH / rows);
+      const ch = compact ? 50 : (cols === 2 ? 112 : 148);
       const totalH = rows * ch + (rows - 1) * gapY;
       const startX = (G.w - (cols * cw + (cols - 1) * gapX)) / 2;
-      const startY = Math.max(136, (G.h + 40 - totalH) / 2);
+      const usableTop = 138, usableBottom = 54;
+      const startY = Math.max(usableTop, usableTop + (G.h - usableTop - usableBottom - totalH) / 2);
       const col = i % cols, row = Math.floor(i / cols);
       return { x: startX + col * (cw + gapX), y: startY + row * (ch + gapY), w: cw, h: ch };
+    },
+
+    drawIslandPaths(ctx) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < cards.length - 1; i++) {
+        const a = this.cardRect(i), b = this.cardRect(i + 1);
+        const ax = a.x + a.w / 2, ay = a.y + a.h / 2 + 18;
+        const bx = b.x + b.w / 2, by = b.y + b.h / 2 + 18;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.bezierCurveTo(ax + (bx - ax) * 0.34, ay - 24, bx - (bx - ax) * 0.34, by + 24, bx, by);
+        ctx.strokeStyle = 'rgba(110,243,214,0.22)';
+        ctx.lineWidth = 8;
+        ctx.shadowColor = '#6ef3d6'; ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255,200,87,0.58)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 8]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    },
+
+    drawIsland(ctx, c, i) {
+      const b = this.cardRect(i);
+      const unlocked = NG.save.data.unlocked.includes(c.id);
+      const compact = b.h < 90;
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      const rx = b.w * 0.47, ry = b.h * 0.37;
+      const best = Math.max(0, Number(NG.save.data.best[c.id]) || 0);
+      const stars = Math.max(0, Math.min(3, Number(NG.save.data.best[c.id + 'Stars']) || 0));
+      const hover = !!c._hover;
+
+      ctx.save();
+      ctx.globalAlpha = unlocked ? 1 : 0.58;
+      // 浮岛岩层：不规则的锥形底座与柔和投影。
+      ctx.shadowColor = U.rgba(c.color, hover ? 0.65 : 0.32);
+      ctx.shadowBlur = hover ? 28 : 16;
+      ctx.beginPath();
+      ctx.moveTo(cx - rx * 0.88, cy + 8);
+      ctx.bezierCurveTo(cx - rx * 0.62, cy + ry * 0.42, cx - rx * 0.36, cy + ry * 0.95, cx - rx * 0.12, cy + ry * 1.12);
+      ctx.lineTo(cx + rx * 0.12, cy + ry * 1.12);
+      ctx.bezierCurveTo(cx + rx * 0.36, cy + ry * 0.95, cx + rx * 0.62, cy + ry * 0.42, cx + rx * 0.88, cy + 8);
+      ctx.closePath();
+      const rock = ctx.createLinearGradient(0, cy, 0, cy + ry * 1.15);
+      rock.addColorStop(0, U.rgba(c.color, 0.48));
+      rock.addColorStop(1, 'rgba(9,12,34,0.96)');
+      ctx.fillStyle = rock; ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // 岛屿顶部平台。
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      const top = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
+      top.addColorStop(0, U.rgba(c.color, hover ? 0.36 : 0.24));
+      top.addColorStop(0.55, 'rgba(24,28,62,0.96)');
+      top.addColorStop(1, 'rgba(10,13,34,0.98)');
+      ctx.fillStyle = top; ctx.fill();
+      ctx.strokeStyle = U.rgba(c.color, hover ? 0.98 : 0.68);
+      ctx.lineWidth = hover ? 2.5 : 1.5;
+      ctx.stroke();
+
+      // 玉石边缘高光与岛屿封面。
+      ctx.beginPath(); ctx.ellipse(cx, cy - 3, rx * 0.88, ry * 0.78, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.strokeStyle = 'rgba(255,255,255,0.26)'; ctx.lineWidth = 1.2; ctx.stroke();
+      const inset = compact ? 5 : 9;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(b.x + inset, b.y + inset, b.w - inset * 2, b.h - inset * 2, 12);
+      else ctx.rect(b.x + inset, b.y + inset, b.w - inset * 2, b.h - inset * 2);
+      ctx.fillStyle = 'rgba(7,10,28,0.42)'; ctx.fill();
+      ctx.strokeStyle = U.rgba(c.color, hover ? 0.7 : 0.3); ctx.lineWidth = 1; ctx.stroke();
+
+      const iconX = b.x + (compact ? 20 : 29);
+      const titleX = b.x + (compact ? 38 : 54);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = c.color; ctx.font = compact ? '21px system-ui' : '29px system-ui';
+      ctx.fillText(c.icon, iconX, cy - (compact ? 7 : 20));
+      ctx.fillStyle = '#fff'; ctx.font = compact ? '600 12px system-ui' : '700 16px system-ui';
+      ctx.fillText(c.name, titleX, cy - (compact ? 7 : 20));
+      ctx.fillStyle = '#c4c9e8'; ctx.font = compact ? '9px system-ui' : '11px system-ui';
+      ctx.fillText('最高分 ' + best, b.x + 14, cy + (compact ? 13 : 12));
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffc857'; ctx.font = compact ? '10px system-ui' : '13px system-ui';
+      ctx.fillText('★'.repeat(stars) + '☆'.repeat(3 - stars) + '  ' + stars + '/3', b.x + b.w - 14, cy + (compact ? 13 : 12));
+      ctx.textAlign = 'left'; ctx.fillStyle = unlocked ? '#6ef3d6' : '#ffc857';
+      ctx.font = compact ? '9px system-ui' : '10px system-ui';
+      ctx.fillText(unlocked ? (best ? '可继续挑战' : '秘境已开启') : ('🔒 Lv.' + c.unlockLv + ' 解锁'), b.x + 14, b.y + b.h - (compact ? 7 : 16));
+      ctx.restore();
     },
 
     render(ctx) {
       const w = G.w, h = G.h;
       S.drawStarfield(ctx, w, h, G.time);
 
-      // 标题
+      // 地图标题
       ctx.save();
       ctx.textAlign = 'center';
       const tg = ctx.createLinearGradient(w / 2 - 200, 0, w / 2 + 200, 0);
-      tg.addColorStop(0, '#7c9cff'); tg.addColorStop(1, '#c58cff');
+      tg.addColorStop(0, '#ffc857'); tg.addColorStop(0.5, '#e8ddff'); tg.addColorStop(1, '#6ef3d6');
       ctx.fillStyle = tg;
-      ctx.font = 'bold 46px system-ui';
-      ctx.fillText('夜神 · 符阵', w / 2, 92);
-      ctx.fillStyle = '#8b8bb0'; ctx.font = '14px system-ui';
-      ctx.fillText('NOCTURNE RUNE · 代码即肉身 · 读敌源码，编排反制', w / 2, 120);
+      ctx.font = w < 560 ? 'bold 30px system-ui' : 'bold 42px system-ui';
+      ctx.fillText('夜神 · 秘境地图', w / 2, 92);
+      ctx.fillStyle = '#a9b5dc'; ctx.font = '12px system-ui';
+      ctx.fillText('六座浮岛 · 沿星河路径探索六种修行试炼', w / 2, 120);
       ctx.restore();
 
       NG.ui.drawTopBar(ctx, w);
 
-      cards.forEach((c, i) => {
-        const b = this.cardRect(i);
-        const unlocked = NG.save.data.unlocked.includes(c.id);
-        ctx.save();
-        ctx.globalAlpha = unlocked ? 1 : 0.45;
-        const g = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
-        g.addColorStop(0, U.rgba(c.color, c._hover ? 0.28 : 0.14));
-        g.addColorStop(1, U.rgba(c.color, 0.03));
-        ctx.fillStyle = g;
-        ctx.strokeStyle = U.rgba(c.color, c._hover ? 0.9 : 0.5);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(b.x, b.y, b.w, b.h, 14); else ctx.rect(b.x, b.y, b.w, b.h);
-        ctx.fill(); ctx.stroke();
-
-        // 图标
-        const compact = b.h < 110;
-        ctx.fillStyle = c.color; ctx.font = compact ? '25px system-ui' : '34px system-ui'; ctx.textAlign = 'left';
-        ctx.fillText(c.icon, b.x + 16, b.y + (compact ? 33 : 48));
-        // 名称
-        ctx.fillStyle = '#fff'; ctx.font = compact ? 'bold 16px system-ui' : 'bold 20px system-ui';
-        ctx.fillText(c.name, b.x + (compact ? 52 : 64), b.y + (compact ? 31 : 44));
-        // 副标题
-        ctx.fillStyle = '#a9a9c9'; ctx.font = compact ? '10px system-ui' : '12px system-ui';
-        this.wrapText(ctx, c.sub, b.x + 18, b.y + (compact ? 51 : 78), b.w - 36, compact ? 13 : 18);
-        // 解锁提示
-        if (!unlocked) {
-          ctx.fillStyle = '#ffcf5c'; ctx.font = '13px system-ui';
-          ctx.fillText(`🔒 Lv.${c.unlockLv} 解锁`, b.x + 18, b.y + b.h - 10);
-        } else {
-          ctx.fillStyle = U.rgba(c.color, 0.9); ctx.font = '12px system-ui';
-          ctx.fillText('可挑战 ▶', b.x + 18, b.y + b.h - 10);
-        }
-        ctx.restore();
-      });
+      // 发光路径先画，浮岛后画，形成地图纵深。
+      this.drawIslandPaths(ctx);
+      cards.forEach((c, i) => this.drawIsland(ctx, c, i));
 
       // 顶部按钮：设置 / 成就
       const btnSet = { x: w - 200, y: 56, w: 88, h: 30, label: '⚙ 设置', color: '#7c9cff' };
-      const btnAch = { x: w - 104, y: 56, w: 88, h: 30, label: `🏆 成就`, color: '#ffcf5c' };
+      const btnAch = { x: w - 104, y: 56, w: 88, h: 30, label: '🏆 成就', color: '#ffc857' };
       S.drawButton(ctx, Object.assign({}, btnSet, { hover: NG.hitRect(NG.input.mouse.x, NG.input.mouse.y, btnSet) }), G.time);
       S.drawButton(ctx, Object.assign({}, btnAch, { hover: NG.hitRect(NG.input.mouse.x, NG.input.mouse.y, btnAch) }), G.time);
 
       // 底部提示
-      ctx.fillStyle = '#6a6a8a'; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText(`点击秘境卡片进入 · 修为与等级永久保存于本机 · 已解锁成就 ${NG.achievements.unlockedCount()}/${NG.achievements.list.length}`, w / 2, h - 20);
+      ctx.fillStyle = '#8290b7'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(`点击浮岛进入 · 修为与等级只增不减 · 已解锁成就 ${NG.achievements.unlockedCount()}/${NG.achievements.list.length}`, w / 2, h - 20);
 
       // 数据打通状态
       if (NG.bridge) {
         const gLv = NG.bridge.globalLevel();
         const gBadge = NG.bridge.globalBadgeCount();
         const linked = NG.bridge.masterSource || NG.bridge.readShared() && NG.bridge.readShared().fromGame;
-        ctx.font = '12px system-ui'; ctx.textAlign = 'center';
-        ctx.fillStyle = NG.bridge.masterSource ? '#6cffb0' : '#8b8bb0';
+        ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillStyle = NG.bridge.masterSource ? '#6ef3d6' : '#8b8bb0';
         const label = NG.bridge.masterSource
           ? `🔗 已与主站打通（${NG.bridge.masterSource}）· 全局 Lv.${gLv} · 徽章 ${gBadge}`
           : `🔗 与主站共享进度已启用 · 全局 Lv.${gLv} · 徽章 ${gBadge}`;
         ctx.fillText(label, w / 2, h - 40);
       }
 
-      // 秘境选择面板
       if (this.realmSelect) this.drawRealmSelect(ctx, w, h);
-
       if (toastT > 0) NG.ui.drawToast(ctx, w, h, toastMsg, toastColor, U.clamp(toastT, 0, 1));
     },
 
