@@ -16,7 +16,7 @@
 | 等阶之路 | 10 阶 XP 曲线，按「3 年长跑」节奏标定 |
 | 成就殿堂 | 22 枚徽章：普通 / 稀有 / 史诗 / 传说四档，含 3 枚隐藏成就与「试炼三元」羁绊称号；3 枚贡献徽章只认 GitHub 上真实合并过的投稿 |
 | 共建圣殿 | 更新日志、想法墙、共建者名录，数据源为 `data/contents.json` 静态快照 |
-| 符阵秘境 | 原生 Canvas 2D 小游戏（6 种玩法），独立页面 `game/`，进度与主站经 `nocturne_shared` 契约互通，游戏侧零网络 |
+| 符阵秘境 | 原生 Canvas 2D 六种玩法；手机触控与桌面键鼠、暂停、减少动效、独立场景和本机存档；进度经 `nocturne_shared` 与主站同源互通，游戏侧零网络 |
 
 ### 当前编码器优先级与游戏开发基线
 
@@ -48,7 +48,7 @@ node scripts/verify/backend-foundation.test.cjs    # 后端迁移安全结构检
 node scripts/verify/cloud-client.test.cjs           # 云端默认关闭、登录与元数据事件测试
 
 cd game                                            # 符阵秘境的 6 套测试
-for t in smoke logic-test fix-test systems-test bridge-test brood-test; do node "scripts/$t.js"; done
+for t in smoke logic-test fix-test systems-test bridge-test brood-test gameplay-regression-test; do node "scripts/$t.js"; done
 
 node scripts/verify/node/live-check.js             # 发布后跑：两个宿主的 CSP / 快照 / 有无泄漏
 ```
@@ -153,7 +153,7 @@ data/contents.json（提交回仓库）
 
 - 当前仅 JavaScript 在受限 iframe 中运行；Python / C++ 尚未接入 Judge0 / 容器执行服务，不提供虚假的运行结果
 - 账号与云端进度同步正在分阶段建设；当前线上版本尚未启用账号、支付或云端数据
-- 不做移动端适配（只做电脑端）
+- 符阵秘境六种玩法、主菜单、秘境选择和核心操作已适配手机画布与触控；主站其他区域仍按各自页面逐步验证，不笼统宣称全站移动端全部完成
 - 不引入框架、构建工具、第三方 CDN 或运行时依赖
 - 不设站内评论区与作品展厅；讨论留在 GitHub Issues
 - 当前符阵秘境内的旧版「虫母」匿名停留统计默认关闭，只写本机 localStorage；新虫母后台以 `backend/` 中的固定七级职责与服务端权限模型为基础，尚未部署；游戏页现阶段仍不发起网络请求
