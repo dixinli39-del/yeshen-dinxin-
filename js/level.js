@@ -257,7 +257,10 @@ window.NG = (function () {
       stopBreakthroughTimer();
       breakthroughDismissed = true;
     }
-    if (el.id === "levelupModal") maybeOpenBreakthrough();
+    if (el.id === "levelupModal") {
+      breakthroughAwaitingCelebration = false;
+      maybeOpenBreakthrough();
+    }
   }
 
   /* ---- 突破 + 渡劫：按目标阶位抽取题库，失败不扣 XP ---- */
@@ -282,6 +285,7 @@ window.NG = (function () {
   let breakthrough = null;
   let breakthroughTimer = null;
   let breakthroughDismissed = false;
+  let breakthroughAwaitingCelebration = false;
 
   function stopBreakthroughTimer() {
     if (breakthroughTimer !== null) {
@@ -372,6 +376,7 @@ window.NG = (function () {
     closeModal(document.getElementById("breakthroughModal"));
     S.rankLevel = lv;
     breakthroughDismissed = false;
+    breakthroughAwaitingCelebration = true;
     save();
     applyUnlocks();
     checkAllAch();
@@ -380,7 +385,7 @@ window.NG = (function () {
     return true;
   }
   function maybeOpenBreakthrough() {
-    if (pendingRank() && !breakthroughDismissed &&
+    if (pendingRank() && !breakthroughDismissed && !breakthroughAwaitingCelebration &&
         !(document.getElementById("levelupModal") || {}).open &&
         !(document.getElementById("breakthroughModal") || {}).open) {
       startBreakthrough();
