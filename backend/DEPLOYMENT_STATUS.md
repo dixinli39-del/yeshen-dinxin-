@@ -42,8 +42,8 @@ Only then add the Supabase project URL and publishable key to `js/cloud-config.j
 - GitHub Actions workflow: `.github/workflows/deploy-cloudflare.yml`
 - Build output: `dist/`
 - Pages project: `yeshen-1aj`
-- User reports that `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` have now been added to repository Actions secrets.
-- A new main-branch commit will trigger the deployment workflow. Its run result must be checked before claiming the site is live.
+- User confirmed that the repository Actions secret `CLOUDFLARE_ACCOUNT_ID` has been corrected; the secret value is never stored in this file.
+- A fresh main-branch commit was created to trigger a new deployment. The workflow result must be checked before claiming the site is live.
 
 ## Analytics
 
