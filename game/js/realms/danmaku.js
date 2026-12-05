@@ -89,6 +89,9 @@
       NG.save.addCultivation(gain);
       NG.save.data.best['danmaku'] = Math.max(NG.save.data.best['danmaku'] || 0, this.score);
       if (!dead) NG.save.data.best['danmakuClear'] = 1;
+      const elapsed = 45 - Math.max(0, this.timeLeft || 0);
+      const stars = !dead ? 3 : elapsed >= 30 ? 2 : elapsed >= 15 ? 1 : 0;
+      NG.save.data.best['danmakuStars'] = Math.max(NG.save.data.best['danmakuStars'] || 0, stars);
       NG.save.save();
       this.gain = gain; this.dead = dead;
       if (!dead) A.levelup();
