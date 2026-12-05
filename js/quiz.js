@@ -122,7 +122,7 @@
 
   let bank = BASIC, diff = "basic";
   let round = [], idx = 0, correct = 0, xpEarned = 0, combo = 0, maxCombo = 0;
-  let answered = false, bossTimer = null, bossRemaining = BOSS_TIME_MS;
+  let answered = false, bossTimer = null, bossRemaining = BOSS_TIME_MS, bossRunRemaining = BOSS_TIME_MS;
   let bossStartedAt = 0, startedAt = 0, bossDrops = [];
 
   function show(el) {
@@ -156,7 +156,7 @@
 
   function pauseBossTimer() {
     if (bossTimer === null) return;
-    bossRemaining = Math.max(0, bossRemaining - (Date.now() - bossStartedAt));
+    bossRemaining = Math.max(0, bossRunRemaining - (Date.now() - bossStartedAt));
     stopBossTimer();
     updateBossTimer();
   }
@@ -167,10 +167,10 @@
       answer(-1, null, true);
       return;
     }
-    const remainingAtStart = bossRemaining;
+    bossRunRemaining = bossRemaining;
     bossStartedAt = Date.now();
     bossTimer = setInterval(() => {
-      bossRemaining = Math.max(0, remainingAtStart - (Date.now() - bossStartedAt));
+      bossRemaining = Math.max(0, bossRunRemaining - (Date.now() - bossStartedAt));
       updateBossTimer();
       if (bossRemaining <= 0) {
         stopBossTimer();
