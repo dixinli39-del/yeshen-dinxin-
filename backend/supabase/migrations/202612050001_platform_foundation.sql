@@ -330,7 +330,7 @@ as $$
 declare
   v_count integer;
 begin
-  if p_end < p_start or p_end - p_start > 7 then
+  if p_end < p_start or p_end - p_start > 6 then
     raise exception 'Invalid report period';
   end if;
 
@@ -395,3 +395,14 @@ grant all on table public.profiles, public.user_consents, public.learning_events
 -- Keep internal trigger/helper functions out of the exposed Data API.
 revoke all on function private.set_updated_at() from public, anon;
 grant execute on function private.set_updated_at() to authenticated, service_role;
+
+-- Generate one report every Monday for the previous complete Monday-Sunday period.
+create extension if not exists pg_cron with schema pg_catalog;
+grant usage on schema cron to postgres;
+grant all privileges on all tables in schema cron to postgres;
+
+select cron.schedule(
+  'nocturne-weekly-reports',
+  '0 2 * * 1',
+  'select private.generate_nocturne_weekly_reports(current_date - 7, current_date - 1);'
+);
