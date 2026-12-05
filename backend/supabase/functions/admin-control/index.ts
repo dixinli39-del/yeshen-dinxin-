@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const BOOTSTRAP_EMAIL = "18172629825@163.com";
+const BOOTSTRAP_EMAIL_SHA256 = "75d4a2bf207d2188949386da8c44475e3e73ea49237a142af40ee3ce7e07f8fa";
 const ALLOWED_ROLES = new Set(["super_admin", "admin", "moderator", "reviewer", "user"]);
 const ADMIN_ROLES = new Set(["super_admin", "admin"]);
 
@@ -22,6 +22,11 @@ function reply(body: unknown, status: number, cors: Record<string, string>) {
     status,
     headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" }
   });
+}
+
+async function sha256(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value.toLowerCase()));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 async function allUsers(admin: any) {
@@ -62,8 +67,17 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
 
+    if (action === "bootstrap-status") {
+      if (!caller.email_confirmed_at || await sha256(callerEmail) !== BOOTSTRAP_EMAIL_SHA256) {
+        return reply({ ok: true, canBootstrap: false }, 200, cors);
+      }
+      const users = await allUsers(admin);
+      const existingSuper = users.find((u: any) => u.app_metadata?.role === "super_admin");
+      return reply({ ok: true, canBootstrap: !existingSuper || existingSuper.id === caller.id }, 200, cors);
+    }
+
     if (action === "bootstrap") {
-      if (callerEmail !== BOOTSTRAP_EMAIL) return reply({ error: "This account is not on the super-admin bootstrap allowlist." }, 403, cors);
+      if (await sha256(callerEmail) !== BOOTSTRAP_EMAIL_SHA256) return reply({ error: "This account is not on the super-admin bootstrap allowlist." }, 403, cors);
       if (!caller.email_confirmed_at) return reply({ error: "Verify the mailbox before initializing the super administrator." }, 403, cors);
       const users = await allUsers(admin);
       const existingSuper = users.find((u: any) => u.app_metadata?.role === "super_admin");
@@ -78,7 +92,7 @@ Deno.serve(async (req: Request) => {
       await admin.from("admin_audit_log").insert({
         actor_user_id: caller.id, target_user_id: caller.id,
         action: "bootstrap_super_admin", old_role: callerRole, new_role: "super_admin",
-        details: { email: BOOTSTRAP_EMAIL }
+        details: { bootstrap: true }
       });
       return reply({ ok: true, role: data.user.app_metadata?.role, message: "Super administrator initialized. Sign out and sign in again to refresh the role claim." }, 200, cors);
     }
@@ -122,7 +136,7 @@ Deno.serve(async (req: Request) => {
       if (!email || email.length > 254 || !email.includes("@") || !ALLOWED_ROLES.has(role)) {
         return reply({ error: "A valid email and supported role are required." }, 400, cors);
       }
-      if (email === BOOTSTRAP_EMAIL && role !== "super_admin") {
+      if (await sha256(email) === BOOTSTRAP_EMAIL_SHA256 && role !== "super_admin") {
         return reply({ error: "The bootstrap owner cannot be demoted through this panel." }, 403, cors);
       }
       const users = await allUsers(admin);
