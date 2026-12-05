@@ -246,5 +246,14 @@ try {
   check(false, "手机画布渲染异常：" + error.message);
 }
 
-console.log("\n结果：" + passed + " 通过 / " + failed + " 失败");
+/* 关键内容完整性：卦名与从上到下的阴阳爻必须一一对应。 */
+const expectedTrigrams = { '乾':'111', '兑':'011', '离':'101', '震':'001', '巽':'110', '坎':'010', '艮':'100', '坤':'000' };
+check(NG.data.validateHexagrams() && NG.data.HEXAGRAMS.length === 8, "八卦数据校验函数通过且恰有八卦");
+NG.data.HEXAGRAMS.forEach(function (hex) {
+  check(hex.lines.join("") === expectedTrigrams[hex.name] && hex.answer === hex.name,
+    hex.name + "卦图形与答案一致（从上到下）");
+});
+check(NG.data.BUG_SAMPLES.length >= 60 && NG.data.validateBugSamples(),
+  "Bug 猎杀题库至少 60 题且 ID、唯一错误行、解析与语言难度覆盖通过");
+\nconsole.log("\n结果：" + passed + " 通过 / " + failed + " 失败");
 process.exit(failed === 0 ? 0 : 1);
