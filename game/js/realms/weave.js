@@ -285,28 +285,34 @@
       S.drawStarfield(ctx, w, h, G.time);
       NG.ui.drawTopBar(ctx, w);
 
-      // 战场
-      const groundY = h * 0.62;
+      // 战场：窄屏采用上下分层，避免源码、角色和符文栏互相遮挡。
+      const compact = w < 720;
+      const groundY = compact ? h * 0.46 : h * 0.62;
       ctx.save();
-      // 敌方源码面板（核心：可读）
-      this.drawSourcePanel(ctx, w - 320, 70, 300, 150);
-      // 敌方意图
-      this.drawIntent(ctx, w - 170, 240);
+      if (compact) {
+        const sourceH = 34 + this.enemy.source.length * 16;
+        this.drawSourcePanel(ctx, 14, 56, w - 28, sourceH);
+        this.drawIntent(ctx, w / 2, 56 + sourceH + 8);
+      } else {
+        this.drawSourcePanel(ctx, w - 320, 70, 300, 150);
+        this.drawIntent(ctx, w - 170, 240);
+      }
 
       // 角色
-      const px = w * 0.28, py = groundY;
-      S.drawPlayer(ctx, px, py, 1.3, '#7c9cff', G.time, this.player.hurt > 0);
-      // 玩家血条
-      S.drawHpBar(ctx, px - 70, py + 60, 140, 14, this.player.hp / this.player.maxHp, '#7c9cff', `${Math.ceil(this.player.hp)}/${this.player.maxHp}`);
-      // 灵力条
-      S.drawHpBar(ctx, px - 70, py + 78, 140, 8, this.player.mp / this.player.maxMp, '#ffcf5c', '');
+      const px = w * (compact ? 0.25 : 0.28), py = groundY;
+      const actorScale = compact ? 0.82 : 1.3;
+      const playerBarW = compact ? Math.min(122, w * 0.34) : 140;
+      S.drawPlayer(ctx, px, py, actorScale, '#7c9cff', G.time, this.player.hurt > 0);
+      S.drawHpBar(ctx, px - playerBarW / 2, py + (compact ? 48 : 60), playerBarW, 12, this.player.hp / this.player.maxHp, '#7c9cff', `${Math.ceil(this.player.hp)}/${this.player.maxHp}`);
+      S.drawHpBar(ctx, px - playerBarW / 2, py + (compact ? 64 : 78), playerBarW, 7, this.player.mp / this.player.maxMp, '#ffcf5c', '');
 
       if (this.enemy) {
-        const ex = w * 0.72;
-        S.drawEnemy(ctx, ex, py - 20, 1.3, this.enemy, G.time, this.enemy.hurt > 0);
-        S.drawHpBar(ctx, ex - 90, py + 60, 180, 16, this.enemy.hp / this.enemy.maxHp, this.enemy.color, `${Math.ceil(this.enemy.hp)}/${this.enemy.maxHp}`);
-        ctx.fillStyle = '#c7c7ff'; ctx.font = '600 15px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText(this.enemy.name, ex, py + 92);
+        const ex = w * (compact ? 0.75 : 0.72);
+        const enemyBarW = compact ? Math.min(150, w * 0.4) : 180;
+        S.drawEnemy(ctx, ex, py - (compact ? 12 : 20), actorScale, this.enemy, G.time, this.enemy.hurt > 0);
+        S.drawHpBar(ctx, ex - enemyBarW / 2, py + (compact ? 48 : 60), enemyBarW, 14, this.enemy.hp / this.enemy.maxHp, this.enemy.color, `${Math.ceil(this.enemy.hp)}/${this.enemy.maxHp}`);
+        ctx.fillStyle = '#c7c7ff'; ctx.font = compact ? '11px system-ui' : '600 15px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(this.enemy.name, ex, py + (compact ? 82 : 92));
       }
       ctx.restore();
 
@@ -358,13 +364,14 @@
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, w, h, 8); else ctx.rect(x, y, w, h);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#8b8bb0'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'left';
-      ctx.fillText('// 敌方源码（可读）', x + 12, y + 20);
-      ctx.fillStyle = '#c7c7ff'; ctx.font = '12px ui-monospace, monospace';
+      const compact = w < 720, rowH = compact ? 16 : 22;
+      ctx.fillStyle = '#8b8bb0'; ctx.font = compact ? '9px ui-monospace, monospace' : '11px ui-monospace, monospace'; ctx.textAlign = 'left';
+      ctx.fillText('// 敌方源码 · 当前执行行高亮', x + 12, y + 18);
+      ctx.fillStyle = '#c7c7ff'; ctx.font = compact ? '10px ui-monospace, monospace' : '12px ui-monospace, monospace';
       this.enemy.source.forEach((s, i) => {
         const ptr = i === (this.enemyTurn % this.enemy.source.length);
         ctx.fillStyle = ptr ? '#ffcf5c' : '#8b8bb0';
-        ctx.fillText(`${ptr ? '▶' : ' '} ${s === 'atk' ? 'attack();' : s === 'charge' ? 'charge();' : s === 'guard' ? 'guard();' : 'drain();'}`, x + 14, y + 44 + i * 22);
+        ctx.fillText(`${ptr ? '▶' : ' '} ${s === 'atk' ? 'attack();' : s === 'charge' ? 'charge();' : s === 'guard' ? 'guard();' : 'drain();'}`, x + 14, y + 38 + i * rowH);
       });
       ctx.restore();
     },
@@ -386,37 +393,43 @@
 
     drawRunePalette(ctx, w, h) {
       const keys = Object.keys(D.RUNES);
-      const n = keys.length, r = 26, gap = 12;
-      const totalW = n * (r * 2 + gap) - gap;
-      const startX = (w - totalW) / 2 + r;
-      const y = h - 70;
+      const compact = w < 720;
+      const r = compact ? Math.min(19, Math.max(15, (w / 4 - 18) / 2)) : 26;
+      const gap = compact ? 4 : 12;
+      const cols = compact ? 4 : keys.length;
+      const startX = compact ? w / 8 : (w - (keys.length * (r * 2 + gap) - gap)) / 2 + r;
       keys.forEach((id, i) => {
         const rune = D.RUNES[id];
-        const x = startX + i * (r * 2 + gap);
-        const hover = U.dist(NG.input.mouse.x, NG.input.mouse.y, x, y) < r;
+        const col = compact ? i % cols : i;
+        const row = compact ? Math.floor(i / cols) : 0;
+        const x = compact ? startX + col * (w / 4) : startX + i * (r * 2 + gap);
+        const y = compact ? h - 126 + row * 56 : h - 70;
+        const hover = U.dist(NG.input.mouse.x, NG.input.mouse.y, x, y) < r + 5;
         S.drawRune(ctx, x, y, r, rune, G.time, hover);
-        ctx.fillStyle = '#8b8bb0'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText((i + 1) + ' ' + rune.name, x, y + r + 14);
+        ctx.fillStyle = '#9da9c8'; ctx.font = compact ? '9px system-ui' : '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText((i + 1) + ' ' + rune.name, x, y + r + (compact ? 11 : 14));
         if (hover && NG.input.mouse.clicked && this.phase === 'plan') this.addRune(id);
       });
     },
 
     drawSequence(ctx, w, h) {
-      const y = h - 145;
-      ctx.fillStyle = '#8b8bb0'; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
-      ctx.fillText('你的反制序列（Enter 执行 / Backspace 撤销 / 空格 清空）', 18, y - 10);
-      const startX = 30;
+      const compact = w < 720;
+      const y = compact ? h - 210 : h - 145;
+      ctx.fillStyle = '#9da9c8'; ctx.font = compact ? '10px system-ui' : '12px system-ui'; ctx.textAlign = 'left';
+      ctx.fillText(compact ? '反制序列 · Enter 执行 / Backspace 撤销 / 空格清空' : '你的反制序列（Enter 执行 / Backspace 撤销 / 空格 清空）', 12, y - 8);
+      const startX = compact ? 12 : 30, step = compact ? 34 : 56, r = compact ? 14 : 20;
       for (let i = 0; i < 6; i++) {
-        const x = startX + i * 56, r = 20;
-        ctx.strokeStyle = 'rgba(124,108,255,0.3)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(x + r, y + 20, r, 0, Math.PI * 2); ctx.stroke();
+        const x = startX + i * step;
+        ctx.strokeStyle = 'rgba(124,108,255,0.35)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x + r, y + 17, r, 0, Math.PI * 2); ctx.stroke();
         if (this.sequence[i]) {
           const rune = D.RUNES[this.sequence[i]];
-          S.drawRune(ctx, x + r, y + 20, r * 0.85, rune, G.time, false);
+          S.drawRune(ctx, x + r, y + 17, r * 0.82, rune, G.time, false);
         }
       }
-      // 执行按钮
-      const btn = { x: w - 150, y: y + 4, w: 130, h: 34, label: '执行 ▶', color: '#7c9cff' };
+      const btn = compact
+        ? { x: w - 98, y: y + 2, w: 88, h: 30, label: '执行 ▶', color: '#7c9cff' }
+        : { x: w - 150, y: y + 4, w: 130, h: 34, label: '执行 ▶', color: '#7c9cff' };
       const hover = NG.hitRect(NG.input.mouse.x, NG.input.mouse.y, btn);
       S.drawButton(ctx, Object.assign({}, btn, { hover, disabled: this.phase !== 'plan' }), G.time);
       if (hover && NG.input.mouse.clicked && this.phase === 'plan') this.execute();
