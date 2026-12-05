@@ -100,8 +100,11 @@
       });
       ["dailyXp", "dailyQuiz"].forEach(function (key) {
         var dateKey = key === "dailyXp" ? "dailyXpDate" : "dailyQuizDate";
-        var source = String(local[dateKey] || "") >= String(cloud[dateKey] || "") ? local : cloud;
-        out[key] = Math.max(0, Number(source[key]) || 0);
+        var localDate = String(local[dateKey] || "");
+        var cloudDate = String(cloud[dateKey] || "");
+        if (localDate > cloudDate) out[key] = Math.max(0, Number(local[key]) || 0);
+        else if (cloudDate > localDate) out[key] = Math.max(0, Number(cloud[key]) || 0);
+        else out[key] = Math.max(0, Number(local[key]) || 0, Number(cloud[key]) || 0);
       });
       return out;
     }
@@ -177,6 +180,18 @@
       }, true);
     }
 
+    var authForm = $("cloudAuthForm");
+    if (authForm) authForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (loginBtn && !loginBtn.disabled) loginBtn.click();
+    });
+
+    function validCredentials() {
+      if (!email.checkValidity()) { email.reportValidity(); return null; }
+      if (!password.checkValidity()) { password.reportValidity(); return null; }
+      return { email: email.value.trim(), password: password.value };
+    }
+
     if (!window.NGCloud.isConfigured()) {
       showStatus("云端基础已写入项目，但尚未配置 Supabase Project URL 与公开 anon key。当前网站继续使用本地存档，登录与云端同步保持关闭。", "warning");
       updateControls();
@@ -184,16 +199,20 @@
     }
 
     loginBtn.addEventListener("click", function () {
+      var credentials = validCredentials();
+      if (!credentials) return;
       withBusy(async function () {
-        var data = await window.NGCloud.signIn(email.value.trim(), password.value);
-        await refreshAccount();
+        await window.NGCloud.signIn(credentials.email, credentials.password);
         password.value = "";
+        await refreshAccount();
       });
     });
 
     signupBtn.addEventListener("click", function () {
+      var credentials = validCredentials();
+      if (!credentials) return;
       withBusy(async function () {
-        var data = await window.NGCloud.signUp(email.value.trim(), password.value);
+        var data = await window.NGCloud.signUp(credentials.email, credentials.password);
         password.value = "";
         if (data && data.access_token) await refreshAccount();
         else showStatus("注册请求已提交。请先检查邮箱并完成验证，再返回此处登录。", "success");
