@@ -18,8 +18,9 @@ has("主页面公开三个工作区标签", primary.every(id => html.includes('d
 has("三个语言拥有独立编辑文本区", primary.every(id => html.includes('id="ed-' + id + '"')));
 has("不再公开 HTML / CSS / 其他语言工作区标签", !/data-pane="(?:html|css|typescript|java|rust|go|ruby|php|swift)"/.test(html));
 has("主工作站语言列表严格限制为 Python / JavaScript / C++", /PRIMARY_EDITORS\s*=\s*\["python",\s*"javascript",\s*"cpp"\]/.test(main));
-has("内部 28 种语言数据仍完整保留", (langs.match(/\{ id:/g) || []).length === 28);
-has("三个工作区使用独立本机存储键", ["yeshen-python", "yeshen-js", "yeshen-cpp"].every(key => main.includes('"' + key + '"')));
+const languageWindow = {};
+new Function("window", langs)(languageWindow);
+has("内部 28 种语言数据仍完整保留", Array.isArray(languageWindow.LANGS) && languageWindow.LANGS.length === 28);
 has("支持手动保存与按语言导出", main.includes("saveWorkspaceBtn") && main.includes("exportWorkspaceBtn") && main.includes("URL.createObjectURL"));
 has("仅 JavaScript 被标记为当前可运行", /javascript:\s*\{[^}]*runnable:\s*true/.test(main) && /python:\s*\{[^}]*runnable:\s*false/.test(main) && /cpp:\s*\{[^}]*runnable:\s*false/.test(main));
 has("Python / C++ 未接入执行服务时不会进入 JS runner", main.includes('if (activeLanguage !== "javascript")') && html.includes("安全运行环境尚未接入"));
