@@ -80,7 +80,7 @@ const window = { NG };
 const math = Object.create(Math);
 math.random = () => 0;
 vm.runInNewContext(src, {
-  window, document, Date: FakeDate, Math: math,
+  window, NG, document, Date: FakeDate, Math: math,
   setInterval: setIntervalFake, clearInterval: clearIntervalFake,
 });
 const click = el => el.dispatch("click");
