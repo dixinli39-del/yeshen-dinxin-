@@ -46,11 +46,11 @@ jobs:
       - name: 冒烟检查（锚点 · 沙箱 · CSP · 引用 · 数据 · 零 API · 秘境桥接）
         run: node scripts/smoke.js
 
-      - name: 符阵秘境测试（6 套）
+      - name: 符阵秘境测试（7 套）
         run: |
           set -euo pipefail
           cd game
-          for t in smoke logic-test fix-test systems-test bridge-test brood-test; do
+          for t in smoke logic-test fix-test systems-test bridge-test brood-test gameplay-regression-test; do
             echo "--- $t"
             node "scripts/$t.js"
           done
