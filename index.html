@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'self' 'unsafe-inline' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'self' 'unsafe-inline' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>夜神 · 高级编程圣殿 | 代码不眠 · 升阶成神</title>
 <meta name="description" content="夜神 NOCTURNE·DEV —— 深夜程序员的编程圣殿：28 种语言图鉴、算法可视化、在线编辑器、试炼答题、十阶等阶与成就奖励系统。">
@@ -45,6 +45,7 @@ try {
       <a href="game/index.html">符阵秘境</a>
       <a href="#playground">在线编辑器</a>
       <a href="#ranks">等阶之路</a>
+      <a href="#cloud-account">云端档案</a>
       <a href="#achievements">成就殿堂</a>
       <a href="#community">共建圣殿</a>
     </nav>
@@ -296,6 +297,74 @@ try {
   <div class="rank-road" id="rankRoad"></div>
 </section>
 
+<!-- ====== 云端修行档案 ====== -->
+<section class="section section-alt" id="cloud-account">
+  <div class="section-head">
+    <p class="section-kicker">NOCTURNE CLOUD</p>
+    <h2 class="section-title">云端修行档案</h2>
+    <p class="section-desc">把本机修行成果安全同步到云端，在不同设备继续修行。云端学习分析与进度同步分开授权，默认关闭；代码正文永不上传。</p>
+  </div>
+  <div class="cloud-shell" id="cloudAccount">
+    <div class="cloud-status" id="cloudStatus" role="status" aria-live="polite" data-kind="info">正在检查云端配置……</div>
+    <div class="cloud-grid">
+      <form class="cloud-card cloud-auth" id="cloudAuthForm" autocomplete="on" onsubmit="return false">
+        <div class="cloud-card-head">
+          <span class="cloud-icon" aria-hidden="true">☾</span>
+          <div>
+            <h3>夜神云端账号</h3>
+            <p id="cloudUser">当前未登录</p>
+          </div>
+        </div>
+        <label class="cloud-field">
+          <span>邮箱地址</span>
+          <input id="cloudEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required>
+        </label>
+        <label class="cloud-field">
+          <span>账号密码</span>
+          <input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="至少 8 位" required>
+        </label>
+        <div class="cloud-actions">
+          <button class="btn btn-primary" id="cloudLogin" type="button">登录云端</button>
+          <button class="btn btn-ghost" id="cloudSignup" type="button">创建账号</button>
+          <button class="btn btn-ghost" id="cloudLogout" type="button" hidden>退出登录</button>
+        </div>
+        <p class="cloud-help">会话只保存在当前浏览器标签页的会话存储中。注册后可能需要先完成邮箱验证。</p>
+      </form>
+
+      <div class="cloud-card cloud-data">
+        <div class="cloud-card-head">
+          <span class="cloud-icon" aria-hidden="true">✧</span>
+          <div>
+            <h3>数据授权与同步</h3>
+            <p>每项授权都可以随时关闭</p>
+          </div>
+        </div>
+        <label class="cloud-consent">
+          <input id="cloudAnalyticsConsent" type="checkbox" disabled>
+          <span><b>允许学习分析</b><small>只记录语言收录、答题等白名单事件，不上传代码正文。</small></span>
+        </label>
+        <label class="cloud-consent">
+          <input id="cloudProgressConsent" type="checkbox" disabled>
+          <span><b>允许跨设备进度同步</b><small>同步 XP、等级、徽章、语言收录和签到日期；采用只增不减合并。</small></span>
+        </label>
+        <div class="cloud-actions">
+          <button class="btn btn-primary" id="cloudSync" type="button" disabled>同步修行档案</button>
+          <button class="btn btn-ghost" id="cloudApply" type="button" hidden>应用合并档案</button>
+        </div>
+        <p class="cloud-snapshot" id="cloudSnapshotText">本机档案仍保存在当前浏览器。</p>
+        <div class="cloud-report">
+          <div class="cloud-report-head">
+            <b>虫母 · 每周修行报告</b>
+            <button type="button" class="cloud-report-btn" id="cloudReport" disabled>查看最新报告</button>
+          </div>
+          <p id="cloudReportText">云端周报服务部署后，将在这里显示学习趋势和代码练习统计。</p>
+        </div>
+      </div>
+    </div>
+    <p class="cloud-privacy">隐私边界：不收集密码、密钥、键盘记录、私人通信或用户代码；安全任务和虫母后台数据只允许服务端访问。未配置云端服务时，以上控件保持关闭，原有本地功能正常运行。</p>
+  </div>
+</section>
+
 <!-- ====== 成就殿堂 ====== -->
 <section class="section section-alt" id="achievements">
   <div class="section-head">
@@ -342,7 +411,7 @@ try {
   <div class="section-head">
     <p class="section-kicker">COLLABORATE</p>
     <h2 class="section-title">共建圣殿</h2>
-    <p class="section-desc">夜神把自己的 GitHub 仓库当后端：想法与内容投稿走 Issue，代码走 Pull Request，经维护者审核后合并上线 —— 网站仍是纯静态、零服务端。</p>
+    <p class="section-desc">夜神继续使用 GitHub 管理公开内容与代码投稿；云端账号、学习数据和跨设备档案正在分阶段接入，所有学习分析与进度同步均需用户单独授权。</p>
   </div>
 
   <div class="gh-entry">
@@ -350,7 +419,7 @@ try {
     <a class="btn btn-ghost" href="https://github.com/dixinli39-del/yeshen-dinxin-/issues/new?template=content.yml&amp;title=%E3%80%90%E5%86%85%E5%AE%B9%E6%8A%95%E7%A8%BF%E3%80%91" target="_blank" rel="noopener noreferrer">📬 投稿内容</a>
     <a class="btn btn-ghost" href="https://github.com/dixinli39-del/yeshen-dinxin-/issues/new?template=bug.yml&amp;title=%E3%80%90Bug%E3%80%91" target="_blank" rel="noopener noreferrer">🐞 报一个 Bug</a>
     <a class="btn btn-ghost" href="https://github.com/dixinli39-del/yeshen-dinxin-/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">🔧 投稿代码</a>
-    <p class="gh-note">本站为个人非商业技术演示，不收集用户数据、不设账号与评论区。投稿即表示你授权本站维护者使用、修改并重新许可该贡献；未审核的内容不会出现在页面上，收到侵权投诉将立即回滚并留存沟通记录。</p>
+    <p class="gh-note">公开投稿与共建仍通过 GitHub Issue / Pull Request 审核。云端学习分析默认关闭，只有登录并主动授权后才会记录有限的学习事件；代码内容、密码和密钥不会上传。投稿授权规则不变：未审核的内容不会出现在页面上，收到侵权投诉将立即回滚并留存沟通记录。</p>
   </div>
 
   <div class="filter-tabs comm-tabs" id="commTabs" role="tablist" aria-label="共建内容">
@@ -398,8 +467,8 @@ try {
       <span aria-hidden="true">·</span>
       <a href="https://github.com/dixinli39-del/yeshen-dinxin-" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
     </p>
-    <p class="footer-dim">纯静态 · 零服务端 · 无账号 · 不收集用户数据 —— 共建内容取自同仓库审核合并后的快照 <a href="data/contents.json">data/contents.json</a></p>
-    <p class="footer-dim">符阵秘境的「虫母」匿名停留统计默认关闭，需站长在本机设置里显式开启，数据只写本机 localStorage、零网络上传。</p>
+    <p class="footer-dim">前端静态托管 · 云端服务分阶段接入 · 本地存档始终可用 —— 共建内容取自同仓库审核合并后的快照 <a href="data/contents.json">data/contents.json</a></p>
+    <p class="footer-dim">符阵秘境独立游戏页仍保持零网络请求；云端账号与虫母服务仅在主站后端配置及授权通过后启用。</p>
     <p class="footer-dim">Built with HTML · CSS · JavaScript — 纯手工锻造，无框架之神迹</p>
   </div>
 </footer>
@@ -475,5 +544,8 @@ try {
 <script src="js/quiz.js?v=8" defer></script>
 <script src="yeshen-patch.js" defer></script>
 <script src="js/patch-guard.js" defer></script>
+<script src="js/cloud-config.js" defer></script>
+<script src="js/cloud-platform.js" defer></script>
+<script src="js/cloud-account.js" defer></script>
 </body>
 </html>
