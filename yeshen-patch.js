@@ -293,24 +293,7 @@ main() ->
 
   /* ================= 语言卡片：点击唤起演练场 ================= */
   function bindLangCards() {
-    const grid = document.getElementById('langGrid');
-    if (!grid) return;
-    /* 语言卡已统一接入主工作区；在冒泡阶段切换标签，不再打开旧版临时弹窗，
-       这样卡片自己的收录事件也会正常执行。 */
-    grid.addEventListener('click', function (e) {
-      let el = e.target;
-      while (el && el.parentElement !== grid) el = el.parentElement;
-      if (!el || el === grid) return;
-      const language = el.dataset && el.dataset.lang;
-      if (!['python', 'javascript', 'cpp'].includes(language)) return;
-      const tab = document.querySelector('.tab[data-pane="' + language + '"]');
-      if (tab) tab.click();
-      const section = document.getElementById('playground');
-      if (section) section.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        block: 'start'
-      });
-    });
+    /* 三大主力工作站由 js/main.js 的统一工作区处理；此旧补丁不再截获语言卡点击。 */
   }
 
   /* ================= 算法区：手动排序挑战小游戏 ================= */
