@@ -249,6 +249,8 @@ console.log("\n[10] G4 突破制：旧档迁移、限时挑战、失败重试与
   check("XP 达标先保留在 Lv.1", NG.getLevel() === 1 && NG.state().rankLevel === 1);
   check("达到下一阶门槛后进入待渡劫", NG.pendingRank().lv === 2);
   check("渡劫弹窗自动启动限时挑战", NG.breakthroughState() && NG.breakthroughState().status === "active");
+  const rankAction = env.doc.getElementById("rankRoad").children[0].children.find(x => x.className.includes("rank-breakthrough-action"));
+  check("等阶路线保留继续渡劫入口", !!rankAction && rankAction.textContent.includes("渡劫"));
   const q = NG.breakthroughState().question;
   check("第 2 阶抽取基础难度题", q.q.includes("JavaScript") || q.q.includes("map") || q.q.includes("Flex"));
   const wrong = (q.a + 1) % 4;
