@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1024" viewBox="0 0 2560 1024">
+<defs>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5c5ff"/><stop offset=".3" stop-color="#9b7bff"/><stop offset=".72" stop-color="#492d8e"/><stop offset="1" stop-color="#17112f"/></linearGradient>
+ <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4fff6"/><stop offset=".35" stop-color="#6ef3d6"/><stop offset=".75" stop-color="#168c91"/><stop offset="1" stop-color="#123b59"/></linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd5ff"/><stop offset=".4" stop-color="#ff7bd5"/><stop offset="1" stop-color="#8b3d9e"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a0"/><stop offset=".35" stop-color="#ff6b6b"/><stop offset=".8" stop-color="#9d2b52"/><stop offset="1" stop-color="#401b43"/></linearGradient>
+ <linearGradient id="dragon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e3d1ff"/><stop offset=".3" stop-color="#8e79c7"/><stop offset=".7" stop-color="#3c315f"/><stop offset="1" stop-color="#111326"/></linearGradient>
+ <radialGradient id="void"><stop stop-color="#050512"/><stop offset=".42" stop-color="#120c2e"/><stop offset=".72" stop-color="#9b7bff" stop-opacity=".8"/><stop offset="1" stop-color="#9b7bff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="eye"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fff0a5"/><stop offset="1" stop-color="#ff9e4a"/></radialGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="hit" x="-40%" y="-40%" width="180%" height="180%"><feComponentTransfer><feFuncR type="linear" slope="1.6" intercept=".18"/><feFuncG type="linear" slope="1.6" intercept=".18"/><feFuncB type="linear" slope="1.6" intercept=".18"/></feComponentTransfer><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="runes" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 8v18m-10-8h20M15 44l15-8 15 8" stroke="#fff" stroke-opacity=".2" stroke-width="3" fill="none"/></pattern>
+</defs>
+<!-- 1. 空指针·蠹：紫色空洞书虫 -->
+<g transform="translate(0 0)">
+ <path d="M95 344C28 294 68 205 139 222C178 115 310 110 356 205C449 192 474 302 393 349C339 427 170 433 95 344Z" fill="url(#violet)" stroke="#e4d7ff" stroke-width="9"/>
+ <path d="M103 330C40 260 102 220 149 246M151 390C80 350 102 302 159 313M353 390C426 350 402 298 350 311" fill="none" stroke="#c7b1ff" stroke-width="16" stroke-linecap="round"/>
+ <path d="M150 176Q112 88 187 118L218 181M300 175Q367 85 393 139L350 204" fill="#4b347e" stroke="#c9b5ff" stroke-width="8"/>
+ <ellipse cx="256" cy="279" rx="105" ry="111" fill="url(#void)" stroke="#d5c4ff" stroke-width="8" filter="url(#glow)"/>
+ <ellipse cx="256" cy="279" rx="58" ry="66" fill="#070717" stroke="#9b7bff" stroke-width="6"/>
+ <path d="M218 278Q256 242 294 278Q256 320 218 278Z" fill="#15102e" stroke="#6ef3d6" stroke-width="4"/>
+ <circle cx="231" cy="231" r="16" fill="url(#eye)"/><circle cx="281" cy="231" r="16" fill="url(#eye)"/>
+ <path d="M205 355Q256 382 307 355" fill="none" stroke="#ffc857" stroke-width="7" stroke-linecap="round"/>
+ <path d="M60 460L100 412 144 454 189 416 234 460 278 414 325 459 371 414 430 460" fill="none" stroke="#9b7bff" stroke-width="6" opacity=".75"/>
+</g>
+<!-- 2. 死循环·螣：咬住自己尾巴的青色灵蛇 -->
+<g transform="translate(512 0)">
+ <path d="M110 358C56 287 120 160 239 152C353 144 433 227 403 323C382 389 312 421 247 388C203 366 196 321 223 293C248 266 291 270 307 296" fill="none" stroke="#123d59" stroke-width="86" stroke-linecap="round"/>
+ <path d="M110 358C56 287 120 160 239 152C353 144 433 227 403 323C382 389 312 421 247 388C203 366 196 321 223 293C248 266 291 270 307 296" fill="none" stroke="url(#teal)" stroke-width="68" stroke-linecap="round"/>
+ <path d="M118 326Q145 354 172 365M188 198Q217 168 246 171M327 190Q364 212 378 245" fill="none" stroke="#d8fff5" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+ <path d="M286 286Q327 246 365 278Q390 300 365 331Q337 355 303 329Z" fill="url(#teal)" stroke="#d8fff5" stroke-width="7"/>
+ <ellipse cx="344" cy="294" rx="10" ry="16" fill="#091b2b"/><ellipse cx="347" cy="290" rx="4" ry="7" fill="#ffc857"/>
+ <path d="M358 321Q393 340 414 321" fill="none" stroke="#ff8fa6" stroke-width="8" stroke-linecap="round"/>
+ <path d="M414 321L437 311M414 321L437 332" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+ <path d="M94 414Q145 450 193 426M322 407Q363 391 388 359" fill="none" stroke="#6ef3d6" stroke-width="6" opacity=".7"/>
+</g>
+<!-- 3. 内存泄漏·泽：滴落光点的果冻怪 -->
+<g transform="translate(1024 0)">
+ <path d="M93 351C73 245 129 145 256 145C383 145 439 245 419 351C400 419 348 438 320 384C293 330 278 449 245 425C205 455 200 335 168 392C137 444 108 405 93 351Z" fill="url(#pink)" stroke="#ffe0ff" stroke-width="9" filter="url(#glow)"/>
+ <path d="M115 333C148 279 169 238 213 252C251 266 272 234 309 250C347 267 379 294 400 339" fill="none" stroke="#fff" stroke-width="10" opacity=".4" stroke-linecap="round"/>
+ <ellipse cx="203" cy="289" rx="22" ry="29" fill="#22123b"/><ellipse cx="311" cy="289" rx="22" ry="29" fill="#22123b"/>
+ <circle cx="209" cy="281" r="8" fill="#fff"/><circle cx="317" cy="281" r="8" fill="#fff"/>
+ <path d="M235 342Q256 359 277 342" fill="none" stroke="#51204f" stroke-width="7" stroke-linecap="round"/>
+ <path d="M145 415C129 448 151 467 164 438M356 414C341 452 365 469 380 435" fill="none" stroke="#6ef3d6" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+ <circle cx="106" cy="462" r="12" fill="#6ef3d6" filter="url(#glow)"/><circle cx="418" cy="455" r="9" fill="#ffc857" filter="url(#glow)"/><circle cx="258" cy="475" r="8" fill="#9b7bff"/>
+</g>
+<!-- 4. 越界·狰：赤色小兽冲出相框 -->
+<g transform="translate(1536 0)">
+ <path d="M78 159L414 159L414 407L78 407Z" fill="none" stroke="#ff6b6b" stroke-width="13" stroke-dasharray="18 12" opacity=".75"/>
+ <path d="M120 360Q90 260 162 228L143 149L225 191Q273 155 326 195L391 150L378 245Q438 306 370 376L335 423L284 389L235 438L185 391Z" fill="url(#red)" stroke="#ffe0a0" stroke-width="9" filter="url(#glow)"/>
+ <path d="M160 235L124 101L237 179M325 185L418 91L379 250" fill="#9d2b52" stroke="#ffc4a2" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M184 282Q209 258 231 281M291 281Q317 257 341 282" fill="none" stroke="#45152c" stroke-width="12" stroke-linecap="round"/>
+ <ellipse cx="208" cy="284" rx="9" ry="13" fill="#fff0a5"/><ellipse cx="317" cy="284" rx="9" ry="13" fill="#fff0a5"/>
+ <path d="M238 331Q256 349 276 331" fill="none" stroke="#40152a" stroke-width="8" stroke-linecap="round"/>
+ <path d="M122 368L45 411L143 415M365 369L467 422L382 414" fill="#ff6b6b" stroke="#ffc2a0" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M85 440L132 419M402 447L370 420" stroke="#ffc857" stroke-width="8" stroke-linecap="round"/>
+</g>
+<!-- 5. 祖传代码·古龙：卷轴与锁链缠身 -->
+<g transform="translate(2048 0)">
+ <path d="M111 362C70 298 114 196 183 176L211 111L263 157L326 120L350 198C430 237 438 343 377 397L332 433L256 405L177 435Z" fill="url(#dragon)" stroke="#e4d9ff" stroke-width="9"/>
+ <path d="M145 235L84 168L170 190M338 192L433 128L376 246" fill="#554578" stroke="#e4d9ff" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M178 275Q208 248 232 275M286 275Q311 248 337 275" fill="none" stroke="#130e28" stroke-width="11" stroke-linecap="round"/>
+ <ellipse cx="208" cy="278" rx="10" ry="14" fill="#ffc857"/><ellipse cx="311" cy="278" rx="10" ry="14" fill="#ffc857"/>
+ <path d="M240 333Q256 350 274 333" fill="none" stroke="#0b0a1f" stroke-width="8" stroke-linecap="round"/>
+ <path d="M98 290C169 232 339 365 417 284M96 368C180 430 335 223 424 364" fill="none" stroke="#ffc857" stroke-width="10" stroke-linecap="round"/>
+ <path d="M102 290C169 232 339 365 417 284M96 368C180 430 335 223 424 364" fill="none" stroke="#7d5b33" stroke-width="4" stroke-dasharray="8 10"/>
+ <g fill="#d8c6a0" stroke="#8a6a46" stroke-width="5">
+  <rect x="121" y="160" width="66" height="26" rx="8" transform="rotate(-22 154 173)"/><rect x="320" y="388" width="78" height="28" rx="8" transform="rotate(18 359 402)"/>
+  <rect x="200" y="398" width="78" height="28" rx="8" transform="rotate(-12 239 412)"/>
+ </g>
+ <path d="M150 155Q180 130 203 157L197 197Q169 215 146 188Z M320 370Q350 345 377 371L372 410Q345 430 318 403Z" fill="#d7c39c" stroke="#fff0ce" stroke-width="5"/>
+ <path d="M125 115L145 140L165 115L185 140L205 115M335 438L355 463L375 438L395 463L415 438" fill="none" stroke="#ffc857" stroke-width="7" stroke-linecap="round"/>
+</g>
+<!-- Hit state row: same identities with bright impact flare and shard arcs -->
+<g transform="translate(0 512)" filter="url(#hit)"><use href="#unused"/></g>
+<g transform="translate(0 512)"><use xlink:href="#base"/></g>
+<!-- Overlay impact flares per slot; artwork is kept distinct from idle row. -->
+<g transform="translate(0 512)"><circle cx="256" cy="256" r="210" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 22" opacity=".7"/><path d="M70 90L110 132M402 90L362 132M70 420L112 380M402 420L360 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+<g transform="translate(512 512)"><circle cx="256" cy="256" r="210" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 22" opacity=".7"/><path d="M70 90L110 132M402 90L362 132M70 420L112 380M402 420L360 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+<g transform="translate(1024 512)"><circle cx="256" cy="256" r="210" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 22" opacity=".7"/><path d="M70 90L110 132M402 90L362 132M70 420L112 380M402 420L360 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+<g transform="translate(1536 512)"><circle cx="256" cy="256" r="210" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 22" opacity=".7"/><path d="M70 90L110 132M402 90L362 132M70 420L112 380M402 420L360 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+<g transform="translate(2048 512)"><circle cx="256" cy="256" r="210" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 22" opacity=".7"/><path d="M70 90L110 132M402 90L362 132M70 420L112 380M402 420L360 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+</svg>
