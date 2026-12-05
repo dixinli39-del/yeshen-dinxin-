@@ -23,10 +23,17 @@
     nav.classList.toggle("scrolled", window.scrollY > 30);
   }, { passive: true });
 
-  burger.addEventListener("click", () => navLinks.classList.toggle("open"));
-  navLinks.querySelectorAll("a").forEach(a =>
-    a.addEventListener("click", () => navLinks.classList.remove("open"))
-  );
+  function setNavOpen(open) {
+    navLinks.classList.toggle("open", !!open);
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    burger.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+  }
+  burger.addEventListener("click", () => setNavOpen(!navLinks.classList.contains("open")));
+  navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setNavOpen(false)));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setNavOpen(false); });
+  document.addEventListener("click", e => {
+    if (navLinks.classList.contains("open") && !nav.contains(e.target)) setNavOpen(false);
+  });
 
   /* ---------------- 星空（随等级增强） ---------------- */
   const canvas = document.getElementById("starfield");
