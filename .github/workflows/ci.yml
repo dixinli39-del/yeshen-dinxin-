@@ -31,6 +31,9 @@ jobs:
       - name: 三关试炼回归测试
         run: node scripts/verify/node/quiz-trial.test.cjs
 
+      - name: 十阶突破渡劫回归测试
+        run: node scripts/verify/node/level-smoke.js
+
       - name: JS 语法检查
         run: |
           set -euo pipefail
