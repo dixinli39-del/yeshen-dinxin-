@@ -82,27 +82,55 @@
 
   /* ---------------- 音效（WebAudio 合成，无外部文件） ---------------- */
   const Audio2 = NG.audio = {
-    ctx: null, enabled: true,
+    ctx: null, enabled: true, musicTimer: null, musicGain: null, musicVolume: 0.035,
     init() {
       if (!this.ctx) {
         try { this.ctx = new (global.AudioContext || global.webkitAudioContext)(); }
         catch (e) { this.enabled = false; }
       }
-      /* 移动端浏览器常先创建 suspended AudioContext；每次用户手势后尝试恢复。 */
-      if (this.ctx && this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function') {
-        this.ctx.resume().catch(() => {});
-      }
+      if (this.ctx && this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function') this.ctx.resume().catch(() => {});
     },
     blip(freq = 440, dur = 0.08, type = 'sine', gain = 0.08) {
       if (!this.enabled) return; this.init(); if (!this.ctx) return;
       const t = this.ctx.currentTime;
       const o = this.ctx.createOscillator(), g = this.ctx.createGain();
       o.type = type; o.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(gain, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(this.ctx.destination);
-      o.start(t); o.stop(t + dur);
+      g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur);
     },
+    startMusic(songId, bpm) {
+      this.stopMusic();
+      if (!this.enabled) return;
+      this.init(); if (!this.ctx) return;
+      const patterns = {
+        calm: [261.63,329.63,392,329.63,293.66,349.23,440,349.23],
+        bright: [329.63,392,493.88,392,349.23,440,523.25,440],
+        intense: [220,277.18,329.63,440,392,329.63,277.18,220]
+      };
+      const notes = patterns[songId] || patterns.calm;
+      const interval = 60000 / Math.max(60, bpm || 120) / 2;
+      let step = 0;
+      const playStep = () => {
+        if (!this.enabled || !this.ctx || this.ctx.state === 'closed') { this.stopMusic(); return; }
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator(), env = this.ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(notes[step % notes.length], now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(this.musicVolume, now + 0.025);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.28, interval / 1000 * 0.88));
+        osc.connect(env); env.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + Math.min(0.3, interval / 1000));
+        step++;
+      };
+      playStep();
+      this.musicTimer = global.setInterval(playStep, interval);
+    },
+    stopMusic() {
+      if (this.musicTimer) { global.clearInterval(this.musicTimer); this.musicTimer = null; }
+      if (this.musicGain && this.ctx) { try { this.musicGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03); } catch (_) {} }
+      this.musicGain = null;
+    },
+    setVolume(value) { this.musicVolume = U.clamp(Number(value) || 0, 0, 0.12); },
     hit() { this.blip(180, 0.1, 'square', 0.1); },
     crit() { this.blip(520, 0.16, 'sawtooth', 0.09); },
     correct() { this.blip(660, 0.09, 'sine', 0.07); setTimeout(() => this.blip(880, 0.12, 'sine', 0.07), 70); },
@@ -180,6 +208,7 @@
     map: {},
     register(name, scene) { this.map[name] = scene; },
     go(name, data) {
+      if (name !== 'rhythm' && NG.audio && NG.audio.stopMusic) NG.audio.stopMusic();
       if (this.current && this.current.exit) this.current.exit();
       NG.particles.clear();
       this.current = this.map[name];
