@@ -403,7 +403,7 @@
         const col = compact ? i % cols : i;
         const row = compact ? Math.floor(i / cols) : 0;
         const x = compact ? startX + col * (w / 4) : startX + i * (r * 2 + gap);
-        const y = compact ? h - 126 + row * 56 : h - 70;
+        const y = compact ? h - 126 + row * 56 : h - 60;
         const hover = U.dist(NG.input.mouse.x, NG.input.mouse.y, x, y) < r + 5;
         S.drawRune(ctx, x, y, r, rune, G.time, hover);
         ctx.fillStyle = '#9da9c8'; ctx.font = compact ? '9px system-ui' : '11px system-ui'; ctx.textAlign = 'center';
@@ -414,7 +414,7 @@
 
     drawSequence(ctx, w, h) {
       const compact = w < 720;
-      const y = compact ? h - 210 : h - 145;
+      const y = compact ? h - 210 : h - 130;
       ctx.fillStyle = '#9da9c8'; ctx.font = compact ? '10px system-ui' : '12px system-ui'; ctx.textAlign = 'left';
       ctx.fillText(compact ? '反制序列 · Enter 执行 / Backspace 撤销 / 空格清空' : '你的反制序列（Enter 执行 / Backspace 撤销 / 空格 清空）', 12, y - 8);
       const startX = compact ? 12 : 30, step = compact ? 34 : 56, r = compact ? 14 : 20;
