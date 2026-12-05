@@ -45,6 +45,56 @@
     ctx.globalAlpha = 1;
   };
 
+  /* ---------------- 小夜吉祥物：六表情 WebP 精灵图 ---------------- */
+  let mascotImage = null, mascotPromise = null;
+  S.loadAssets = function (onProgress) {
+    if (mascotPromise) return mascotPromise;
+    if (typeof global.Image !== 'function') return Promise.resolve(false);
+    mascotPromise = new Promise(resolve => {
+      const image = new global.Image();
+      if (onProgress) onProgress(0, 1);
+      image.onload = function () {
+        mascotImage = image;
+        S.assetsReady = true;
+        if (onProgress) onProgress(1, 1);
+        resolve(true);
+      };
+      image.onerror = function () {
+        S.assetsReady = false;
+        if (onProgress) onProgress(1, 1);
+        resolve(false);
+      };
+      image.src = 'assets/xiao-ye-sheet.webp';
+    });
+    return mascotPromise;
+  };
+  S.drawMascot = function (ctx, x, y, size, expression) {
+    const poses = { happy: 0, thinking: 1, surprised: 2, proud: 3, sad: 4, sleeping: 5 };
+    const pose = Math.max(0, Math.min(5, poses[expression] === undefined ? 0 : poses[expression]));
+    if (!mascotImage && !mascotPromise) S.loadAssets();
+    ctx.save();
+    if (mascotImage && mascotImage.complete && mascotImage.naturalWidth) {
+      const col = pose % 3, row = Math.floor(pose / 3);
+      ctx.shadowColor = 'rgba(155,123,255,0.55)'; ctx.shadowBlur = 14;
+      ctx.drawImage(mascotImage, col * 64, row * 64, 64, 64, x - size / 2, y - size / 2, size, size);
+    } else {
+      // 图片尚未载入时的矢量回退：黑猫、月牙额印与星空斗篷。
+      const r = size * 0.32;
+      ctx.translate(x, y);
+      ctx.shadowColor = '#9b7bff'; ctx.shadowBlur = 18;
+      ctx.fillStyle = '#19152f'; ctx.strokeStyle = '#b9a4ff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, size * 0.12, r * 1.12, r * 0.9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-r * .72, -r * .2); ctx.lineTo(-r * .7, -r * 1.12); ctx.lineTo(-r * .12, -r * .55); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r * .72, -r * .2); ctx.lineTo(r * .7, -r * 1.12); ctx.lineTo(r * .12, -r * .55); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#ffc857';
+      ctx.beginPath(); ctx.arc(0, -r * .55, r * .22, .35, Math.PI * 1.65); ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * .3, -r * .05, 3, 0, Math.PI * 2); ctx.arc(r * .3, -r * .05, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9b7bff'; ctx.beginPath(); ctx.moveTo(-r, r * .55); ctx.lineTo(0, r * 1.28); ctx.lineTo(r, r * .55); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#6ef3d6'; ctx.beginPath(); ctx.arc(-r * .52, r * .7, 2, 0, Math.PI * 2); ctx.arc(r * .5, r * .82, 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  };
+
   /* ---------------- 玩家：夜神修士（几何法术体） ---------------- */
   // x,y 中心；scale 缩放；glow 发光强度；pose 姿态相位
   S.drawPlayer = function (ctx, x, y, scale, color, t, hurt) {
