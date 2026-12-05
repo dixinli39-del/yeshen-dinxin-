@@ -1766,3 +1766,94 @@ a.rune-cta { text-decoration: none; }
   .breakthrough-storm span, .breakthrough-storm i { animation: none !important; opacity: .25; }
   .breakthrough-option { transition: none !important; }
 }
+
+
+/* ---------- 三大主力工作站 · 独立保存与运行边界 ---------- */
+.primary-editor-card {
+  cursor: pointer;
+  position: relative;
+  padding-bottom: 44px;
+}
+.primary-editor-open {
+  position: absolute;
+  left: 22px;
+  bottom: 16px;
+  color: var(--cyan);
+  font: 600 11px var(--mono);
+  letter-spacing: .04em;
+}
+.primary-editor-card:hover .primary-editor-open {
+  text-shadow: 0 0 12px rgba(56, 225, 255, .35);
+}
+.workspace-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: rgba(12, 15, 36, .72);
+}
+.workspace-actions .btn {
+  min-height: 36px;
+  padding: 8px 13px;
+  font-size: 12px;
+}
+.workspace-status {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.workspace-status[data-state="success"] { color: var(--success, #45D69A); }
+.workspace-status[data-state="warning"] { color: var(--gold, #FFB84C); }
+.workspace-status[data-state="error"] { color: var(--danger, #FF647C); }
+.runtime-status {
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-faint);
+  font: 10px var(--mono);
+  white-space: nowrap;
+}
+.runtime-gate {
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(124,108,255,.14), transparent 56%),
+    rgba(7, 8, 24, .7);
+}
+.runtime-gate b {
+  color: var(--gold, #FFB84C);
+  font-size: 17px;
+  letter-spacing: .04em;
+}
+.runtime-gate p {
+  max-width: 460px;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.8;
+}
+[hidden],
+.runtime-gate[hidden],
+.autorun-toggle[hidden],
+.btn-run[hidden],
+#preview[hidden],
+.console-panel[hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .workspace-actions { align-items: stretch; }
+  .workspace-actions .btn { flex: 1 1 42%; }
+  .workspace-status { flex-basis: 100%; }
+  .runtime-status { margin-left: 0; }
+}
