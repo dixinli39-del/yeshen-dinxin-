@@ -305,7 +305,7 @@
 
       // 战场：窄屏采用上下分层，避免源码、角色和符文栏互相遮挡。
       const compact = w < 720;
-      const groundY = compact ? h * 0.46 : h * 0.62;
+      const groundY = compact ? h * 0.40 : h * 0.50;
       ctx.save();
       if (compact) {
         const sourceH = 34 + this.enemy.source.length * 16;
@@ -321,8 +321,8 @@
       const actorScale = compact ? 0.82 : 1.3;
       const playerBarW = compact ? Math.min(122, w * 0.34) : 140;
       S.drawPlayer(ctx, px, py, actorScale, '#7c9cff', G.time, this.player.hurt > 0);
-      S.drawHpBar(ctx, px - playerBarW / 2, py + (compact ? 48 : 60), playerBarW, 12, this.player.hp / this.player.maxHp, '#7c9cff', `${Math.ceil(this.player.hp)}/${this.player.maxHp}`);
-      S.drawHpBar(ctx, px - playerBarW / 2, py + (compact ? 64 : 78), playerBarW, 7, this.player.mp / this.player.maxMp, '#ffcf5c', '');
+      S.drawHpBar(ctx, px - playerBarW / 2, py + (compact ? 42 : 48), playerBarW, 12, this.player.hp / this.player.maxHp, '#7c9cff', `${Math.ceil(this.player.hp)}/${this.player.maxHp}`);
+      S.drawHpBar(ctx, px - playerBarW / 2, py + (compact ? 57 : 65), playerBarW, 7, this.player.mp / this.player.maxMp, '#ffcf5c', '');
 
       if (this.enemy) {
         const ex = w * (compact ? 0.75 : 0.72);
@@ -330,7 +330,7 @@
         S.drawEnemy(ctx, ex, py - (compact ? 12 : 20), actorScale, this.enemy, G.time, this.enemy.hurt > 0);
         S.drawHpBar(ctx, ex - enemyBarW / 2, py + (compact ? 48 : 60), enemyBarW, 14, this.enemy.hp / this.enemy.maxHp, this.enemy.color, `${Math.ceil(this.enemy.hp)}/${this.enemy.maxHp}`);
         ctx.fillStyle = '#c7c7ff'; ctx.font = compact ? '11px system-ui' : '600 15px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText(this.enemy.name, ex, py + (compact ? 82 : 92));
+        ctx.fillText(this.enemy.name, ex, py + (compact ? 73 : 80));
       }
       ctx.restore();
 
