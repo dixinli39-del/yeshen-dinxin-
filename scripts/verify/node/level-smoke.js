@@ -5,6 +5,10 @@ const SRC = require("path").join(__dirname, "..", "..", "..", "js", "level.js");
 function makeEnv(savedProfile) {
   const store = {};
   if (savedProfile !== undefined) store["yeshen-profile-v2"] = JSON.stringify(savedProfile);
+  const intervals = {};
+  let nextInterval = 1;
+  const fakeSetInterval = (fn, ms) => { const id = nextInterval++; intervals[id] = { fn, ms }; return id; };
+  const fakeClearInterval = id => { delete intervals[id]; };
   const els = {};
   const mk = () => {
     const el = {
@@ -42,13 +46,14 @@ function makeEnv(savedProfile) {
     confirm: () => true,
   };
   doc.localStorage = win.localStorage;
-  return { win, doc, store };
+  return { win, doc, store, fakeSetInterval, fakeClearInterval, intervals };
 }
 
 function load(savedProfile) {
   const env = makeEnv(savedProfile);
-  const fn = new Function("window", "document", "localStorage", "setTimeout", "clearTimeout", "requestAnimationFrame", "confirm", fs.readFileSync(SRC, "utf8") + "\nreturn window.NG;");
-  const NG = fn(env.win, env.doc, env.win.localStorage, () => 0, () => {}, () => 0, () => true);
+  const fn = new Function("window", "document", "localStorage", "setTimeout", "clearTimeout", "requestAnimationFrame", "confirm", "setInterval", "clearInterval", fs.readFileSync(SRC, "utf8") + "\nreturn window.NG;");
+  const NG = fn(env.win, env.doc, env.win.localStorage, () => 0, () => {}, () => 0, () => true,
+    env.fakeSetInterval, env.fakeClearInterval);
   return { NG, env };
 }
 
@@ -229,5 +234,46 @@ console.log("\n[9] 七日修炼日程：第 3/7 夜奖励、断签与总 XP 保�
   }
 }
  
+console.log("\n[10] G4 突破制：旧档迁移、限时挑战、失败重试与成功升阶");
+{
+  const legacy = load({ xp: 600, ach: ["first-run"] });
+  check("旧存档按 XP 迁移为原有 Lv.4，不降阶", legacy.NG.state().rankLevel === 4 && legacy.NG.getLevel() === 4);
+  check("旧存档已有 XP 不会被要求重打旧阶", legacy.NG.pendingRank() === null);
+}
+{
+  const { NG, env } = load();
+  NG.awardXP(60, "测试达到 Lv.2 XP 门槛");
+  const xpBefore = NG.state().xp;
+  check("XP 达标先保留在 Lv.1", NG.getLevel() === 1 && NG.state().rankLevel === 1);
+  check("达到下一阶门槛后进入待渡劫", NG.pendingRank().lv === 2);
+  check("渡劫弹窗自动启动限时挑战", NG.breakthroughState() && NG.breakthroughState().status === "active");
+  const q = NG.breakthroughState().question;
+  check("第 2 阶抽取基础难度题", q.q.includes("JavaScript") || q.q.includes("map") || q.q.includes("Flex"));
+  const wrong = (q.a + 1) % 4;
+  check("错误答案不能通过渡劫", NG.answerBreakthrough(wrong) === false && NG.breakthroughState().status === "failed");
+  check("失败不扣 XP、不掉阶", NG.state().xp === xpBefore && NG.getLevel() === 1);
+  NG.startBreakthrough();
+  const retry = NG.breakthroughState();
+  check("失败后可以重新抽题挑战", retry && retry.status === "active" && retry.targetLv === 2);
+  check("正确答案可完成本轮挑战", NG.answerBreakthrough(retry.question.a) === true && NG.breakthroughState().status === "success");
+  check("只有确认突破后才正式升阶", NG.completeBreakthrough() === true && NG.getLevel() === 2);
+  check("升阶不消耗已有 XP", NG.state().xp === xpBefore);
+}
+{
+  const { NG } = load();
+  NG.awardXP(220, "测试跨过多个门槛");
+  check("跨越多阶 XP 仍须逐阶渡劫", NG.getLevel() === 1 && NG.pendingRank().lv === 2);
+  const first = NG.breakthroughState();
+  NG.answerBreakthrough(first.question.a);
+  NG.completeBreakthrough();
+  check("第一阶突破庆典后，下一阶仍待渡劫", NG.getLevel() === 2 && NG.pendingRank().lv === 3);
+}
+{
+  const { NG } = load();
+  NG.awardXP(60, "测试倒数");
+  for (let i = 0; i < 30; i++) NG.tickBreakthrough();
+  check("倒数归零判定失败", NG.breakthroughState().status === "failed");
+  check("超时同样保留 XP 与当前阶位", NG.state().xp === 60 && NG.getLevel() === 1);
+}
 console.log("\n" + (fails ? "✗ " + fails + " 项失败" : "✓ 全部通过") + "\n");
 process.exit(fails ? 1 : 0);
