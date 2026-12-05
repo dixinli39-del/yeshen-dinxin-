@@ -38,16 +38,12 @@ Only then add the Supabase project URL and publishable key to `js/cloud-config.j
 
 ## Cloudflare Pages
 
-The existing documented production hostname is `https://yeshen-1aj.pages.dev`.
-
-A GitHub Actions workflow has been added at `.github/workflows/deploy-cloudflare.yml`. It builds the public `dist/` artifact, runs the distribution check, and deploys to the Pages project `yeshen-1aj` on pushes to `main` or manual dispatch.
-
-Required repository Actions secrets:
-
-- `CLOUDFLARE_API_TOKEN`: Cloudflare API token with permission to deploy Cloudflare Pages.
-- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID that owns the existing Pages project.
-
-Add these in GitHub repository Settings → Secrets and variables → Actions. The workflow deliberately skips deployment while either secret is absent. This chat session does not have a Cloudflare account connector or an account token, so it cannot create those secrets or directly invoke the Cloudflare deployment API.
+- Existing Pages hostname: `https://yeshen-1aj.pages.dev`
+- GitHub Actions workflow: `.github/workflows/deploy-cloudflare.yml`
+- Build output: `dist/`
+- Pages project: `yeshen-1aj`
+- User reports that `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` have now been added to repository Actions secrets.
+- A new main-branch commit will trigger the deployment workflow. Its run result must be checked before claiming the site is live.
 
 ## Analytics
 
