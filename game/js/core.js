@@ -216,6 +216,8 @@
       // 虫母：上报场景切换（匿名停留统计）
       if (NG.brood && NG.brood.onScene) { try { NG.brood.onScene(name); } catch (e) {} }
       if (this.current && this.current.enter) this.current.enter(data || {});
+      // 每个玩法首次进入时显示三步入门卡；旧教程记录继续沿用。
+      if (name !== 'menu' && NG.tutorial && NG.tutorial.begin) NG.tutorial.begin(name);
     }
   };
 
@@ -306,18 +308,14 @@
       ctx.restore();
       ctx.restore();
       if (NG.systemsRender) NG.systemsRender(ctx);
-      // 暂停遮罩
-      if (NG.companion) NG.companion.render(ctx, this.w, this.h);
+      // 统一暂停菜单：继续、重新挑战、返回地图。
       if (this.paused && !(NG.panels && NG.panels.isOpen())) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(5,5,15,0.7)';
-        ctx.fillRect(0, 0, this.w, this.h);
-        ctx.fillStyle = '#c7c7ff'; ctx.font = 'bold 30px system-ui';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('⏸ 已暂停', this.w / 2, this.h / 2 - 16);
-        ctx.fillStyle = '#8b8bb0'; ctx.font = '15px system-ui';
-        ctx.fillText('按 P 继续', this.w / 2, this.h / 2 + 20);
-        ctx.restore();
+        if (NG.pauseMenu && NG.pauseMenu.render) NG.pauseMenu.render(ctx, this.w, this.h);
+        else {
+          ctx.save(); ctx.fillStyle = 'rgba(5,5,15,0.7)'; ctx.fillRect(0, 0, this.w, this.h);
+          ctx.fillStyle = '#c7c7ff'; ctx.font = 'bold 30px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('⏸ 已暂停 · 按 P 继续', this.w / 2, this.h / 2); ctx.restore();
+        }
       }
     }
   };
