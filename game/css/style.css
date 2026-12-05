@@ -213,7 +213,7 @@ html, body {
 .loader-cat{
   width:88px;height:88px;
   font-size:0;
-  background-image:url("assets/xiao-ye-sheet.svg");
+  background-image:url("../assets/xiao-ye-sheet.svg");
   background-repeat:no-repeat;
   background-size:300% 200%;
   background-position:0 0;
