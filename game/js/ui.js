@@ -42,7 +42,7 @@
     const btns = NG.ui.topButtons(w);
     const rightLimit = btns.mute.x - 10;
     const xpX = compact ? Math.min(116, Math.max(92, w * 0.30)) : Math.max(230, Math.min(310, w * 0.32));
-    const xpW = Math.max(42, rightLimit - xpX - 8);
+    const xpW = Math.max(42, Math.min(compact ? 120 : 220, rightLimit - xpX - 8));
     const xpLabel = `✦ 修为 ${Math.floor(d.cultivation)} / ${need}`;
     ctx.fillStyle = '#d8d5ff';
     ctx.font = compact ? (w < 370 ? '9px system-ui' : '10px system-ui') : '12px system-ui';
