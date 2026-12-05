@@ -8,6 +8,7 @@ const cut = src.indexOf(marker);
 const bankStart = src.indexOf("  const BASIC = [");
 if (cut < 0 || bankStart < 0) throw new Error("quiz bank markers missing");
 const banks = vm.runInNewContext(src.slice(bankStart, cut) + "\n({ BASIC, ADV });", { Math });
+if (banks.BASIC.length < 15 || banks.ADV.length < 15) throw new Error("both trial banks must contain at least 15 questions");
 
 class FakeClassList {
   constructor(initial) { this.s = new Set(initial || []); }
