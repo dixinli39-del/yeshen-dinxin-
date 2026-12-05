@@ -27,7 +27,7 @@
 - `security_events`：仅服务端访问的安全事件；高危事件触发最小化 PostgreSQL NOTIFY 消息。
 - `weekly_reports`：个人周报，只允许本人读取。
 
-内部函数（资料更新时间、注册资料初始化、授权检查、安全事件通知、周报生成）位于 `private` schema，不属于公开 Data API。周报生成函数只授予 `service_role` 执行。
+内部函数（资料更新时间、注册资料初始化、授权检查、安全事件通知、七级任务校验、周报生成）位于 `private` schema，不属于公开 Data API。周报生成函数只授予 `service_role` 执行。数据库通过 `pg_cron` 每周一 02:00 UTC 自动生成上一个完整周一至周日的学习报告。
 
 ## 部署步骤
 
@@ -48,7 +48,7 @@
 - authenticated / anon 不能读取或写入虫母任务、安全事件。
 - 插入或调整虫母任务时，一级必须是根任务，二至七级必须且只能挂在前一等级；任务等级创建后不可修改。
 - 内部 `SECURITY DEFINER` 函数仅位于 `private` schema，固定空 `search_path`，不对客户端角色开放执行权限。
-- 每周报告函数仅授予 `service_role` 执行。
+- 每周报告函数仅授予 `service_role` 执行；`pg_cron` 每周一 02:00 UTC 生成上一完整周的报告，未授权学习分析的账号不会生成报告。
 - `public` 表先撤销 `PUBLIC` / `anon` 权限，再按角色授予最小权限；服务端角色显式拥有所需权限。
 - `private` schema 不得列入 Supabase Data API 的 Exposed schemas。
 - 任意用户代码不得传入数据库、日志、周报或虫母任务输入。
