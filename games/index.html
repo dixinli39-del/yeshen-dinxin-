@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b18">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>游戏大厅 · 夜神 NOCTURNE·DEV</title>
+  <meta name="description" content="探索夜神游戏大厅。首发能量贪吃蛇现已开放，更多独立游戏正在制作。">
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="../index.html"><span class="brand-mark">N</span><span>NOCTURNE <i>· DEV</i></span></a>
+      <nav aria-label="游戏大厅导航">
+        <a class="active" href="index.html">游戏大厅</a>
+        <a href="../game/index.html">符阵秘境</a>
+        <a href="../index.html#playground">代码工作站</a>
+      </nav>
+      <a class="back-main" href="../index.html">返回主站 ↗</a>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">NOCTURNE ARCADE · GAME COLLECTION</p>
+        <h1>进入你的<br><span>数字秘境</span></h1>
+        <p>六类独立游戏方向，各自拥有专属场景、操作、成长和存档。先从能量贪吃蛇开始，逐步解锁更多玩法。</p>
+        <div class="hero-stats">
+          <div><strong>06</strong><span>首发游戏方向</span></div>
+          <div><strong>01</strong><span>现已真实开放</span></div>
+          <div><strong>LOCAL</strong><span>本机独立存档</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="core-glow"></div>
+        <div class="snake-art"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+        <div class="energy-gem"></div>
+        <span class="art-label label-a">ENERGY CORE</span>
+        <span class="art-label label-b">01 / ARCADE</span>
+      </div>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalogTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">SELECT YOUR REALM</p><h2 id="catalogTitle">游戏目录</h2></div>
+        <p>每款游戏独立封面 · 独立玩法 · 独立运行状态</p>
+      </div>
+
+      <div class="game-grid">
+        <a class="game-card ready-card" href="energy-snake/index.html">
+          <div class="cover cover-snake" aria-hidden="true">
+            <div class="cover-grid"></div><div class="snake-line"><i></i><i></i><i></i><i></i><b></b></div><div class="cover-crystal"></div>
+            <span class="cover-index">ARCADE 001</span>
+          </div>
+          <div class="card-content">
+            <div class="title-line"><h3>能量贪吃蛇</h3><span class="status-live">现已开放</span></div>
+            <p>穿梭霓虹网格，收集能量晶体，躲避边界与自己的尾迹。</p>
+            <div class="tags"><span>休闲</span><span>反应力</span><span>单人</span></div>
+            <div class="meta"><span>难度：可选三档</span><span>约 3–8 分钟</span></div>
+            <div class="card-foot"><span>键盘 / 触屏滑动</span><b>开始游戏 →</b></div>
+          </div>
+        </a>
+
+        <article class="game-card planned-card">
+          <div class="cover cover-platform" aria-hidden="true">
+            <div class="pixel-sun"></div><div class="pixel-cloud"></div><div class="platform-ground"></div><div class="pixel-hero"></div><span class="cover-index">ARCADE 002</span>
+          </div>
+          <div class="card-content">
+            <div class="title-line"><h3>像素平台冒险</h3><span class="status-planned">规划中</span></div>
+            <p>跳跃穿越数字遗迹，寻找能量碎片，挑战巡逻敌人与关卡检查点。</p>
+            <div class="tags"><span>平台跳跃</span><span>冒险</span><span>关卡</span></div>
+            <div class="meta"><span>难度：中等</span><span>约 5–12 分钟</span></div>
+            <div class="card-foot"><span>方向键 / 触控按钮</span><b>尚未开放</b></div>
+          </div>
+        </article>
+
+        <article class="game-card planned-card">
+          <div class="cover cover-dungeon" aria-hidden="true">
+            <div class="dungeon-wall"></div><div class="torch torch-a"></div><div class="torch torch-b"></div><div class="dungeon-door">✧</div><span class="cover-index">ARCADE 003</span>
+          </div>
+          <div class="card-content">
+            <div class="title-line"><h3>地牢探索</h3><span class="status-planned">规划中</span></div>
+            <p>探索随机地牢，开启宝箱，收集符文，在逐层变化的地图中寻找出口。</p>
+            <div class="tags"><span>探索</span><span>随机地图</span><span>战斗</span></div>
+            <div class="meta"><span>难度：中高</span><span>约 8–15 分钟</span></div>
+            <div class="card-foot"><span>WASD / 触控</span><b>尚未开放</b></div>
+          </div>
+        </article>
+
+        <article class="game-card planned-card">
+          <div class="cover cover-gem" aria-hidden="true">
+            <div class="gem-board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="cover-index">ARCADE 004</span>
+          </div>
+          <div class="card-content">
+            <div class="title-line"><h3>宝石解谜</h3><span class="status-planned">规划中</span></div>
+            <p>交换宝石形成匹配，触发连锁消除，完成每一关不同的棋盘目标。</p>
+            <div class="tags"><span>解谜</span><span>连锁</span><span>轻策略</span></div>
+            <div class="meta"><span>难度：渐进</span><span>约 3–10 分钟</span></div>
+            <div class="card-foot"><span>点击 / 触摸交换</span><b>尚未开放</b></div>
+          </div>
+        </article>
+
+        <article class="game-card planned-card">
+          <div class="cover cover-space" aria-hidden="true">
+            <div class="space-stars"></div><div class="ship"><i></i><b></b></div><div class="laser laser-a"></div><div class="laser laser-b"></div><span class="cover-index">ARCADE 005</span>
+          </div>
+          <div class="card-content">
+            <div class="title-line"><h3>星际射击</h3><span class="status-planned">规划中</span></div>
+            <p>驾驶飞船躲避弹幕，击退敌人波次，收集模块并升级火力。</p>
+            <div class="tags"><span>动作</span><span>弹幕</span><span>升级</span></div>
+            <div class="meta"><span>难度：中高</span><span>约 4–10 分钟</span></div>
+            <div class="card-foot"><span>键盘 / 鼠标 / 触屏</span><b>尚未开放</b></div>
+          </div>
+        </article>
+
+        <article class="game-card planned-card">
+          <div class="cover cover-pet" aria-hidden="true">
+            <div class="pet-aura"></div><div class="pet-body"><i></i><b></b><span>·</span></div><div class="pet-star">✦</div><span class="cover-index">ARCADE 006</span>
+          </div>
+          <div class="card-content">
+            <div class="title-line"><h3>宠物养成</h3><span class="status-planned">规划中</span></div>
+            <p>照顾数字伙伴，进行互动、喂养与装饰，逐步解锁新的外观和动作。</p>
+            <div class="tags"><span>养成</span><span>互动</span><span>收藏</span></div>
+            <div class="meta"><span>难度：轻松</span><span>每日短时互动</span></div>
+            <div class="card-foot"><span>触屏 / 点击</span><b>尚未开放</b></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer"><span>NOCTURNE·DEV / GAME LAB</span><span>规划中的项目不会出现不可用的启动按钮。每款游戏完成真实玩法与验收后再开放。</span></footer>
+  </main>
+</body>
+</html>
