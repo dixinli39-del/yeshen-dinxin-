@@ -89,26 +89,33 @@
     } else meteor = null;
   };
 
-  /* ---------------- 小夜吉祥物：六表情 WebP 精灵图 ---------------- */
-  let mascotImage = null, mascotPromise = null;
+  /* ---------------- 小夜吉祥物：六表情 3×2 分层 SVG 精灵图 ---------------- */
+  let mascotImage = null, mascotPromise = null, mascotCell = 512;
   S.loadAssets = function (onProgress) {
     if (mascotPromise) return mascotPromise;
     if (typeof global.Image !== 'function') return Promise.resolve(false);
     mascotPromise = new Promise(resolve => {
-      const image = new global.Image();
       if (onProgress) onProgress(0, 1);
-      image.onload = function () {
-        mascotImage = image;
-        S.assetsReady = true;
-        if (onProgress) onProgress(1, 1);
-        resolve(true);
+      const load = (src, fallback) => {
+        const image = new global.Image();
+        image.onload = function () {
+          mascotImage = image;
+          mascotCell = Math.floor(image.naturalWidth / 3) || 512;
+          S.assetsReady = true;
+          if (onProgress) onProgress(1, 1);
+          resolve(true);
+        };
+        image.onerror = function () {
+          if (!fallback) load('assets/xiao-ye-sheet.webp', true);
+          else {
+            S.assetsReady = false;
+            if (onProgress) onProgress(1, 1);
+            resolve(false);
+          }
+        };
+        image.src = src;
       };
-      image.onerror = function () {
-        S.assetsReady = false;
-        if (onProgress) onProgress(1, 1);
-        resolve(false);
-      };
-      image.src = 'assets/xiao-ye-sheet.webp';
+      load('assets/xiao-ye-sheet.svg', false);
     });
     return mascotPromise;
   };
@@ -120,7 +127,7 @@
     if (mascotImage && mascotImage.complete && mascotImage.naturalWidth) {
       const col = pose % 3, row = Math.floor(pose / 3);
       ctx.shadowColor = 'rgba(155,123,255,0.55)'; ctx.shadowBlur = 14;
-      ctx.drawImage(mascotImage, col * 64, row * 64, 64, 64, x - size / 2, y - size / 2, size, size);
+      ctx.drawImage(mascotImage, col * mascotCell, row * mascotCell, mascotCell, mascotCell, x - size / 2, y - size / 2, size, size);
     } else {
       // 图片尚未载入时的矢量回退：黑猫、月牙额印与星空斗篷。
       const r = size * 0.32;
