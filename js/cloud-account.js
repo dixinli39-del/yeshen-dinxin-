@@ -21,6 +21,7 @@
     var reportText = $("cloudReportText");
     var snapshotText = $("cloudSnapshotText");
     var userLabel = $("cloudUser");
+    var adminLink = $("cloudAdminLink");
     var currentUser = null;
     var consents = { learning_analytics: false, cloud_progress_sync: false };
     var busy = false;
@@ -60,6 +61,7 @@
       if (reloadBtn) reloadBtn.disabled = !loggedIn || busy;
       if (!loggedIn && reloadBtn) reloadBtn.hidden = true;
       if (userLabel) userLabel.textContent = loggedIn ? ("当前账号：" + (currentUser.email || currentUser.id)) : "当前未登录";
+      if (adminLink) adminLink.hidden = !loggedIn || !["super_admin", "admin", "moderator", "reviewer"].includes(String(currentUser.app_metadata && currentUser.app_metadata.role || "user"));
     }
 
     function strings(values) {
