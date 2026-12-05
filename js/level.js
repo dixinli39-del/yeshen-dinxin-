@@ -27,7 +27,7 @@ window.NG = (function () {
     { lv: 10, name: "夜神",       en: "GOD OF NIGHT",     xp: 40000,  reward: "开启「夜神模式」金身" },
   ];
 
-  /* ---- 18 枚成就 ---- */
+  /* ---- 18 枚既有成就 + 3 枚隐藏成就 + 1 组组合羁绊 ---- */
   const ACHS = [
     { id: "first-run",    icon: "🌓", name: "初次显形", desc: "首次运行在线编辑器",       xp: 30 },
     { id: "first-sort",   icon: "🌀", name: "推演者",   desc: "完整观看一次排序推演",     xp: 30 },
@@ -48,7 +48,24 @@ window.NG = (function () {
     { id: "gh-code",      icon: "🛠️", name: "开源之神", desc: "代码 PR 被合并进本站",   xp: 200 },
     { id: "gh-lang",      icon: "📜", name: "语言使者", desc: "投稿的语言图鉴被收录",     xp: 120 },
     { id: "gh-bug",       icon: "🐛", name: "Bug 猎手", desc: "提交的 Bug 修复被合并",    xp: 120 },
+    /* 隐藏成就：未达成前只显示剪影与谜语，不公开具体条件 */
+    { id: "night-owl",    icon: "🌌", name: "守夜人",     desc: "在最深的夜色里留下代码", xp: 90, hidden: true, riddle: "星辰最稀薄时，仍有微光在键盘间游走。" },
+    { id: "boss-hunter",  icon: "🐉", name: "星兽猎手",   desc: "击败三只星兽 Boss",      xp: 120, hidden: true, riddle: "三枚兽印归于一处，沉睡的徽记才会显形。" },
+    { id: "perfect-trial",icon: "💎", name: "无瑕天问",   desc: "一轮三关试炼全数答对",   xp: 150, hidden: true, riddle: "十五道天问，不留一处错漏。" },
+    { id: "trial-bond",   icon: "🔱", name: "试炼三元",   desc: "集齐试炼者、智者与星火燎原，获得称号「试炼共鸣者」", xp: 100, title: "试炼共鸣者" },
   ];
+
+  const RARITY = {
+    "first-run":"common", "first-sort":"common", "lang-6":"common", "first-checkin":"common",
+    "quiz-done":"common", "daily-one":"common",
+    "streak-7":"rare", "visit-7":"rare", "quiz-smart":"rare", "combo-8":"rare",
+    "daily-7":"rare", "gh-lang":"rare", "gh-bug":"rare",
+    "lang-all":"epic", "daily-60":"epic", "lv5":"epic", "gh-code":"epic",
+    "night-owl":"epic", "trial-bond":"epic",
+    "lv10":"legendary", "boss-hunter":"legendary", "perfect-trial":"legendary",
+  };
+  const RARITY_LABEL = { common:"普通", rare:"稀有", epic:"史诗", legendary:"传说" };
+  ACHS.forEach(a => { a.rarity = RARITY[a.id] || "common"; });
 
   /* 名录里的投稿类型 → 对应徽章；idea / content 类不设徽章，避免为刷 XP 造条目 */
   const CONTRIB_BADGE = { code: "gh-code", language: "gh-lang", bug: "gh-bug" };
@@ -79,6 +96,7 @@ window.NG = (function () {
     seenLangs: [], runs: 0, dailyRuns: 0, dailyRunDate: "",
     sorts: 0, dailySorts: 0, dailySortDate: "",
     quizzes: 0, quizCorrect: 0, quizQuestions: 0, bestQuiz: 0, bestCombo: 0,
+    bossFragments: [], bossClears: 0,
     dailyQuiz: 0, dailyQuizDate: "",
     dailyDone: "", dailyStreak: 0,
     dailyXp: 0, dailyXpDate: "", ach: [],
@@ -147,7 +165,8 @@ window.NG = (function () {
     if (!a) return;
     S.ach.push(id);
     addXP(a.xp);
-    toast('<i class="ach-ico">' + a.icon + "</i><b>成就达成 · " + a.name + "</b><span>" + a.desc + " · +" + a.xp + " XP</span>", "ach");
+    const titleText = a.title ? " · 称号「" + a.title + "」" : "";
+    toast('<i class="ach-ico">' + a.icon + "</i><b>成就达成 · " + a.name + "</b><span>" + a.desc + titleText + " · +" + a.xp + " XP</span>", "ach");
     checkAllAch();
     save(); renderAll();
   }
@@ -165,6 +184,7 @@ window.NG = (function () {
     if (S.bestCombo >= 8) grantAch("combo-8");
     if (S.dailyDone) grantAch("daily-one");
     if (S.dailyStreak >= 7) grantAch("daily-7");
+    if (["quiz-done", "quiz-smart", "combo-8"].every(hasAch)) grantAch("trial-bond");
     const lv = getLevel();
     if (lv >= 5) grantAch("lv5");
     if (lv >= 10) grantAch("lv10");
@@ -241,6 +261,8 @@ window.NG = (function () {
     if (S.dailyRuns >= 5) return;           // 每日 5 次封顶
     S.dailyRuns++; S.runs++;
     awardXP(randXP(2, 4), "运行代码");
+    const hour = new Date().getHours();
+    if (hour >= 0 && hour < 5) grantAch("night-owl");
   }
 
   function onSortComplete() {
@@ -297,6 +319,7 @@ window.NG = (function () {
     if (S.dailyQuiz >= 30) { save(); renderAll(); return 0; }
     const n = randXP(4, 8);
     awardXP(n, "完成试炼");
+    if (correct >= 15) grantAch("perfect-trial");
     return n;
   }
 
@@ -309,7 +332,9 @@ window.NG = (function () {
     ];
     const fragment = fragments[Math.floor(Math.random() * fragments.length)];
     S.bossFragments.push(fragment.id);
+    S.bossClears = (S.bossClears || 0) + 1;
     save();
+    if (S.bossClears >= 3) grantAch("boss-hunter");
     return { id: fragment.id, name: fragment.name, total: S.bossFragments.length };
   }
 
@@ -465,9 +490,15 @@ window.NG = (function () {
 
   function badgeNode(a, earned) {
     const d = document.createElement("div");
-    d.className = "badge " + (earned ? "earned" : "locked");
-    d.innerHTML = '<i class="ach-ico">' + a.icon + "</i><b>" + a.name + "</b><span>" + a.desc + "</span>";
-    d.title = earned ? "已达成 · +" + a.xp + " XP" : "未解锁 · +" + a.xp + " XP";
+    d.className = "badge " + (earned ? "earned" : "locked") + " rarity-" + a.rarity;
+    if (a.hidden && !earned) {
+      d.classList.add("mystery");
+      d.innerHTML = '<i class="ach-ico" aria-hidden="true">✦</i><b>???</b><span>' + a.riddle + "</span><small class=\"badge-rarity\">" + RARITY_LABEL[a.rarity] + " · 隐藏</small>";
+      d.title = "隐藏成就 · " + RARITY_LABEL[a.rarity] + " · " + a.riddle;
+      return d;
+    }
+    d.innerHTML = '<i class="ach-ico">' + a.icon + "</i><b>" + a.name + "</b><span>" + a.desc + "</span><small class=\"badge-rarity\">" + RARITY_LABEL[a.rarity] + (a.title && earned ? " · 称号「" + a.title + "」" : "") + "</small>";
+    d.title = earned ? "已达成 · +" + a.xp + " XP" : "未解锁 · +" + a.xp + " XP · " + RARITY_LABEL[a.rarity];
     return d;
   }
 
