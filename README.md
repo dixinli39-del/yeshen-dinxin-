@@ -32,10 +32,11 @@ python3 -m http.server 8811
 
 ```bash
 for f in js/*.js scripts/*.js; do node --check "$f"; done
-node scripts/smoke.js          # 锚点 · 沙箱 · CSP · 引用 · 数据 · 前端零 API · 秘境桥接
+node scripts/smoke.js          # 锚点 · 沙箱 · CSP · 引用 · 数据 · GitHub 零 API · 秘境桥接
 node scripts/verify/node/level-smoke.js            # XP 曲线 · 签到 · 连击 · 徽章
 node scripts/verify/actions/sync-content.test.cjs  # 用假 Issues 跑一遍快照生成
 node scripts/verify/backend-foundation.test.cjs    # 后端迁移安全结构检查
+node scripts/verify/cloud-client.test.cjs           # 云端默认关闭、登录与元数据事件测试
 
 cd game                                            # 符阵秘境的 6 套测试
 for t in smoke logic-test fix-test systems-test bridge-test brood-test; do node "scripts/$t.js"; done
@@ -148,6 +149,21 @@ data/contents.json（提交回仓库）
 - 不引入框架、构建工具、第三方 CDN 或运行时依赖
 - 不设站内评论区与作品展厅；讨论留在 GitHub Issues
 - 当前符阵秘境内的旧版「虫母」匿名停留统计默认关闭，只写本机 localStorage；新虫母后台以 `backend/` 中的固定七级职责与服务端权限模型为基础，尚未部署；游戏页现阶段仍不发起网络请求
+
+## Supabase 云端接入
+
+目前仓库已包含数据库基础迁移和主站云端档案界面；真实云服务仍需由站点维护者配置后才会启用。
+
+1. 在 Supabase 创建项目。
+2. 在 SQL Editor 执行 `backend/supabase/migrations/202612050001_platform_foundation.sql`。
+3. 在 `js/cloud-config.js` 中填写 Supabase Project URL 与公开 anon / publishable key。该文件随网站发布，**只能放公开 anon / publishable key**。
+4. 在 Supabase Authentication 中设置 Site URL 与允许的 Redirect URLs，并验证邮箱注册流程。
+5. 使用两个测试账号验证 RLS：账号 A 不得读取账号 B 的资料、授权、学习事件、存档或周报。
+6. 只有上述验证通过后才开放云端账号；学习分析和跨设备同步仍分别由用户主动授权。
+
+禁止将 `service_role`、数据库密码、AI API key 或任何服务器秘密放入 `js/`、HTML、CSS、GitHub Pages 或公开构建产物。用户代码只在浏览器隔离环境运行，不进入学习分析数据。
+
+云端未配置时，主站会显示「尚未连接」，原有本地档案和符阵秘境保持原样。云端令牌仅保存在当前浏览器标签页的 `sessionStorage` 中；这降低了长期持久化风险，但不等于抵御同源恶意脚本，因此必须保持脚本来源受控，不加载未经审查的第三方脚本。
 
 ## 许可
 
