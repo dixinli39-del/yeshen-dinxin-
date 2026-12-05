@@ -90,7 +90,7 @@ function assert(name, ok, detail) {
   if (!ok) failures++;
 }
 click(get("quizStartBtn"));
-assert("开局进入第一关", get("quizStage").textContent.includes("第一关"));
+assert("开局进入第一关", get("quizStage").textContent.includes("第1关"));
 assert("每局题数为 15", get("quizNo").textContent === "1");
 const questions = banks.BASIC.slice(0, 15);
 for (let i = 0; i < 15; i++) {
