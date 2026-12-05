@@ -215,6 +215,19 @@
 
       NG.ui.drawTopBar(ctx, w);
 
+      // 小夜常驻地图标题区，气泡不进入岛屿与操作区。
+      const mood = NG.game.paused ? 'sleeping' : (toastT > 0 ? 'proud' : 'happy');
+      S.drawMascot(ctx, Math.min(74, w * 0.18), 176, w < 420 ? 54 : 66, mood);
+      ctx.save();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const bubbleX = Math.min(112, w * 0.28), bubbleW = Math.max(130, Math.min(260, w - bubbleX - 18));
+      ctx.fillStyle = 'rgba(14,16,43,0.84)'; ctx.strokeStyle = 'rgba(155,123,255,0.55)'; ctx.lineWidth = 1;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bubbleX, 146, bubbleW, 40, 12); else ctx.rect(bubbleX, 146, bubbleW, 40);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e6e4ff'; ctx.font = w < 420 ? '10px system-ui' : '12px system-ui';
+      ctx.fillText('准备好了吗？选一座浮岛开始修行。', bubbleX + 10, 166);
+      ctx.restore();
+
       // 发光路径先画，浮岛后画，形成地图纵深。
       this.drawIslandPaths(ctx);
       cards.forEach((c, i) => this.drawIsland(ctx, c, i));
