@@ -217,6 +217,14 @@
     });
   }
 
+  async function adminAction(action, payload) {
+    return request("functions/v1/admin-control", {
+      method: "POST",
+      auth: true,
+      body: Object.assign({}, payload || {}, { action: action })
+    });
+  }
+
   async function getLatestWeeklyReport(userId) {
     var query = "rest/v1/weekly_reports?select=period_start,period_end,report,generated_at&user_id=eq." +
       encodeURIComponent(userId) + "&order=period_end.desc&limit=1";
@@ -236,6 +244,7 @@
     getProgressSnapshot: getProgressSnapshot,
     saveProgressSnapshot: saveProgressSnapshot,
     insertLearningEvent: insertLearningEvent,
-    getLatestWeeklyReport: getLatestWeeklyReport
+    getLatestWeeklyReport: getLatestWeeklyReport,
+    adminAction: adminAction
   });
 })(window);
