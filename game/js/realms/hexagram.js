@@ -64,12 +64,20 @@
       }
 
       const cx = w / 2, cy = h * 0.32;
-      ctx.strokeStyle = '#c58cff'; ctx.lineWidth = 6;
-      const rng = U.seeded(U.todaySeed() + 7);
+      ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.fillStyle = '#9b7bff'; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+      ctx.fillText('卦象爻序（上 → 下）', cx - 60, cy - 64);
+      const lines = this.puzzle.lines;
       for (let i = 0; i < 3; i++) {
-        const y = cy - 40 + i * 40, isYang = rng() > 0.5;
-        if (isYang) { ctx.beginPath(); ctx.moveTo(cx - 60, y); ctx.lineTo(cx + 60, y); ctx.stroke(); }
-        else { ctx.beginPath(); ctx.moveTo(cx - 60, y); ctx.lineTo(cx - 12, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx + 12, y); ctx.lineTo(cx + 60, y); ctx.stroke(); }
+        const y = cy - 36 + i * 38;
+        if (lines[i] === 1) {
+          ctx.beginPath(); ctx.moveTo(cx - 58, y); ctx.lineTo(cx + 58, y); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(cx - 58, y); ctx.lineTo(cx - 14, y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 14, y); ctx.lineTo(cx + 58, y); ctx.stroke();
+        }
+        ctx.fillStyle = '#bfc6ef'; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(lines[i] === 1 ? '阳' : '阴', cx + 74, y + 4);
       }
       ctx.fillStyle = '#c7c7ff'; ctx.font = '18px system-ui';
       ctx.fillText('「' + this.puzzle.hint + '」', w / 2, cy + 90);
