@@ -51,7 +51,7 @@
     const hint = document.getElementById('hint');
     const dismissHint = () => { if (hint) { hint.classList.add('is-hidden'); hint.setAttribute('aria-hidden', 'true'); } };
     const activateAudio = () => { if (NG.audio && NG.audio.init) NG.audio.init(); dismissHint(); };
-    canvas.addEventListener('pointerdown', activateAudio, { once: true, passive: true });
+    document.addEventListener('pointerdown', activateAudio, { once: true, passive: true });
     document.addEventListener('keydown', activateAudio, { once: true });
     canvas.addEventListener('click', dismissHint, { once: true });
 
