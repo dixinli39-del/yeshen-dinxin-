@@ -132,6 +132,19 @@
     return enemyPromise;
   };
 
+  let runeImage = null, runePromise = null;
+  S.loadRuneAssets = function () {
+    if (runePromise) return runePromise;
+    if (typeof global.Image !== 'function') return Promise.resolve(false);
+    runePromise = new Promise(resolve => {
+      const image = new global.Image();
+      image.onload = function () { runeImage = image; resolve(true); };
+      image.onerror = function () { resolve(false); };
+      image.src = 'assets/rune-atlas.svg';
+    });
+    return runePromise;
+  };
+
   S.drawMascot = function (ctx, x, y, size, expression) {
     const poses = { happy: 0, thinking: 1, surprised: 2, proud: 3, sad: 4, sleeping: 5 };
     const pose = Math.max(0, Math.min(5, poses[expression] === undefined ? 0 : poses[expression]));
@@ -387,33 +400,35 @@
 
   /* ---------------- 符文图标 ---------------- */
   S.drawRune = function (ctx, x, y, r, rune, t, selected) {
+    const runeSlots = { slash: 0, guard: 1, burst: 2, heal: 3, pierce: 4, echo: 5, freeze: 6, drain: 7 };
+    if (!runeImage && !runePromise) S.loadRuneAssets();
     ctx.save();
     ctx.translate(x, y);
     if (selected) {
-      const g = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.8);
-      g.addColorStop(0, U.rgba(rune.color, 0.5)); g.addColorStop(1, U.rgba(rune.color, 0));
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2); ctx.fill();
+      const g = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.9);
+      g.addColorStop(0, U.rgba(rune.color, 0.55)); g.addColorStop(1, U.rgba(rune.color, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
     }
-    // 外环
-    ctx.strokeStyle = U.rgba(rune.color, 0.9);
-    ctx.lineWidth = selected ? 3 : 2;
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-    // 旋转内环
-    ctx.strokeStyle = U.rgba(rune.color, 0.5);
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.7, (NG.game && NG.game.reduceMotion ? 0 : t * 1.4), (NG.game && NG.game.reduceMotion ? 0 : t * 1.4) + Math.PI * 1.5); ctx.stroke();
-    // 符文符号
-    ctx.fillStyle = rune.color;
-    ctx.font = `bold ${r * 1.1}px system-ui`;
+    if (runeImage && runeImage.complete && runeImage.naturalWidth && runeSlots[rune.id] !== undefined) {
+      ctx.shadowColor = rune.color; ctx.shadowBlur = selected ? 18 : 8;
+      ctx.drawImage(runeImage, runeSlots[rune.id] * 128, 0, 128, 128, -r * 1.12, -r * 1.12, r * 2.24, r * 2.24);
+      ctx.shadowBlur = 0;
+    } else {
+      ctx.strokeStyle = U.rgba(rune.color, 0.9); ctx.lineWidth = selected ? 3 : 2;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = U.rgba(rune.color, 0.5); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.7, NG.game && NG.game.reduceMotion ? 0 : t * 1.4,
+        (NG.game && NG.game.reduceMotion ? 0 : t * 1.4) + Math.PI * 1.5); ctx.stroke();
+    }
+    ctx.fillStyle = '#fff7d8';
+    ctx.strokeStyle = 'rgba(12,15,36,.8)'; ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.font = 'bold ' + (r * 0.82) + 'px system-ui';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(rune.icon, 0, 1);
-    // 消耗角标
-    ctx.fillStyle = '#0a0a1f';
-    ctx.fillRect(r * 0.5, r * 0.5, r * 0.8, r * 0.6);
-    ctx.fillStyle = '#ffcf5c';
-    ctx.font = `${r * 0.55}px system-ui`;
-    ctx.fillText(rune.cost, r * 0.9, r * 0.8);
+    const label = rune.name || rune.icon || '';
+    ctx.strokeText(label, 0, 0, r * 1.5); ctx.fillText(label, 0, 0, r * 1.5);
+    ctx.fillStyle = '#11152f'; ctx.beginPath(); ctx.arc(r * 0.73, r * 0.73, r * 0.36, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffc857'; ctx.font = 'bold ' + (r * 0.42) + 'px system-ui';
+    ctx.fillText(String(rune.cost), r * 0.73, r * 0.73);
     ctx.restore();
   };
 
