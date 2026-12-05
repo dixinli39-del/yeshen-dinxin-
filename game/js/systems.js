@@ -12,7 +12,13 @@
     KEY: 'nocturne_settings_v1',
     data: { sound: true, reduceMotion: false, highContrast: false },
     load() {
-      try { Object.assign(this.data, JSON.parse(localStorage.getItem(this.KEY)) || {}); } catch (e) {}
+      let stored = null;
+      try { stored = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
+      if (stored && typeof stored === 'object') Object.assign(this.data, stored);
+      else if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.data.reduceMotion = true;
+      }
+      /* 用户已保存的显式选项优先；首次访问跟随系统减少动态效果偏好。 */
       this.apply();
     },
     save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) {} this.apply(); },
