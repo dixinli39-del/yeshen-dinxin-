@@ -299,7 +299,11 @@
       ctx.clearRect(0, 0, this.w, this.h);
       ctx.translate(this.shakeX, this.shakeY);
       if (Scenes.current && Scenes.current.render) Scenes.current.render(ctx);
+      // 全局 HUD 固定占据顶部 48 CSS px；粒子也必须受同一裁切约束。
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 48, this.w, Math.max(0, this.h - 48)); ctx.clip();
       NG.particles.draw(ctx);
+      ctx.restore();
       ctx.restore();
       if (NG.systemsRender) NG.systemsRender(ctx);
       // 暂停遮罩
