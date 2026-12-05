@@ -28,6 +28,8 @@ jobs:
 
       - name: 云端客户端安全契约检查
         run: node scripts/verify/cloud-client.test.cjs
+      - name: 三关试炼回归测试
+        run: node scripts/verify/node/quiz-trial.test.cjs
 
       - name: JS 语法检查
         run: |
