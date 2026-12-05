@@ -68,19 +68,18 @@ node scripts/verify/node/dist-check.js   # 引用完整 · CSP 未被削弱 · �
 | 宿主 | 地址 | 可见性 |
 | --- | --- | --- |
 | Qoder Sites | <https://yeshen-nocturne-wz9mek9jmf2.qoder.website> | 站点工具 prepare → publish，新建站点默认需登录访问 |
-| Cloudflare Pages | <https://yeshen-1aj.pages.dev> | 公开静态托管 |
+| Cloudflare Pages | <https://yeshan.pages.dev> | 公开静态托管 |
 
 Pages 侧完整流程（wrangler 按需拉取，不装进仓库、不进 `package.json`）：
 
 ```bash
 npx --yes wrangler pages project list                       # 先看账号里有没有同名项目
-npx --yes wrangler pages deploy dist --project-name yeshen --branch main --commit-dirty=true
+npx --yes wrangler pages deploy dist --project-name yeshan --branch main --commit-dirty=true
 node scripts/verify/node/live-check.js                      # 两个宿主的 CSP / 快照 / 泄漏自检
 ```
 
-> **Pages 的项目域名不一定是 `yeshen.pages.dev`。** `pages.dev` 项目名全局唯一，`yeshen` 已被别的账号占用，
-> Cloudflare 给我们分配的是 `yeshen-1aj.pages.dev`。用 `wrangler pages project list` 的 `Project Domains` 列取实际地址，
-> 别把记忆里的名字当事实——按 `yeshen.pages.dev` 探测得到的是别人的站点。
+> **Pages 的项目域名不一定是 `yeshen.pages.dev`。** `pages.dev` 项目名全局唯一，`yeshan` 是当前 Cloudflare Pages 项目名，正式域名为 `yeshan.pages.dev`。部署后如项目域名有变化，
+> 以 `wrangler pages project list` 的 `Project Domains` 列为准。
 
 > 本机网络走 IPv6 连 `api.cloudflare.com` 会被重置（Node 侧表现为 `fetch failed / ECONNRESET`，curl 时通时不通）。
 > 给 wrangler 加一层 IPv4 优先即可绕过，与站点代码无关：`export NODE_OPTIONS=--dns-result-order=ipv4first`。
