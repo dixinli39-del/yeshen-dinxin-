@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b1d">
+<title>夜神 · 管理控制台</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">☾ 夜神 <span>NOCTURNE·DEV</span></a>
+  <nav><a href="../index.html#cloud-account">云端账号</a><a href="../games/index.html">游戏大厅</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">NOCTURNE CONTROL PLANE</p>
+    <h1>管理员控制台</h1>
+    <p>身份由 Supabase Auth 服务端验证；本页面不保存或授予浏览器本地权限。</p>
+  </section>
+
+  <div id="status" class="status" role="status" aria-live="polite">正在验证当前账号……</div>
+
+  <section id="authGate" class="panel" hidden>
+    <h2>需要先登录夜神云端账号</h2>
+    <p>请在同一浏览器标签页打开主站，注册或登录管理员邮箱并完成邮箱验证，然后返回控制台。</p>
+    <a class="button primary" href="../index.html#cloud-account">前往云端账号</a>
+  </section>
+
+  <section id="bootstrapPanel" class="panel" hidden>
+    <span class="pill warn">首次初始化</span>
+    <h2>初始化超级管理员</h2>
+    <p>只有预先配置的所有者邮箱、且已完成邮箱验证的账号，才能执行一次性初始化。系统会检查是否已有超级管理员。</p>
+    <button id="bootstrapBtn" class="button primary" type="button">验证身份并初始化超级管理员</button>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="section-head">
+      <div><p class="eyebrow">OVERVIEW</p><h2>系统概览</h2><p id="identity"></p></div>
+      <button id="refreshBtn" class="button" type="button">刷新数据</button>
+    </div>
+    <div id="metrics" class="metrics"></div>
+
+    <section id="rolePanel" class="panel" hidden>
+      <div class="section-head"><div><p class="eyebrow">ACCESS CONTROL</p><h2>账号与角色管理</h2></div></div>
+      <form id="roleForm" class="role-form">
+        <label>目标账号邮箱<input id="targetEmail" type="email" maxlength="254" required placeholder="user@example.com"></label>
+        <label>授予角色<select id="targetRole">
+          <option value="user">普通用户</option>
+          <option value="reviewer">审核人员</option>
+          <option value="moderator">内容管理员</option>
+          <option value="admin">管理员</option>
+          <option value="super_admin">超级管理员</option>
+        </select></label>
+        <button class="button primary" type="submit">保存角色</button>
+      </form>
+      <p class="hint">角色变更由服务端执行并写入审计日志；目标账号需要重新登录或刷新会话才能取得最新权限。</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">IDENTITIES</p><h2>最近注册账号</h2></div></div>
+      <div class="table-wrap"><table><thead><tr><th>邮箱</th><th>角色</th><th>邮箱验证</th><th>注册时间</th><th>最近登录</th></tr></thead><tbody id="usersBody"><tr><td colspan="5">加载中……</td></tr></tbody></table></div>
+    </section>
+
+    <section id="auditPanel" class="panel" hidden>
+      <div class="section-head"><div><p class="eyebrow">AUDIT TRAIL</p><h2>管理员操作记录</h2></div><button id="auditBtn" class="button" type="button">刷新审计</button></div>
+      <div class="table-wrap"><table><thead><tr><th>时间</th><th>操作</th><th>原角色</th><th>新角色</th><th>目标用户 ID</th></tr></thead><tbody id="auditBody"><tr><td colspan="5">加载中……</td></tr></tbody></table></div>
+    </section>
+  </section>
+  <footer>夜神 NOCTURNE·DEV · 管理操作受服务端身份校验与审计保护</footer>
+</main>
+<script src="../js/cloud-config.js" defer></script>
+<script src="../js/cloud-platform.js" defer></script>
+<script src="admin.js" defer></script>
+</body>
+</html>
