@@ -44,7 +44,7 @@ begin
   on conflict (id) do nothing;
   return new;
 end;
-$;
+$$;
 revoke all on function private.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
@@ -77,7 +77,7 @@ as $$
       and c.consent_key = p_key
       and c.enabled = true
   );
-$;
+$$;
 revoke all on function private.has_nocturne_consent(text) from public, anon;
 grant execute on function private.has_nocturne_consent(text) to authenticated;
 
@@ -189,7 +189,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function private.notify_nocturne_security_event() from public, anon, authenticated;
 
 drop trigger if exists security_event_notify on public.security_events;
