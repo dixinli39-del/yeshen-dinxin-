@@ -17,7 +17,8 @@
       this.done = NG.save.data.log.includes('hex_' + U.todaySeed());
     },
     optionRect(i) {
-      const w = G.w, bw = 160, bh = 56, gap = 20;
+      const w = G.w, mobile = w < 620, gap = mobile ? 8 : 20, bh = 56;
+      const bw = Math.min(160, (w - 40 - (this.options.length - 1) * gap) / this.options.length);
       const totalW = this.options.length * bw + (this.options.length - 1) * gap;
       const startX = (w - totalW) / 2;
       return { x: startX + i * (bw + gap), y: G.h * 0.62, w: bw, h: bh };
