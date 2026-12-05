@@ -46,5 +46,45 @@ jobs:
           fi
 
       - name: Deploy to Cloudflare Pages
+        id: deploy
         if: steps.credentials.outputs.available == 'true'
+        env:
+          WRANGLER_LOG: debug
         run: npx --yes wrangler@4 pages deploy dist --project-name yeshan --branch main --commit-dirty=true
+
+      - name: Collect Wrangler diagnostics
+        if: failure() && steps.deploy.outcome == 'failure'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p wrangler-diagnostics
+          LOG_DIR="$HOME/.config/.wrangler/logs"
+          if [[ -d "$LOG_DIR" ]]; then
+            find "$LOG_DIR" -maxdepth 1 -type f -name '*.log' -print0 |
+              while IFS= read -r -d '' file; do
+                name="$(basename "$file")"
+                CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN" CLOUDFLARE_ACCOUNT_ID="$CLOUDFLARE_ACCOUNT_ID" python3 - "$file" "wrangler-diagnostics/$name" <<'PY'
+          import os, pathlib, sys
+          source, target = map(pathlib.Path, sys.argv[1:])
+          text = source.read_text(errors="replace")
+          for key, label in (("CLOUDFLARE_API_TOKEN", "[REDACTED_CLOUDFLARE_TOKEN]"),
+                             ("CLOUDFLARE_ACCOUNT_ID", "[REDACTED_CLOUDFLARE_ACCOUNT_ID]")):
+              secret = os.environ.get(key, "")
+              if secret:
+                  text = text.replace(secret, label)
+          target.write_text(text)
+          PY
+              done
+          fi
+          if [[ -z "$(find wrangler-diagnostics -type f -name '*.log' -print -quit)" ]]; then
+            echo "Wrangler did not leave a readable log file in the expected log directory." > wrangler-diagnostics/README.txt
+          fi
+
+      - name: Upload redacted Wrangler diagnostics
+        if: failure() && steps.deploy.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrangler-diagnostics
+          path: wrangler-diagnostics/
+          if-no-files-found: warn
+          retention-days: 3
