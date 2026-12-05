@@ -171,7 +171,7 @@ try {
   <div class="section-head">
     <p class="section-kicker">TRIAL</p>
     <h2 class="section-title">试炼场</h2>
-    <p class="section-desc">十道天问，验你修行。每答对一题得 1 点 XP，通关另有嘉奖；Lv.4 解锁月轮高阶题库。</p>
+    <p class="section-desc">三关闯阵，每关五道天问，关末迎战限时 20 秒的星兽 Boss。答对固定 +1 XP，连击记录入成就；Boss 胜利可拾取本机徽章碎片。Lv.4 解锁月轮高阶题库。</p>
   </div>
   <div class="daily" id="dailyBox">
     <div class="daily-head">
@@ -189,11 +189,12 @@ try {
     </div>
     <div class="quiz-body">
       <div class="quiz-start" id="quizStart">
-        <p class="quiz-intro">夜神将随机降下十道编程天问 —— 从 Rust 所有权到 CAP 定理。<br>答对即得 XP（固定 1 点），连续答对累计连击，点亮「星火燎原」成就；连击不再加成经验。</p>
+        <p class="quiz-intro">三重星门 · 每关五题，关末星兽 Boss 限时 20 秒。<br>答对固定 +1 XP；连击只记录成就与统计，不增加经验。击败 Boss 可随机拾取徽章碎片，碎片只保存在本机。</p>
         <button type="button" class="btn btn-primary" id="quizStartBtn">开始试炼 ⚔️</button>
       </div>
       <div class="quiz-play hidden" id="quizPlay">
-        <div class="quiz-progress">第 <b id="quizNo">1</b> / 10 题 <span class="quiz-combo hidden" id="quizCombo"></span></div>
+        <div class="quiz-progress">第 <b id="quizNo">1</b> / 15 题 <span class="quiz-stage" id="quizStage">第一关 · 星门初启</span><span class="quiz-combo hidden" id="quizCombo"></span></div>
+        <div class="quiz-boss-timer hidden" id="quizBossTimer" role="timer" aria-live="off">星兽 Boss · 20 秒</div>
         <h3 class="quiz-q" id="quizQ"></h3>
         <div class="quiz-opts" id="quizOpts"></div>
         <p class="quiz-why hidden" id="quizWhy"></p>
@@ -202,9 +203,12 @@ try {
       <div class="quiz-result hidden" id="quizResult">
         <h2 class="quiz-score" id="quizScore">0 / 10</h2>
         <p class="quiz-combo-max" id="quizComboMax">最高连击 0</p>
+        <p class="quiz-result-stat" id="quizAccuracy">正确率 0%</p>
+        <p class="quiz-result-stat" id="quizElapsed">用时 0 秒</p>
         <p class="quiz-rating" id="quizRating"></p>
         <p class="quiz-xp" id="quizXp"></p>
-        <button type="button" class="btn btn-primary" id="quizAgain">再战一局 ⟳</button>
+        <p class="quiz-drops" id="quizDrops"></p>
+        <button type="button" class="btn btn-primary" id="quizAgain">再来一轮 ⟳</button>
       </div>
     </div>
   </div>
