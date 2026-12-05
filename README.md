@@ -11,7 +11,7 @@
 | --- | --- |
 | 语言圣殿 | 28 种语言图鉴卡牌，收录得 XP，支持键盘操作（Enter / 空格） |
 | 算法神域 | 5 种排序可视化推演，含比较 / 交换计数，归并排序 Lv.3 解锁；附「手动排序挑战」小游戏（键盘可玩，不计 XP） |
-| 试炼场 | 每日一题（按日期种子，全站同题）+ 十题随机试炼，答对固定 1 XP，连击只计入成就与统计 |
+| 试炼场 | 每日一题（按日期种子，全站同题）+ 三关闯阵（每关 5 题），每关末题为 20 秒星兽 Boss；答对固定 1 XP，连击只计入成就与统计，Boss 碎片保存在本机 |
 | 在线编辑器 | HTML / CSS / JS 三栏，沙箱 iframe 运行 + console 桥接 + 死循环看门狗与停止按钮 |
 | 等阶之路 | 10 阶 XP 曲线，按「3 年长跑」节奏标定 |
 | 成就殿堂 | 18 枚徽章，其中 3 枚（开源之神 / 语言使者 / Bug 猎手）只认 GitHub 上真实合并过的投稿 |
@@ -34,6 +34,7 @@ python3 -m http.server 8811
 for f in js/*.js scripts/*.js; do node --check "$f"; done
 node scripts/smoke.js          # 锚点 · 沙箱 · CSP · 引用 · 数据 · GitHub 零 API · 秘境桥接
 node scripts/verify/node/level-smoke.js            # XP 曲线 · 签到 · 连击 · 徽章
+node scripts/verify/node/quiz-trial.test.cjs        # 三关试炼 · Boss 超时/后台暂停 · 碎片掉落
 node scripts/verify/actions/sync-content.test.cjs  # 用假 Issues 跑一遍快照生成
 node scripts/verify/backend-foundation.test.cjs    # 后端迁移安全结构检查
 node scripts/verify/cloud-client.test.cjs           # 云端默认关闭、登录与元数据事件测试
