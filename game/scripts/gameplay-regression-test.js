@@ -175,6 +175,11 @@ const rhythmKeys = NG.scenes.map.rhythm.keyLane;
 check(rhythmKeys.d === 0 && rhythmKeys.f === 1 && rhythmKeys.j === 2 && rhythmKeys.k === 3, "心流节奏 DFJK 键位映射正确");
 check(NG.data.RHYTHM.great > NG.data.RHYTHM.perfect && NG.data.RHYTHM.good > NG.data.RHYTHM.great, "Perfect / Great / Good 判定窗严格递增");
 
+/* 小夜陪伴：四种情境各至少八句台词，且支持收起。 */
+check(['win','lose','combo','idle'].every(function (kind) { return NG.companion.lines[kind].length >= 8; }),
+  "小夜胜负、连击、发呆四种情境各至少八句台词");
+check(typeof NG.companion.handleInput === 'function' && typeof NG.companion.render === 'function', "小夜陪伴支持收起与画面绘制");
+
 /* 暂停冻结场景计时与游戏时间 */
 NG.scenes.go("bughunt");
 Bug.timeLeft = 5;
