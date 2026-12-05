@@ -125,12 +125,17 @@
         aura.addColorStop(0.55, 'rgba(155,123,255,0.2)');
         aura.addColorStop(1, 'rgba(155,123,255,0)');
         ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(this.player.x, this.player.y, 42, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 3; ctx.shadowColor = '#6ef3d6'; ctx.shadowBlur = 18;
-        ctx.beginPath(); ctx.arc(this.player.x, this.player.y, 18, 0.18, Math.PI * 1.82); ctx.stroke();
+        // 月牙坐骑：清晰的金色弯月、星尘缰绳与小夜本体，判定点独立高亮。
+        ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 5; ctx.shadowColor = '#ffc857'; ctx.shadowBlur = 22;
+        ctx.beginPath(); ctx.arc(this.player.x, this.player.y + 7, 23, 0.12, Math.PI * 1.88); ctx.stroke();
         ctx.shadowBlur = 0;
-        S.drawPlayer(ctx, this.player.x, this.player.y, 1.02, '#6ef3d6', G.time, this.player.hurt > 0);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(this.player.x, this.player.y, this.player.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,200,87,.18)';
+        ctx.beginPath(); ctx.ellipse(this.player.x, this.player.y + 18, 25, 8, 0, 0, Math.PI * 2); ctx.fill();
+        S.drawMascot(ctx, this.player.x, this.player.y - 7, 38, this.player.hurt > 0 ? 'surprised' : 'proud');
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.shadowColor = '#6ef3d6'; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(this.player.x, this.player.y + 2, this.player.r + 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#6ef3d6'; ctx.beginPath(); ctx.arc(this.player.x, this.player.y + 2, 4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
         // 生命
         for (let i = 0; i < 3; i++) {
