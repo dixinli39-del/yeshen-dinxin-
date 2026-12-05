@@ -139,6 +139,63 @@
     ctx.restore();
   };
 
+  /* ---------------- 小夜陪伴系统：胜负 / 连击 / 发呆各 8 句 ---------------- */
+  const companionLines = {
+    win: ['漂亮！这一招干净利落。','秘境的星光为你亮了一盏。','做得好，记得保存这份灵感。','胜利不是终点，是新地图的入口。','这次预判很稳，继续保持。','你的代码气息越来越强啦。','给你一枚月光小勋章！','漂亮通关，去看看下一座浮岛吧。'],
+    lose: ['没关系，先看清是哪一行出了问题。','失败只是一次有用的测试。','喝口月光茶，我们再试一次。','先缩小问题范围，别急着重写。','这次记住边界条件，下次就稳了。','我帮你把错题收进卷轴啦。','停一下也没关系，慢慢来。','错误信息不是敌人，是线索。'],
+    combo: ['妙啊！这节奏像星河一样顺。','行云流水，继续保持！','神之一手！','天人合一！','连击起来啦，小夜都看呆了。','这波操作可以刻进符阵。','手感正热，别忘了稳住节拍。','星轨正在为你加速！'],
+    idle: ['要不要看看一条新的代码小技巧？','小夜在这里陪你，不着急。','伸伸手腕，休息十秒也很好。','远处那颗星星像一枚分号。','发呆也是思考的一部分。','要不去图鉴里看看新道纹？','今晚的月亮很适合重构。','准备好了再继续，我等你。']
+  };
+  NG.companion = {
+    enabled: true, collapsed: false, mood: 'happy', message: '', timer: 0, idleTime: 0,
+    indexes: { win: 0, lose: 0, combo: 0, idle: 0 },
+    lines: companionLines,
+    say(type) {
+      const list = this.lines[type] || this.lines.idle;
+      const index = this.indexes[type] % list.length;
+      this.indexes[type]++;
+      this.message = list[index]; this.timer = 4.2;
+      this.mood = type === 'win' ? 'proud' : type === 'lose' ? 'sad' : type === 'combo' ? 'surprised' : 'thinking';
+    },
+    update(dt) {
+      if (this.timer > 0) this.timer = Math.max(0, this.timer - dt);
+      const input = NG.input;
+      const active = input && (input.mouse.clicked || input.mouse.down || Object.keys(input.pressed || {}).length);
+      if (active) this.idleTime = 0;
+      else this.idleTime += dt;
+      if (this.idleTime >= 18 && this.timer <= 0) { this.say('idle'); this.idleTime = 0; }
+    },
+    handleInput() {
+      if (!NG.input || !NG.input.mouse.clicked) return false;
+      const w = NG.game.w, h = NG.game.h, x = w - 34, y = h - 34;
+      const dx = NG.input.mouse.x - x, dy = NG.input.mouse.y - y;
+      if (dx * dx + dy * dy <= 26 * 26) {
+        this.collapsed = !this.collapsed;
+        NG.input.mouse.clicked = false;
+        if (!this.collapsed && !this.message) this.say('idle');
+        return true;
+      }
+      return false;
+    },
+    render(ctx, w, h) {
+      if (!this.enabled || !NG.scenes || NG.scenes.currentName === 'menu') return;
+      const x = w - 38, y = h - 40;
+      if (this.collapsed) {
+        ctx.save(); ctx.fillStyle = 'rgba(16,18,48,0.92)'; ctx.strokeStyle = '#9b7bff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffc857'; ctx.font = '22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('☾', x, y + 7); ctx.restore(); return;
+      }
+      if (this.timer > 0 && this.message) {
+        const bw = Math.min(270, w - 104), bx = Math.max(8, x - bw - 34), by = Math.max(54, y - 106);
+        ctx.save(); ctx.fillStyle = 'rgba(9,11,32,0.9)'; ctx.strokeStyle = 'rgba(155,123,255,0.62)'; ctx.lineWidth = 1;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, 54, 12); else ctx.rect(bx, by, bw, 54);
+        ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e7e8ff'; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(this.message, bx + 10, by + 30, bw - 20); ctx.restore();
+      }
+      S.drawMascot(ctx, x, y, 50, this.mood);
+    }
+  };
+
   /* ---------------- 玩家：夜神修士（几何法术体） ---------------- */
   // x,y 中心；scale 缩放；glow 发光强度；pose 姿态相位
   S.drawPlayer = function (ctx, x, y, scale, color, t, hurt) {
