@@ -519,7 +519,8 @@ window.NG = (function () {
       return d;
     }
     const detail = earned ? a.desc : (LOCKED_HINTS[a.id] || "星光尚未揭晓此徽记的线索。");
-    d.innerHTML = '<i class="ach-ico">' + a.icon + "</i><b>" + a.name + "</b><span>" + detail + "</span><small class=\"badge-rarity\">" + RARITY_LABEL[a.rarity] + (a.title && earned ? " · 称号「" + a.title + "」" : "") + "</small>";
+    const badgeIcon = earned ? a.icon : "✦";
+    d.innerHTML = '<i class="ach-ico">' + badgeIcon + "</i><b>" + a.name + "</b><span>" + detail + "</span><small class=\"badge-rarity\">" + RARITY_LABEL[a.rarity] + (a.title && earned ? " · 称号「" + a.title + "」" : "") + "</small>";
     d.title = earned ? "已达成 · +" + a.xp + " XP" : "未解锁 · +" + a.xp + " XP · " + RARITY_LABEL[a.rarity];
     return d;
   }
