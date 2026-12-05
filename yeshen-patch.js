@@ -295,17 +295,22 @@ main() ->
   function bindLangCards() {
     const grid = document.getElementById('langGrid');
     if (!grid) return;
+    /* 语言卡已统一接入主工作区；在冒泡阶段切换标签，不再打开旧版临时弹窗，
+       这样卡片自己的收录事件也会正常执行。 */
     grid.addEventListener('click', function (e) {
-      // 找到被点的卡片（grid 的直接子元素）
       let el = e.target;
       while (el && el.parentElement !== grid) el = el.parentElement;
       if (!el || el === grid) return;
-      const text = el.textContent || '';
-      const snippet = findSnippet(text) || DEFAULT_SNIPPET;
-      // 如果卡片里已有语言名，用卡片上更精确的标题
-      openPlayground(snippet);
-      e.stopPropagation();
-    }, true);
+      const language = el.dataset && el.dataset.lang;
+      if (!['python', 'javascript', 'cpp'].includes(language)) return;
+      const tab = document.querySelector('.tab[data-pane="' + language + '"]');
+      if (tab) tab.click();
+      const section = document.getElementById('playground');
+      if (section) section.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    });
   }
 
   /* ================= 算法区：手动排序挑战小游戏 ================= */
