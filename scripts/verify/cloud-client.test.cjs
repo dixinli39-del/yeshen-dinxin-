@@ -74,7 +74,7 @@ async function main() {
 
   assert.equal(calls.length, 3, "sign-in, user lookup, and one learning event are expected");
   const eventCall = calls[2];
-  assert.match(eventCall.url, /rest\\/v1\\/learning_events/);
+  assert.ok(eventCall.url.includes("/rest/v1/learning_events"));
   assert.equal(eventCall.options.method, "POST");
   assert.equal(eventCall.options.headers.Authorization, "Bearer test-access");
   const eventBody = JSON.parse(eventCall.options.body);
