@@ -170,6 +170,11 @@ console.log("\n[7] 每日一题同日不重复发 XP");
 console.log("\n[8] 隐藏成就、稀有度与组合羁绊");
 {
   const { NG, env } = load();
+  NG.onRun();
+  const hiddenCards = env.doc.getElementById("badgeWall").children.filter(x => x.innerHTML.includes("???"));
+  check("未解锁隐藏成就显示剪影卡", hiddenCards.length === 3, "隐藏卡 " + hiddenCards.length);
+  check("隐藏卡使用谜语提示而非条件明示", hiddenCards.every(x => x.innerHTML.includes("星辰") || x.innerHTML.includes("兽印") || x.innerHTML.includes("十五道")));
+  check("成就稀有度标识已渲染", env.doc.getElementById("badgeWall").children.some(x => x.innerHTML.includes("传说") || x.innerHTML.includes("史诗")));
   NG.onBossClear(); NG.onBossClear(); NG.onBossClear();
   check("击败三只 Boss 解锁隐藏星兽猎手", NG.state().ach.includes("boss-hunter"));
   check("Boss 碎片保存在本机档案", NG.state().bossFragments.length === 3 && NG.state().bossClears === 3);
@@ -179,11 +184,6 @@ console.log("\n[8] 隐藏成就、稀有度与组合羁绊");
   check("集齐试炼三徽记触发组合羁绊", NG.state().ach.includes("trial-bond"));
   const bond = env.doc.getElementById("badgeWall").children.find(x => x.innerHTML.includes("试炼共鸣者"));
   check("组合羁绊展示专属称号", !!bond, bond && bond.innerHTML);
-  NG.onRun();
-  const hiddenCards = env.doc.getElementById("badgeWall").children.filter(x => x.innerHTML.includes("???"));
-  check("未解锁隐藏成就显示剪影卡", hiddenCards.length === 3, "隐藏卡 " + hiddenCards.length);
-  check("隐藏卡使用谜语提示而非条件明示", hiddenCards.every(x => x.innerHTML.includes("星辰") || x.innerHTML.includes("兽印") || x.innerHTML.includes("十五道")));
-  check("成就稀有度标识已渲染", env.doc.getElementById("badgeWall").children.some(x => x.innerHTML.includes("传说") || x.innerHTML.includes("史诗")));
 }
 {
   const { NG } = load();
