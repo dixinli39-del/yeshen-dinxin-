@@ -73,6 +73,8 @@
       });
       el.addEventListener('mousedown', () => { this.mouse.down = true; this.mouse.clicked = true; });
       el.addEventListener('mouseup', () => { this.mouse.down = false; });
+      global.addEventListener('mouseup', () => { this.mouse.down = false; });
+      global.addEventListener('blur', () => { this.mouse.down = false; this.keys = {}; this.pressed = {}; });
     },
     // 每帧末清除瞬时状态
     endFrame() { this.pressed = {}; this.mouse.clicked = false; }
@@ -82,8 +84,14 @@
   const Audio2 = NG.audio = {
     ctx: null, enabled: true,
     init() {
-      if (this.ctx) return;
-      try { this.ctx = new (global.AudioContext || global.webkitAudioContext)(); } catch (e) { this.enabled = false; }
+      if (!this.ctx) {
+        try { this.ctx = new (global.AudioContext || global.webkitAudioContext)(); }
+        catch (e) { this.enabled = false; }
+      }
+      /* 移动端浏览器常先创建 suspended AudioContext；每次用户手势后尝试恢复。 */
+      if (this.ctx && this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function') {
+        this.ctx.resume().catch(() => {});
+      }
     },
     blip(freq = 440, dur = 0.08, type = 'sine', gain = 0.08) {
       if (!this.enabled) return; this.init(); if (!this.ctx) return;
@@ -113,7 +121,9 @@
       this.maxLife = this.life;
     }
     update(dt) {
-      this.vx *= this.drag; this.vy *= this.drag;
+      /* 阻尼按秒归一化，避免 30/60/120 FPS 下粒子轨迹速度不同。 */
+      const damping = Math.pow(this.drag, Math.max(0, dt) * 60);
+      this.vx *= damping; this.vy *= damping;
       this.vy += this.gravity * dt;
       this.x += this.vx * dt; this.y += this.vy * dt;
       this.rot += this.vr * dt;
@@ -212,7 +222,6 @@
         if (!this.running) return;
         let dt = (t - this._last) / 1000; this._last = t;
         dt = Math.min(dt, 0.05); // 防跳帧
-        this.time += dt;
         this.update(dt);
         this.render();
         Input.endFrame();
@@ -221,20 +230,21 @@
       global.requestAnimationFrame(loop);
     },
     update(dt) {
-      NG.particles.update(dt);
+      // 系统面板、虫母输入和顶部控件优先处理。
+      if (NG.systemsUpdate && NG.systemsUpdate(dt)) return;
       // P 键暂停/继续（设置面板打开时不响应）
       if (Input.pressed['p'] || Input.pressed['P']) {
         if (!(NG.panels && NG.panels.isOpen())) { this.paused = !this.paused; if (NG.audio) NG.audio.click(); }
       }
+      // 暂停必须同时冻结场景时钟、粒子和镜头震动；避免暂停期间 BugHunt 等计时仍然流逝。
+      if (this.paused) return;
+      this.time += dt;
+      NG.particles.update(dt);
       if (this.shake > 0) {
         this.shake = Math.max(0, this.shake - dt * 60);
         this.shakeX = U.rand(-this.shake, this.shake);
         this.shakeY = U.rand(-this.shake, this.shake);
       } else { this.shakeX = 0; this.shakeY = 0; }
-      // 系统面板（设置/成就）打开时拦截场景更新
-      if (NG.systemsUpdate && NG.systemsUpdate(dt)) return;
-      // 暂停：不更新场景
-      if (this.paused) return;
       if (Scenes.current && Scenes.current.update) Scenes.current.update(dt);
     },
     render() {
