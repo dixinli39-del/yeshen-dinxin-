@@ -45,9 +45,14 @@ assert.ok(normalized.includes("grant usage on schema private to anon, authentica
 assert.ok(normalized.includes("revoke all on table public.profiles, public.user_consents, public.learning_events, public.editor_sessions, public.progress_snapshots, public.runtime_jobs, public.insect_levels, public.insect_tasks, public.security_events, public.weekly_reports from public, anon;"));
 assert.ok(normalized.includes("revoke all on table public.insect_tasks, public.security_events from authenticated, anon, public;"), "insect task and security event tables must be server-only");
 assert.ok(normalized.includes("grant all on table public.profiles, public.user_consents, public.learning_events,"));
+assert.ok(normalized.includes("private.enforce_insect_task_hierarchy()"), "the database must enforce the insect task hierarchy");
+assert.ok(normalized.includes("before insert or update of parent_task_id, agent_level"), "parent links and levels must be validated before writes");
+assert.ok(normalized.includes("new.agent_level <> old.agent_level"), "insect task levels must be immutable after creation");
+assert.ok(normalized.includes("new.agent_level - 1"), "each child task must descend from exactly the previous level");
+assert.ok(normalized.includes("insect_task_hierarchy_guard"), "the hierarchy validation trigger must be installed");
 
 const functionBlocks = [...normalized.matchAll(/create or replace function (public|private)\.([a-z_]+)\([\s\S]*?\n\$\$;/g)];
-assert.equal(functionBlocks.length, 5, "all SQL function bodies must be complete and balanced");
+assert.equal(functionBlocks.length, 6, "all SQL function bodies must be complete and balanced");
 const definerFunctions = functionBlocks.filter(match => match[0].includes("security definer"));
 assert.equal(definerFunctions.length, 3, "only the auth trigger, security notification trigger, and report worker should be SECURITY DEFINER");
 for (const match of definerFunctions) {
