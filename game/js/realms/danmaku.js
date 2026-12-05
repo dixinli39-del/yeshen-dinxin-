@@ -18,12 +18,19 @@
       this.timeLeft -= dt;
       if (this.player.hurt > 0) this.player.hurt -= dt;
 
-      // 移动（鼠标跟随 + WASD）
+      // 移动：键盘方向控制 + 按住鼠标/触屏拖动跟随，支持桌面与移动端。
       const speed = 380;
       if (NG.input.keys['a'] || NG.input.keys['ArrowLeft']) this.player.x -= speed * dt;
       if (NG.input.keys['d'] || NG.input.keys['ArrowRight']) this.player.x += speed * dt;
       if (NG.input.keys['w'] || NG.input.keys['ArrowUp']) this.player.y -= speed * dt;
       if (NG.input.keys['s'] || NG.input.keys['ArrowDown']) this.player.y += speed * dt;
+      if (NG.input.mouse.down) {
+        const targetX = U.clamp(NG.input.mouse.x, 20, G.w - 20);
+        const targetY = U.clamp(NG.input.mouse.y, 60, G.h - 20);
+        const follow = Math.min(1, dt * 14);
+        this.player.x = U.lerp(this.player.x, targetX, follow);
+        this.player.y = U.lerp(this.player.y, targetY, follow);
+      }
       this.player.x = U.clamp(this.player.x, 20, G.w - 20);
       this.player.y = U.clamp(this.player.y, 60, G.h - 20);
 
@@ -117,7 +124,7 @@
         ctx.fillStyle = '#ffcf5c'; ctx.font = '15px system-ui';
         ctx.fillText(`⏱ ${this.timeLeft.toFixed(1)}s`, w - 30, 104);
         ctx.fillStyle = '#8b8bb0'; ctx.font = '13px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText('WASD / 方向键 移动 · 躲避弹幕、收集星尘 · 撑满 45 秒', w / 2, h - 20);
+        ctx.fillText('WASD / 方向键移动，按住鼠标或触屏拖动 · 躲避弹幕、收集星尘 · 生存 45 秒', w / 2, h - 20);
       } else {
         ctx.save(); ctx.fillStyle = 'rgba(10,10,31,0.92)'; ctx.fillRect(0, 0, w, h);
         ctx.textAlign = 'center';
