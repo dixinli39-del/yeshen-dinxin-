@@ -49,14 +49,7 @@
       this.chapterIntro = chapterDialogues[chapter] || chapterDialogues[1];
       this.chapterIntroTimer = 3.8;
       this.setMessage('阅读敌方源码，编排你的符文反制序列', 2.4);
-      // 首次引导
-      if (NG.tutorial) {
-        if (NG.tutorial.shouldShow('weave')) {
-          this.tutorialMsgs = NG.tutorial.tips.weave.slice();
-          this.tutorialIdx = 0; this.tutorialTimer = 5;
-          NG.tutorial.mark('weave');
-        } else { this.tutorialMsgs = null; }
-      }
+      // 三步入门由全局 Tutorial 统一管理，避免与战斗提示重复。
     },
 
     spawnEnemy() {
