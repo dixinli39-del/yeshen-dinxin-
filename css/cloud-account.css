@@ -215,3 +215,13 @@
 @media (prefers-reduced-motion: reduce) {
   .cloud-field input { transition: none; }
 }
+
+.cloud-admin-link {
+  display: inline-flex;
+  margin-top: 7px;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cloud-admin-link:hover { text-decoration: underline; }
