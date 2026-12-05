@@ -9,7 +9,7 @@
 - 内部函数：放在不暴露给 Data API 的 `private` schema；所有 `SECURITY DEFINER` 函数固定 `search_path = ''` 并撤销 `PUBLIC` / 客户端角色执行权限。授权检查 helper 使用 `SECURITY INVOKER`。
 - 学习分析与云端进度同步：两项独立授权，默认均为关闭。
 - 用户代码：不上传源码正文、不在 Supabase Edge Function 或数据库中执行任意代码。
-- 虫母：固定七级职责；任务表和安全事件表仅服务端可访问。七级是职责层级，不允许无限分裂。
+- 虫母：固定七级职责；任务表和安全事件表仅服务端可访问。数据库触发器强制任务从第 1 级逐级递进到第 7 级，子任务只能由上一等级创建，一级不能有父任务，等级创建后不可修改，因此任务链不能循环或超过七级。
 - 密钥：浏览器只允许公开 anon/publishable key；service_role 与 AI API key 只能保存在服务端 Secrets。
 
 ## 当前数据库模型
@@ -23,7 +23,7 @@
 - `progress_snapshots`：经前端白名单过滤的个人进度快照。
 - `runtime_jobs`：运行任务元数据，不保存代码正文。
 - `insect_levels`：固定七级子虫职责。
-- `insect_tasks`：仅服务端访问的任务队列基础表。
+- `insect_tasks`：仅服务端访问的任务队列基础表；数据库触发器强制父子任务严格相邻一级，防止循环和超过七级的任务链。
 - `security_events`：仅服务端访问的安全事件；高危事件触发最小化 PostgreSQL NOTIFY 消息。
 - `weekly_reports`：个人周报，只允许本人读取。
 
@@ -46,6 +46,7 @@
 - 未开启 `learning_analytics` 时不能新增学习事件和编辑器会话。
 - 未开启 `cloud_progress_sync` 时不能读写云端进度快照。
 - authenticated / anon 不能读取或写入虫母任务、安全事件。
+- 插入或调整虫母任务时，一级必须是根任务，二至七级必须且只能挂在前一等级；任务等级创建后不可修改。
 - 内部 `SECURITY DEFINER` 函数仅位于 `private` schema，固定空 `search_path`，不对客户端角色开放执行权限。
 - 每周报告函数仅授予 `service_role` 执行。
 - `public` 表先撤销 `PUBLIC` / `anon` 权限，再按角色授予最小权限；服务端角色显式拥有所需权限。
