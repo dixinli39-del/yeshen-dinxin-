@@ -10,7 +10,7 @@
 
   const Rhythm = {
     keyLane: KEY_LANES,
-    notes: [], lineY: 0, score: 0, combo: 0, maxCombo: 0, hit: 0, miss: 0,
+    notes: [], lineY: 0, score: 0, combo: 0, maxCombo: 0, hit: 0, miss: 0, flowAnnounced: false,
     spawnT: 0, idx: 0, done: false, songIndex: 0, difficultyIndex: 1, flowActive: false,
     enter() { this.songIndex = 0; this.difficultyIndex = 1; this.resetRun(); },
     song() { return D.RHYTHM.songs[this.songIndex]; },
@@ -18,7 +18,7 @@
     resetRun() {
       this.notes = []; this.score = 0; this.combo = 0; this.maxCombo = 0;
       this.hit = 0; this.miss = 0; this.spawnT = 0; this.idx = 0; this.done = false;
-      this.flowActive = false; this.lineY = G.h * 0.78;
+      this.flowActive = false; this.flowAnnounced = false; this.lineY = G.h * 0.78;
       this.beatInterval = 60 / this.song().bpm;
       this.noteSpeed = this.difficulty().speed;
       A.startMusic(this.song().id, this.song().bpm);
@@ -58,6 +58,7 @@
       if (!acc) { this.missNote(note); return; }
       this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.flowActive = this.combo >= 30;
+      if (this.flowActive && !this.flowAnnounced) { this.flowAnnounced = true; if (NG.companion) NG.companion.say('combo'); }
       const base = acc === 'perfect' ? 120 : acc === 'great' ? 85 : 55;
       const typeBonus = note.type === 'hold' ? 1.35 : note.type === 'double' ? 1.2 : 1;
       const flowMultiplier = this.flowActive ? 2 : 1;
