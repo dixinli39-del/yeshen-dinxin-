@@ -134,6 +134,24 @@ const timerCountBefore = timers.length;
 Bug.update(0.02);
 check(Bug.found === true && timers.length === timerCountBefore, "Bug 猎杀超时反馈不创建墙钟跳题任务");
 
+/* 八卦爻序：逐一核验全部映射，防止图像、题目和答案分离。 */
+check(NG.data.validateHexagrams() === true && NG.data.hexagramDataValid === true, "八卦数据加载时自动校验通过");
+const expectedTrigrams = { "乾":"111", "兑":"011", "离":"101", "震":"001", "巽":"110", "坎":"010", "艮":"100", "坤":"000" };
+const trigramRowsValid = NG.data.HEXAGRAMS.length === 8 && NG.data.HEXAGRAMS.every(function (hex) {
+  return hex.lines.join("") === expectedTrigrams[hex.name] && hex.answer === hex.name && hex.options.includes(hex.answer);
+});
+check(trigramRowsValid, "乾兑离震巽坎艮坤八卦爻序与答案一一对应");
+const Hx = NG.scenes.map.hexagram;
+Hx.enter();
+check(Array.isArray(Hx.puzzle.lines) && Hx.puzzle.lines.length === 3, "每日卦象画面读取题目自身的三条爻线");
+/* DPR：Canvas backing store 按设备像素比扩展，逻辑坐标保持 CSS 像素。 */
+sandbox.devicePixelRatio = 2;
+NG.game.resize();
+check(NG.game.dpr === 2 && canvas.width === canvas.clientWidth * 2 && canvas.height === canvas.clientHeight * 2,
+  "Canvas DPR=2 时高清缓冲区正确且逻辑尺寸不翻倍");
+sandbox.devicePixelRatio = 1;
+NG.game.resize();
+
 /* 暂停冻结场景计时与游戏时间 */
 NG.scenes.go("bughunt");
 Bug.timeLeft = 5;
