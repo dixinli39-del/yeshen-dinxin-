@@ -1615,3 +1615,154 @@ a.rune-cta { text-decoration: none; }
 :root[data-theme="moon"] .badge.rarity-rare { border-color: rgba(32, 120, 205, .45); }
 :root[data-theme="moon"] .badge.rarity-epic { border-color: rgba(127, 74, 210, .5); }
 :root[data-theme="moon"] .badge.rarity-legendary { border-color: rgba(177, 122, 24, .58); }
+
+
+/* ---------- G4 等阶突破 · 全屏渡劫 ---------- */
+.breakthrough-modal {
+  padding: 18px;
+  background: rgba(4, 6, 20, .94);
+}
+.breakthrough-card {
+  width: min(620px, 100%);
+  max-width: 620px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: rgba(126, 171, 255, .52);
+  box-shadow: 0 0 70px rgba(76, 111, 255, .18), 0 28px 90px rgba(0, 0, 0, .5);
+}
+.breakthrough-storm {
+  position: absolute;
+  z-index: -1;
+  inset: -25% -10% 42%;
+  pointer-events: none;
+  opacity: .7;
+  background: radial-gradient(ellipse at 50% 0%, rgba(94, 134, 255, .24), transparent 65%);
+}
+.breakthrough-storm span,
+.breakthrough-storm i {
+  position: absolute;
+  top: -8%;
+  left: 50%;
+  width: 2px;
+  height: 240px;
+  transform: rotate(24deg);
+  transform-origin: top;
+  background: linear-gradient(to bottom, transparent, #d8e8ff 30%, #7c9dff 58%, transparent);
+  filter: drop-shadow(0 0 9px #8caeff);
+  animation: breakthrough-flash 2.8s ease-in-out infinite;
+}
+.breakthrough-storm i {
+  left: 72%;
+  height: 180px;
+  transform: rotate(-31deg);
+  animation-delay: 1.1s;
+}
+.breakthrough-kicker {
+  color: #9db8ff;
+  font: 10px var(--mono);
+  letter-spacing: .24em;
+  margin: 6px 0 12px;
+  position: relative;
+}
+.breakthrough-stage {
+  color: var(--text-faint);
+  font: 11px var(--mono);
+  letter-spacing: .12em;
+  position: relative;
+}
+.breakthrough-title {
+  font-size: clamp(26px, 6vw, 38px);
+  letter-spacing: .12em;
+  margin: 12px 0;
+  color: #e4edff;
+  text-shadow: 0 0 24px rgba(115, 151, 255, .48);
+  position: relative;
+}
+.breakthrough-countdown {
+  display: inline-block;
+  min-width: 116px;
+  margin: 4px 0 18px;
+  padding: 8px 15px;
+  border: 1px solid rgba(130, 165, 255, .35);
+  border-radius: 999px;
+  color: #c6d7ff;
+  background: rgba(73, 102, 190, .12);
+  font: 700 14px var(--mono);
+  position: relative;
+}
+.breakthrough-question {
+  margin: 8px 0 18px;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.8;
+  text-align: left;
+  position: relative;
+}
+.breakthrough-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  position: relative;
+}
+.breakthrough-option {
+  min-height: 58px;
+  padding: 12px 14px;
+  border: 1px solid rgba(137, 155, 232, .25);
+  border-radius: 12px;
+  background: rgba(91, 105, 177, .09);
+  color: var(--text);
+  text-align: left;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.breakthrough-option:hover:not(:disabled) {
+  border-color: rgba(139, 174, 255, .8);
+  background: rgba(105, 137, 235, .16);
+  transform: translateY(-1px);
+}
+.breakthrough-option:disabled { cursor: default; opacity: .72; }
+.breakthrough-option.incorrect {
+  border-color: rgba(255, 92, 138, .7);
+  background: rgba(255, 92, 138, .1);
+}
+.breakthrough-feedback {
+  min-height: 48px;
+  margin: 16px 0 10px;
+  color: var(--text-faint);
+  font-size: 13px;
+  line-height: 1.7;
+  position: relative;
+}
+.breakthrough-actions { display: flex; justify-content: center; gap: 10px; position: relative; }
+.breakthrough-actions [hidden], .breakthrough-option[hidden] { display: none !important; }
+.breakthrough-safe {
+  margin: 18px 0 0;
+  color: var(--text-faint);
+  font-size: 11px;
+  position: relative;
+}
+.breakthrough-card:has(#btComplete:not([hidden])) .breakthrough-title {
+  color: #ffe2a0;
+  text-shadow: 0 0 28px rgba(255, 209, 102, .55);
+}
+:root[data-theme="moon"] .breakthrough-modal { background: rgba(29, 34, 68, .88); }
+:root[data-theme="moon"] .breakthrough-card { border-color: rgba(87, 111, 199, .48); }
+:root[data-theme="moon"] .breakthrough-option { background: rgba(255, 255, 255, .58); color: #20284d; }
+@keyframes breakthrough-flash {
+  0%, 72%, 100% { opacity: .12; }
+  74% { opacity: .95; }
+  77% { opacity: .22; }
+  80% { opacity: .8; }
+}
+@media (max-width: 560px) {
+  .breakthrough-card { padding: 24px 18px; }
+  .breakthrough-options { grid-template-columns: 1fr; }
+  .breakthrough-option { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breakthrough-storm span, .breakthrough-storm i { animation: none !important; opacity: .25; }
+  .breakthrough-option { transition: none !important; }
+}
