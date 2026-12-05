@@ -21,7 +21,9 @@
   S.drawStarfield = function (ctx, w, h, t) {
     /* 画布尺寸变化时重建星图；移动端旋转屏幕后不会留下旧尺寸的星点分布。 */
     if (!stars.length || w !== starfieldW || h !== starfieldH) S.initStars(w, h, 140);
-    const dt = starfieldLastT === null ? 0 : U.clamp(t - starfieldLastT, 0, 0.05);
+    const reduceMotion = !!(NG.game && NG.game.reduceMotion);
+    const motionTime = reduceMotion ? 0 : t;
+    const dt = reduceMotion || starfieldLastT === null ? 0 : U.clamp(t - starfieldLastT, 0, 0.05);
     starfieldLastT = t;
     // 深空渐变
     const g = ctx.createLinearGradient(0, 0, 0, h);
@@ -33,7 +35,7 @@
     ctx.fillStyle = haze; ctx.fillRect(0, 0, w, h);
     // 星点与柔和闪烁：使用秒为单位的 dt，动画不再依赖显示器帧率。
     for (const s of stars) {
-      const tw = 0.5 + 0.5 * Math.sin(t * 1.7 + s.tw);
+      const tw = reduceMotion ? 0.72 : 0.5 + 0.5 * Math.sin(motionTime * 1.7 + s.tw);
       ctx.globalAlpha = 0.3 + 0.7 * tw * s.z;
       ctx.fillStyle = s.z > 0.7 ? '#d7e6ff' : '#888fc4';
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.z, 0, Math.PI * 2); ctx.fill();
@@ -55,7 +57,7 @@
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.ellipse(0, 20 * scale, 40 * scale, 12 * scale, 0, 0, Math.PI * 2); ctx.fill();
 
-    const bob = Math.sin(t * 2.6) * 3 * scale;
+    const bob = NG.game && NG.game.reduceMotion ? 0 : Math.sin(t * 2.6) * 3 * scale;
     ctx.translate(0, bob);
     if (hurt) ctx.filter = 'brightness(2) saturate(0.3)';
 
@@ -85,7 +87,7 @@
     ctx.strokeStyle = U.rgba(color, 0.6);
     ctx.lineWidth = 1.5;
     for (let i = 0; i < 2; i++) {
-      const a = t * 1.25 + i * Math.PI;
+      const a = (NG.game && NG.game.reduceMotion ? 0 : t * 1.25) + i * Math.PI;
       ctx.beginPath();
       ctx.arc(0, -10 * scale, (30 + i * 8) * scale, a, a + Math.PI * 1.3);
       ctx.stroke();
@@ -99,7 +101,8 @@
     scale = scale || 1;
     ctx.save();
     ctx.translate(x, y);
-    const bob = Math.sin(t * 2.0 + 1) * 4 * scale;
+    const motionTime = NG.game && NG.game.reduceMotion ? 0 : t;
+    const bob = motionTime === 0 ? 0 : Math.sin(motionTime * 2.0 + 1) * 4 * scale;
     ctx.translate(0, bob);
     if (hurt) ctx.filter = 'brightness(2.2)';
 
@@ -112,13 +115,13 @@
     if (enemy.skin === 'boss') {
       // 夜神残念：多重旋涡 + 眼
       ctx.save();
-      ctx.rotate(t * 0.75);
+      ctx.rotate(motionTime * 0.75);
       for (let i = 0; i < 3; i++) {
         ctx.strokeStyle = U.rgba(col, 0.7 - i * 0.15);
         ctx.lineWidth = 3;
         ctx.beginPath();
         for (let a = 0; a < Math.PI * 2; a += 0.2) {
-          const r = (30 + i * 10) * scale + Math.sin(a * 5 + t * 2.1) * 6 * scale;
+          const r = (30 + i * 10) * scale + Math.sin(a * 5 + motionTime * 2.1) * 6 * scale;
           const px = Math.cos(a) * r, py = Math.sin(a) * r;
           a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
         }
@@ -136,7 +139,7 @@
       // 普通妖兽：多边形 + 抖动
       const sides = 5 + (enemy.skin === 'shield' ? 1 : 0);
       ctx.save();
-      ctx.rotate(Math.sin(t * 0.55) * 0.15);
+      ctx.rotate(Math.sin(motionTime * 0.55) * 0.15);
       ctx.fillStyle = U.rgba(col, 0.85);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -163,7 +166,7 @@
       // 死循环妖兽有旋转箭头
       if (enemy.skin === 'loop') {
         ctx.strokeStyle = U.rgba('#ffcf5c', 0.8); ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, 46 * scale, t * 2, t * 2 + Math.PI * 1.4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 46 * scale, motionTime * 2, motionTime * 2 + Math.PI * 1.4); ctx.stroke();
       }
     }
     /* 敌方状态由真实战斗字段驱动：防御、蓄力和冻结各有独立视觉信号。 */
@@ -173,7 +176,7 @@
       ctx.strokeStyle = U.rgba(ringColor, 0.88);
       ctx.lineWidth = enemy.frozen ? 3 : 2;
       ctx.beginPath();
-      ctx.arc(0, 0, (enemy.skin === 'boss' ? 72 : 52) * scale, t * 1.1, t * 1.1 + Math.PI * (enemy.frozen ? 1.9 : 1.45));
+      ctx.arc(0, 0, (enemy.skin === 'boss' ? 72 : 52) * scale, motionTime * 1.1, motionTime * 1.1 + Math.PI * (enemy.frozen ? 1.9 : 1.45));
       ctx.stroke();
       ctx.fillStyle = ringColor;
       ctx.font = `bold ${14 * scale}px system-ui`;
@@ -204,7 +207,7 @@
     // 旋转内环
     ctx.strokeStyle = U.rgba(rune.color, 0.5);
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.7, t * 1.4, t * 1.4 + Math.PI * 1.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.7, (NG.game && NG.game.reduceMotion ? 0 : t * 1.4), (NG.game && NG.game.reduceMotion ? 0 : t * 1.4) + Math.PI * 1.5); ctx.stroke();
     // 符文符号
     ctx.fillStyle = rune.color;
     ctx.font = `bold ${r * 1.1}px system-ui`;
