@@ -39,7 +39,7 @@ jobs:
       - name: JS 语法检查
         run: |
           set -euo pipefail
-          for f in js/*.js scripts/*.js game/js/*.js game/js/realms/*.js game/scripts/*.js; do
+          for f in js/*.js scripts/*.js game/js/*.js game/js/realms/*.js game/scripts/*.js games/energy-snake/js/*.js; do
             node --check "$f" && echo "ok  $f"
           done
 
@@ -54,6 +54,13 @@ jobs:
             echo "--- $t"
             node "scripts/$t.js"
           done
+
+      - name: 能量贪吃蛇规则回归
+        run: node games/energy-snake/test/engine.test.cjs
+
+      - name: 游戏大厅与贪吃蛇页面结构校验
+        run: npx --yes html-validate@8 games/index.html games/energy-snake/index.html
+        continue-on-error: true
 
       - name: HTML 结构校验
         run: npx --yes html-validate@8 index.html
