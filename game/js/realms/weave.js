@@ -32,6 +32,9 @@
       this.player = { hp: 100, maxHp: 100, mp: 10, maxMp: 10, shield: 0, hurt: 0 };
       this.sequence = [];
       this.enemyTurn = 0;
+      this.enemyDead = false;
+      this.lastRunePower = 8;
+      this.turnEnded = false;
       this.phase = 'plan';
       this.combo = 0; this.resonance = 0;
       this.rng = U.seeded(U.todaySeed() + this.realmIndex);
@@ -56,6 +59,8 @@
         source: base.source.slice(), intent: base.intent, hurt: 0, frozen: false
       };
       this.enemyTurn = 0;
+      this.enemyDead = false;
+      this.lastRunePower = 8;
     },
 
     setMessage(m, dur) { this.message = m; this.messageTimer = dur || 2; },
@@ -127,7 +132,13 @@
     },
 
     dealDamage(power, color, tag) {
-      const dmg = Math.max(1, power - (this.enemy.skin === 'shield' && !this.enemy.frozen ? 3 : 0));
+      let dmg = Math.max(1, power - (this.enemy.skin === 'shield' && !this.enemy.frozen ? 3 : 0));
+      /* 敌方 guard 意图必须真正生效：下一次受到攻击时减半伤害，并消耗防御姿态。 */
+      if (this.enemy.guard) {
+        dmg = Math.max(1, Math.floor(dmg * 0.5));
+        this.enemy.guard = false;
+        this.setMessage('敌方防御吸收了部分伤害', 1);
+      }
       this.enemy.hp -= dmg;
       this.enemy.hurt = 0.25;
       P.burst(680, 280, 14, { color, shape: 'spark' });
@@ -149,7 +160,13 @@
     enemyAct() {
       if (this.enemyDead) return;
       const intent = this.enemy.source[this.enemyTurn % this.enemy.source.length];
-      if (this.enemy.frozen) { this.enemy.frozen = false; this.setMessage('敌方被冻结，跳过行动', 1.2); return; }
+      if (this.enemy.frozen) {
+        this.enemy.frozen = false;
+        this.enemyTurn++;          // 冻结跳过当前程序指令，不能卡在同一条攻击上
+        this.enemy.charging = false;
+        this.setMessage('敌方被冻结，当前指令已跳过', 1.2);
+        return;
+      }
       this.enemyTurn++;
       const baseDmg = { atk: 12, charge: 0, guard: 0, drain: 10 }[intent] || 10;
       if (intent === 'charge') { this.enemy.charging = true; this.setMessage('敌方蓄力中…下一次攻击将更痛', 1.4); return; }
