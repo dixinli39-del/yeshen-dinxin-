@@ -67,6 +67,18 @@ const path = require('node:path');
       failures.push('Canvas DPR=2 backing store does not match CSS dimensions: ' + JSON.stringify(metrics));
     }
     if (metrics.frameTop < 35) failures.push('game canvas does not reserve the top navigation strip');
+    const assets = await gameDesktop.page.evaluate(async () => {
+      const mascot = await window.NG.sprites.loadAssets();
+      const enemies = await window.NG.sprites.loadEnemyAssets();
+      const runes = await window.NG.sprites.loadRuneAssets();
+      window.NG.scenes.go('weave', { realmIndex: 0 });
+      return { mascot, enemies, runes, ready: window.NG.sprites.assetsReady };
+    });
+    if (!assets.mascot || !assets.enemies || !assets.runes) {
+      failures.push('one or more original SVG sprite atlases failed to load: ' + JSON.stringify(assets));
+    }
+    await gameDesktop.page.waitForTimeout(450);
+    await gameDesktop.page.screenshot({ path: path.join(out, 'game-desktop-weave-original-sprites.png'), fullPage: false });
     await gameDesktop.context.close();
 
     // Mobile: both pages render within viewport and keep the canvas usable.
