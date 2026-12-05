@@ -38,7 +38,7 @@ pages.forEach(page => {
 /* 2. 红线：CSP 与零 GitHub API / 零 token，打包后仍然成立 */
 const siteHtml = fs.readFileSync(abs("index.html"), "utf8");
 const gameHtml = fs.readFileSync(abs("game/index.html"), "utf8");
-if (!/connect-src 'self' data: blob:/.test(siteHtml)) fail.push("主站 CSP 的 connect-src 在快照里被改动");
+if (!/connect-src 'self' https:\/\/\*\.supabase\.co data: blob:/.test(siteHtml)) fail.push("主站 CSP 未精确允许 Supabase HTTPS 连接");
 if (!/connect-src 'none'/.test(gameHtml)) fail.push("游戏页 CSP 的 connect-src 'none' 在快照里丢了");
 if (!/sandbox=/.test(siteHtml) || /allow-same-origin/.test((siteHtml.match(/<iframe[^>]*id="preview"[^>]*>/) || [""])[0])) {
   fail.push("预览 iframe 的 sandbox 约束在快照里不完整");
