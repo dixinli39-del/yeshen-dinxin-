@@ -524,6 +524,31 @@ try {
   </div>
 </dialog>
 
+<!-- ====== 等阶突破 · 渡劫挑战 ====== -->
+<dialog class="modal-overlay breakthrough-modal" id="breakthroughModal" aria-labelledby="btTitle">
+  <div class="modal-card breakthrough-card">
+    <button type="button" class="modal-close" data-close aria-label="暂缓渡劫">✕</button>
+    <div class="breakthrough-storm" aria-hidden="true"><span></span><i></i></div>
+    <p class="breakthrough-kicker">ASCENSION TRIAL · 天劫降临</p>
+    <p class="breakthrough-stage" id="btStage">第 2 阶 · 守夜人</p>
+    <h2 class="breakthrough-title" id="btTitle">突破 · 渡劫</h2>
+    <p class="breakthrough-countdown" id="btCountdown" aria-live="polite">剩余 30 秒</p>
+    <p class="breakthrough-question" id="btQuestion">准备迎接你的挑战……</p>
+    <div class="breakthrough-options" id="btOptions">
+      <button type="button" class="breakthrough-option" data-trial-option="0">选项 A</button>
+      <button type="button" class="breakthrough-option" data-trial-option="1">选项 B</button>
+      <button type="button" class="breakthrough-option" data-trial-option="2">选项 C</button>
+      <button type="button" class="breakthrough-option" data-trial-option="3">选项 D</button>
+    </div>
+    <p class="breakthrough-feedback" id="btFeedback" role="status" aria-live="polite">选择正确答案，在倒数结束前完成突破。</p>
+    <div class="breakthrough-actions">
+      <button type="button" class="btn btn-primary" id="btRetry" hidden>重新渡劫 ↻</button>
+      <button type="button" class="btn btn-primary" id="btComplete" hidden>承接天命 · 正式升阶 →</button>
+    </div>
+    <p class="breakthrough-safe">渡劫失败不扣 XP、不掉阶；你可以随时重新挑战。</p>
+  </div>
+</dialog>
+
 <!-- ====== 今日修行笺（签到后弹出） ====== -->
 <dialog class="modal-overlay" id="checkinModal" aria-labelledby="slipQuote">
   <div class="modal-card slip-card">
@@ -541,7 +566,7 @@ try {
 <div id="toasts" aria-live="polite"></div>
 
 <script src="js/langs.js?v=8" defer></script>
-<script src="js/level.js?v=8" defer></script>
+<script src="js/level.js?v=9" defer></script>
 <script src="js/nocturne-bridge-adapter.js?v=8" defer></script>
 <script src="js/rune.js?v=8" defer></script>
 <script src="js/community.js?v=8" defer></script>
