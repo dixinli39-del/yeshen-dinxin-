@@ -206,6 +206,9 @@
       const gain = realm.reward + this.resonance * 10;
       NG.save.addCultivation(gain);
       NG.save.data.best['weave'] = Math.max(NG.save.data.best['weave'] || 0, this.realmIndex + 1);
+      const hpRatio = this.player.maxHp ? this.player.hp / this.player.maxHp : 0;
+      const stars = hpRatio >= 0.75 ? 3 : hpRatio >= 0.4 ? 2 : 1;
+      NG.save.data.best['weaveStars'] = Math.max(NG.save.data.best['weaveStars'] || 0, stars);
       NG.save.save();
       // 解锁下一秘境
       if (this.realmIndex + 1 < D.REALMS_WEAVE.length) NG.save.unlock('weave_' + (this.realmIndex + 1));
