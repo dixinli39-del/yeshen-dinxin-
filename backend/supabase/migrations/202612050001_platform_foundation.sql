@@ -163,6 +163,51 @@ create table if not exists public.insect_tasks (
 );
 create index if not exists insect_tasks_queue_idx on public.insect_tasks(status, priority desc, created_at);
 
+-- Enforce the fixed seven-level hierarchy in the database, not only in worker code.
+create or replace function private.enforce_insect_task_hierarchy()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_parent_level smallint;
+begin
+  if tg_op = 'UPDATE' and new.agent_level <> old.agent_level then
+    raise exception 'Insect task level is immutable';
+  end if;
+
+  if new.agent_level = 1 then
+    if new.parent_task_id is not null then
+      raise exception 'Level 1 insect tasks cannot have a parent';
+    end if;
+    return new;
+  end if;
+
+  if new.parent_task_id is null then
+    raise exception 'Insect task levels 2-7 require a parent from the previous level';
+  end if;
+
+  select t.agent_level
+    into v_parent_level
+    from public.insect_tasks t
+    where t.id = new.parent_task_id;
+
+  if v_parent_level is null or v_parent_level <> new.agent_level - 1 then
+    raise exception 'Insect task parent must be exactly one level above';
+  end if;
+
+  return new;
+end;
+$$;
+revoke all on function private.enforce_insect_task_hierarchy() from public, anon, authenticated;
+
+drop trigger if exists insect_task_hierarchy_guard on public.insect_tasks;
+create trigger insect_task_hierarchy_guard
+before insert or update of parent_task_id, agent_level
+on public.insect_tasks
+for each row execute function private.enforce_insect_task_hierarchy();
+
 create table if not exists public.security_events (
   id uuid primary key default gen_random_uuid(),
   severity text not null check (severity in ('info','low','medium','high','critical')),
