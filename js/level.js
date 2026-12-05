@@ -652,6 +652,15 @@ window.NG = (function () {
         '<div class="rank-info"><h4>' + r.name + ' <em>' + r.en + "</em></h4>" +
         '<p>' + r.xp.toLocaleString() + " XP</p></div>" +
         '<div class="rank-reward">' + (r.lv === curLv && pendingRank() ? "⚡ XP 已满 · 等待渡劫" : (r.lv <= curLv ? "" : "🔒 ") + r.reward) + "</div>";
+      if (r.lv === curLv && pendingRank()) {
+        const resume = document.createElement("button");
+        resume.type = "button";
+        resume.className = "btn btn-primary rank-breakthrough-action";
+        resume.textContent = breakthrough && breakthrough.status === "failed" ? "重新渡劫 ↻" : "开始渡劫 →";
+        resume.setAttribute("aria-label", "继续第 " + (curLv + 1) + " 阶突破挑战");
+        resume.addEventListener("click", startBreakthrough);
+        step.appendChild(resume);
+      }
       road.appendChild(step);
     });
   }
