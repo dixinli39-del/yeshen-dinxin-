@@ -100,7 +100,7 @@ window.NG = (function () {
     dailyQuiz: 0, dailyQuizDate: "",
     dailyDone: "", dailyStreak: 0,
     dailyXp: 0, dailyXpDate: "", ach: [],
-    ghHandle: "", bossFragments: [],
+    ghHandle: "",
   };
   let S = load();
 
@@ -315,11 +315,11 @@ window.NG = (function () {
     S.quizzes++;
     if (correct > S.bestQuiz) S.bestQuiz = correct;
     if (correct >= 8) grantAch("quiz-smart");
+    if (correct >= 15) grantAch("perfect-trial");
     ensureDay();
     if (S.dailyQuiz >= 30) { save(); renderAll(); return 0; }
     const n = randXP(4, 8);
     awardXP(n, "完成试炼");
-    if (correct >= 15) grantAch("perfect-trial");
     return n;
   }
 
