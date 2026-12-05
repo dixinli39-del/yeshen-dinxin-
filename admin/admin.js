@@ -37,11 +37,14 @@ function init(){
   try{user=await window.NGCloud.getUser();}catch(e){say(e.message,"error");authGate.hidden=false;return;}
   authGate.hidden=true;
   const confirmed=!!user.email_confirmed_at;
-  if(String(user.email||"").toLowerCase()==="18172629825@163.com"&&confirmed&&user.app_metadata?.role!=="super_admin"){
-   bootstrapPanel.hidden=false;say("邮箱已验证。可以执行一次性超级管理员初始化。","warning");return;
-  }
-  if(user.app_metadata?.role==="super_admin"||["admin","moderator","reviewer"].includes(user.app_metadata?.role)){
+  if(user.app_metadata?.role==="super_admin"||user.app_metadata?.role==="admin"){
    dashboard.hidden=false;await loadOverview();return;
+  }
+  if(confirmed){
+   const eligibility=await call("bootstrap-status");
+   if(eligibility.canBootstrap){
+    bootstrapPanel.hidden=false;say("邮箱已验证。此账号符合一次性超级管理员初始化条件。","warning");return;
+   }
   }
   say(confirmed?"当前账号没有管理员角色。":"请先完成邮箱验证，再返回管理员控制台。","error");
  }
