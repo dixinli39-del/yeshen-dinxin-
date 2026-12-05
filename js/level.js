@@ -31,8 +31,8 @@ window.NG = (function () {
   const ACHS = [
     { id: "first-run",    icon: "🌓", name: "初次显形", desc: "首次运行在线编辑器",       xp: 30 },
     { id: "first-sort",   icon: "🌀", name: "推演者",   desc: "完整观看一次排序推演",     xp: 30 },
-    { id: "lang-6",       icon: "📚", name: "博览群言", desc: "查看 6 种语言图鉴",       xp: 30 },
-    { id: "lang-all",     icon: "🏛️", name: "语言大师", desc: "查看全部 28 种语言图鉴",  xp: 80 },
+    { id: "lang-6",       icon: "📚", name: "三系同修", desc: "收录 Python、JavaScript、C++ 中任意两种主力工作站", xp: 30 },
+    { id: "lang-all",     icon: "🏛️", name: "三系宗师", desc: "收录 Python、JavaScript、C++ 三大主力工作站", xp: 80 },
     { id: "first-checkin",icon: "🌙", name: "每日修行", desc: "完成首次签到",           xp: 30 },
     { id: "streak-7",     icon: "🔥", name: "坚持七夜", desc: "连续签到 7 天",          xp: 150 },
     { id: "visit-7",      icon: "🌕", name: "七夜相伴", desc: "累计访问网站 7 天",      xp: 80 },
@@ -68,8 +68,8 @@ window.NG = (function () {
   const LOCKED_HINTS = {
     "first-run":"让作品第一次在星幕中显形。",
     "first-sort":"看懂秩序如何从混沌中浮现。",
-    "lang-6":"多听几种语言的声音。",
-    "lang-all":"二十八道语言之门，尽在一念之间。",
+    "lang-6":"在 Python、JavaScript、C++ 三系中选修两系。",
+    "lang-all":"三大主力工作站全部收录，方见三系全貌。",
     "first-checkin":"今夜，先为自己留一盏灯。",
     "streak-7":"七夜相续，月轮自圆。",
     "visit-7":"七次归来，星轨记住你的脚步。",
@@ -207,8 +207,9 @@ window.NG = (function () {
   function checkAllAch() {
     if (S.runs >= 1) grantAch("first-run");
     if (S.sorts >= 1) grantAch("first-sort");
-    if (S.seenLangs.length >= 6) grantAch("lang-6");
-    if (window.LANGS && S.seenLangs.length >= window.LANGS.length) grantAch("lang-all");
+    const primarySeen = ["python", "javascript", "cpp"].filter(id => S.seenLangs.indexOf(id) >= 0).length;
+    if (primarySeen >= 2) grantAch("lang-6");
+    if (primarySeen >= 3) grantAch("lang-all");
     if (S.streak >= 1) grantAch("first-checkin");
     if (S.streak >= 7) grantAch("streak-7");
     if (S.visitDays >= 7) grantAch("visit-7");
@@ -711,7 +712,8 @@ window.NG = (function () {
     document.getElementById("sCorrect").textContent = acc + "%";
     document.getElementById("sStreak").textContent = S.streak;
     document.getElementById("sVisits").textContent = S.visitDays;
-    document.getElementById("sLangs").textContent = S.seenLangs.length + "/" + (window.LANGS ? window.LANGS.length : 28);
+    const primarySeen = ["python", "javascript", "cpp"].filter(id => S.seenLangs.indexOf(id) >= 0).length;
+    document.getElementById("sLangs").textContent = primarySeen + "/3";
     document.getElementById("sCombo").textContent = S.bestCombo;
     document.getElementById("sDaily").textContent = S.dailyStreak;
     document.getElementById("sXp").textContent = fmt(S.xp);
