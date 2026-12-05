@@ -83,7 +83,7 @@ try {
     </h1>
     <p class="hero-sub">为深夜里的程序员而生的编程圣殿 —— 以 Python、JavaScript、C++ 三大主力工作站为核心，在同一套独立工作区中编写、保存和管理代码；再以算法推演、编程试炼与符阵秘境磨炼思维。</p>
 
-    <div class="hero-code" aria-label="代码示例">
+    <div class="hero-code" role="group" aria-label="代码示例">
       <div class="code-head">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
         <span class="code-title">night_god.ts</span>
@@ -147,7 +147,7 @@ try {
       <button type="button" class="btn btn-primary" id="algoRun">推演 ▶</button>
       <button type="button" class="btn btn-ghost" id="algoShuffle">打乱星轨 ⟳</button>
     </div>
-    <canvas id="sortCanvas" height="360" aria-label="排序算法可视化"></canvas>
+    <canvas id="sortCanvas" height="360" role="img" aria-label="排序算法可视化"></canvas>
     <p class="algo-meta">
       比较 <b id="statCompare">0</b> 次 · 交换 <b id="statSwap">0</b> 次 ·
       <span id="algoName">快速排序</span> · 复杂度 <code id="algoComplex">O(n log n)</code>
@@ -195,7 +195,7 @@ try {
       <div class="quiz-play hidden" id="quizPlay">
         <div class="quiz-progress">第 <b id="quizNo">1</b> / 15 题 <span class="quiz-stage" id="quizStage">第一关 · 星门初启</span><span class="quiz-combo hidden" id="quizCombo"></span></div>
         <div class="quiz-boss-timer hidden" id="quizBossTimer" role="timer" aria-live="off">星兽 Boss · 20 秒</div>
-        <h3 class="quiz-q" id="quizQ"></h3>
+        <h3 class="quiz-q" id="quizQ">准备开始天问……</h3>
         <div class="quiz-opts" id="quizOpts"></div>
         <p class="quiz-why hidden" id="quizWhy"></p>
         <button type="button" class="btn btn-ghost hidden" id="quizNext">下一题 →</button>
@@ -336,7 +336,7 @@ try {
           <input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="至少 8 位" required>
         </label>
         <div class="cloud-actions">
-          <button class="btn btn-primary" id="cloudLogin" type="button">登录云端</button>
+          <button class="btn btn-primary" id="cloudLogin" type="submit">登录云端</button>
           <button class="btn btn-ghost" id="cloudSignup" type="button">创建账号</button>
           <button class="btn btn-ghost" id="cloudLogout" type="button" hidden>退出登录</button>
         </div>
