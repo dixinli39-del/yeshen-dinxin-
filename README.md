@@ -17,6 +17,7 @@
 | 成就殿堂 | 22 枚徽章：普通 / 稀有 / 史诗 / 传说四档，含 3 枚隐藏成就与「试炼三元」羁绊称号；3 枚贡献徽章只认 GitHub 上真实合并过的投稿 |
 | 共建圣殿 | 更新日志、想法墙、共建者名录，数据源为 `data/contents.json` 静态快照 |
 | 符阵秘境 | 原生 Canvas 2D 六种玩法；手机触控与桌面键鼠、暂停、减少动效、独立场景和本机存档；进度经 `nocturne_shared` 与主站同源互通，游戏侧零网络 |
+| 游戏大厅 | 新增 V3 独立游戏目录，六款游戏具有专属封面、玩法标签、难度、预计时长和操作说明；当前首个可玩项目为能量贪吃蛇，其余五款明确标记为规划中 |
 
 ### 当前编码器优先级与游戏开发基线
 
@@ -49,6 +50,8 @@ node scripts/verify/cloud-client.test.cjs           # 云端默认关闭、登�
 
 cd game                                            # 符阵秘境的 6 套测试
 for t in smoke logic-test fix-test systems-test bridge-test brood-test gameplay-regression-test; do node "scripts/$t.js"; done
+
+node games/energy-snake/test/engine.test.cjs             # 能量贪吃蛇规则回归
 
 node scripts/verify/node/live-check.js             # 发布后跑：两个宿主的 CSP / 快照 / 有无泄漏
 ```
@@ -113,6 +116,8 @@ js/community.js             共建圣殿：读取静态快照并渲染
 js/nocturne-bridge-adapter.js 主站侧桥接：把进度并进 nocturne_shared 契约
 js/rune.js                  「符阵秘境」入口卡与战绩同步条（#runeSync）
 game/                       符阵秘境（原生 Canvas 2D，独立页面，零网络）
+games/index.html             游戏大厅（六款独立游戏目录与真实开放状态）
+games/energy-snake/           能量贪吃蛇（独立规则引擎、键盘/触屏、难度、分数和本机最高纪录）
 game/js/bridge.js           游戏侧桥接：探测主站存档、写回共享契约
 game/docs/数据打通部署说明.md 两边进度如何互通（已按本站真实结构改写）
 data/changelog.json         更新日志的手工源（随 PR 审核）
