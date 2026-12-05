@@ -7,7 +7,7 @@
 
 ```bash
 cd game
-for t in smoke logic-test fix-test systems-test bridge-test brood-test; do node "scripts/$t.js"; done
+for t in smoke logic-test fix-test systems-test bridge-test brood-test gameplay-regression-test; do node "scripts/$t.js"; done
 # 运行时冒烟 ✓ · logic 8/8 · fix 9/9 · systems 15/15 · bridge 25/25 · brood 17/17
 ```
 
@@ -44,12 +44,12 @@ for t in smoke logic-test fix-test systems-test bridge-test brood-test; do node 
 
 | # | 玩法 | 核心机制 | 操作 | 文件 |
 |---|---|---|---|---|
-| 1 | **符文织阵**（招牌） | 读敌源码 + 编排符文反制 + 心流共鸣 | 数字键 1-8 选符文 / Enter 执行 / Backspace 撤销 | weave.js (390行) |
+| 1 | **符文织阵**（招牌） | 读敌源码 + 编排符文反制 + 心流共鸣；防御/冻结状态真实生效 | 数字键 1-8、触屏点符文 / Enter 执行 / Backspace 撤销 | weave.js |
 | 2 | **心流节奏** | 音符落到判定线按空格，Perfect/Good 计连击 | 空格按拍 | rhythm.js (118行) |
 | 3 | **Bug 猎杀** | 限时点击含 bug 的代码行 | 鼠标点击 | bughunt.js (122行) |
-| 4 | **卦象推演** | 每日一卦，读线索猜卦名（日期种子） | 点击选项 | hexagram.js (98行) |
-| 5 | **星轨弹幕** | 躲避弹幕 + 收集星尘，撑满 45 秒 | WASD/方向键 | danmaku.js (133行) |
-| 6 | **代码炼金** | 两两道纹合成更高阶（合成表驱动） | 点击选择 + Enter 合成 | alchemy.js (111行) |
+| 4 | **卦象推演** | 每日一卦，日期种子固定谜题；答案按钮适配窄屏 | 点击或触摸选项 | hexagram.js |
+| 5 | **星轨弹幕** | 多种弹幕图案、碰撞与星尘收集 | WASD/方向键，按住鼠标或触屏拖动 | danmaku.js |
+| 6 | **代码炼金** | 合成表驱动；可选择两枚相同道纹（库存足够时） | 点击或触摸选择 + Enter 合成 | alchemy.js |
 
 ---
 
@@ -221,6 +221,8 @@ $ node scripts/logic-test.js
 
 ### 数据位置
 localStorage 键：`nocturne_brood_v1`（浏览器的 开发者工具→Application→LocalStorage 可查/可清）。
+
+**新增专项回归**：`node scripts/gameplay-regression-test.js` **17/17 通过**，覆盖战斗状态重置、敌方防御与冻结、节奏毫秒判定、可达成的连击成就、暂停时钟、鼠标/触屏拖动及 393px 窄屏下六种场景与菜单的布局渲染。
 
 **验证**：`node scripts/brood-test.js` **17/17 通过**（默认不采集、显式开启后才记录、匿名 id、停留计时、挂机不计、落库、无网络上传、口令解锁、锁定、关闭采集、渲染）。
 
