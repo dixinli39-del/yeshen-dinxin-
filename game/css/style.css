@@ -78,3 +78,59 @@ body.high-contrast .hint { color: #fff; }
 @media (max-width: 420px) {
   .site-editor { left: auto; right: 10px; }
 }
+
+
+/* ===== NOCTURNE 游戏场景美术升级：深空层次、清晰焦点与触屏安全区 ===== */
+html, body {
+  background:
+    radial-gradient(ellipse at 18% 18%, rgba(62, 80, 165, .24), transparent 42%),
+    radial-gradient(ellipse at 82% 78%, rgba(94, 54, 160, .18), transparent 46%),
+    #050711;
+  overscroll-behavior: none;
+}
+.frame {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 10%, rgba(68, 91, 180, .10), transparent 58%),
+    linear-gradient(180deg, rgba(6, 10, 28, .6), rgba(4, 5, 16, .92));
+}
+#game {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgba(93, 133, 224, .34),
+    0 24px 90px rgba(0, 0, 0, .52),
+    0 0 72px rgba(71, 95, 190, .14);
+}
+#game:focus-visible {
+  box-shadow: 0 0 0 2px rgba(67, 221, 251, .75), 0 24px 90px rgba(0, 0, 0, .52);
+}
+.site-back, .site-editor {
+  padding: 7px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .24);
+}
+.hint {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  color: rgba(180, 194, 235, .68);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .75);
+}
+@media (max-width: 560px) {
+  #game {
+    max-height: 100dvh;
+    box-shadow: none;
+  }
+  .site-back, .site-editor {
+    top: max(8px, env(safe-area-inset-top));
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #game, .site-back, .site-editor {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
