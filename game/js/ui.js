@@ -89,7 +89,7 @@
       return true;
     }
     if (NG.hitRect(m.x, m.y, b.pause)) {
-      NG.game.paused = !NG.game.paused;
+      NG.game.togglePause ? NG.game.togglePause() : (NG.game.paused = !NG.game.paused);
       return true;
     }
     if (NG.hitRect(m.x, m.y, b.back)) {
