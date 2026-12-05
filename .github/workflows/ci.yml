@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: "20"
 
+      - name: 后端迁移安全结构检查
+        run: node scripts/verify/backend-foundation.test.cjs
+
       - name: JS 语法检查
         run: |
           set -euo pipefail
