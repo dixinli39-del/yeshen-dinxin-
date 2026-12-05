@@ -35,7 +35,7 @@ assert.strictEqual(wall.step().type, "over", "a finished round does not continue
 const self = create();
 self.snake = [
   { x: 5, y: 5 }, { x: 5, y: 6 }, { x: 4, y: 6 },
-  { x: 4, y: 5 }, { x: 4, y: 4 }, { x: 5, y: 4 }
+  { x: 4, y: 5 }, { x: 6, y: 5 }, { x: 6, y: 6 }
 ];
 self.direction = { x: 1, y: 0 };
 self.nextDirection = { x: 1, y: 0 };
@@ -52,4 +52,4 @@ const easy = speed.tickMs();
 assert.ok(hard < normal && normal < easy, "difficulty changes actual game speed");
 assert.strictEqual(speed.setDifficulty("impossible"), false, "unknown difficulty is rejected");
 
-console.log("Energy Snake engine tests: 14 assertions passed");
+console.log("Energy Snake engine tests: 18 assertions passed");
