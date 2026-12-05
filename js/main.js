@@ -937,8 +937,14 @@ int main() {
     const previous = activeLanguage;
     if (previous === "javascript" && language !== "javascript") {
       clearTimeout(autoRunTimer);
-      if (!frameDone) killFrame("已切换工作区，JavaScript 运行会话已停止。");
-      else stopWatchdog();
+      /* 即使代码已发送 ngDone，页面脚本仍可能保留 setInterval / 事件监听；
+         切离 JS 工作区时换掉整个 iframe，确保后台任务也一并终止。 */
+      stopWatchdog();
+      frameDone = true;
+      swapFrame();
+      alive = false;
+      loaded = false;
+      recovering = false;
     }
     activeLanguage = language;
     try { localStorage.setItem("yeshen-active-editor", language); } catch (e) {}
