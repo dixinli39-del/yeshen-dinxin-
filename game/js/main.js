@@ -47,9 +47,13 @@
     NG.Weave.checkUnlocks();
     if (NG.achievements) setTimeout(() => NG.achievements.check(), 500);
 
-    // 点击任意处激活音频
-    canvas.addEventListener('click', () => NG.audio.init(), { once: true });
-    document.addEventListener('keydown', () => NG.audio.init(), { once: true });
+    // 首次真实操作激活 WebAudio，并移除引导提示，避免与画布操作说明重叠。
+    const hint = document.getElementById('hint');
+    const dismissHint = () => { if (hint) { hint.classList.add('is-hidden'); hint.setAttribute('aria-hidden', 'true'); } };
+    const activateAudio = () => { if (NG.audio && NG.audio.init) NG.audio.init(); dismissHint(); };
+    canvas.addEventListener('pointerdown', activateAudio, { once: true, passive: true });
+    document.addEventListener('keydown', activateAudio, { once: true });
+    canvas.addEventListener('click', dismissHint, { once: true });
 
     console.log('[夜神·符阵] 已启动 · 6 大玩法 + 设置/成就/触摸 · 纯前端零依赖');
   }
