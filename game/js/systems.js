@@ -25,6 +25,10 @@
     apply() {
       NG.audio.enabled = this.data.sound;
       if (!this.data.sound && NG.audio.stopMusic) NG.audio.stopMusic();
+      if (this.data.sound && NG.scenes && NG.scenes.currentName === 'rhythm' && NG.scenes.current && NG.audio.startMusic) {
+        const rhythm = NG.scenes.current;
+        if (rhythm.song && rhythm.song()) NG.audio.startMusic(rhythm.song().id, rhythm.song().bpm);
+      }
       document.body && document.body.classList.toggle('reduce-motion', this.data.reduceMotion);
       document.body && document.body.classList.toggle('high-contrast', this.data.highContrast);
     },
