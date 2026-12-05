@@ -12,7 +12,8 @@ const html = fs.readFileSync("index.html", "utf8");
   "main-content", "navLinks", "langGrid", "langFilter", "sortCanvas", "quizStart",
   "dailyBox", "preview", "consoleOut", "runBtn", "stopBtn", "rankRoad", "badgeWall",
   "profileModal", "checkinModal", "levelupModal", "toasts",
-  "commStatus", "commLog", "commIdeas", "commContribs", "contribList", "ghHandle"
+  "commStatus", "commLog", "commIdeas", "commContribs", "contribList", "ghHandle",
+  "cloudAccount", "cloudStatus", "cloudEmail", "cloudPassword", "cloudAnalyticsConsent", "cloudProgressConsent", "cloudSync", "cloudReport"
 ].forEach(id => {
   if (!new RegExp('id="' + id + '"').test(html)) fail.push("index.html 缺少 #" + id);
 });
@@ -22,8 +23,8 @@ const frame = (html.match(/<iframe[^>]*id="preview"[^>]*>/) || [""])[0];
 if (!/sandbox=/.test(frame)) fail.push("预览 iframe 缺少 sandbox");
 if (/allow-same-origin/.test(frame)) fail.push("预览 iframe 不得带 allow-same-origin");
 
-/* 3. CSP 没有被放宽：共建数据只能同源取 */
-if (!/connect-src 'self' data: blob:/.test(html)) fail.push("CSP connect-src 被改动");
+/* 3. 主站 CSP 仅额外允许 Supabase HTTPS；符阵秘境继续保持 connect-src 'none' */
+if (!/connect-src 'self' https:\/\/\*\.supabase\.co data: blob:/.test(html)) fail.push("主站 CSP 未精确允许 Supabase HTTPS 连接");
 
 /* 4. 引用到的本地文件必须真的存在（历史教训：5 个引用文件全缺） */
 (html.match(/(?:src|href)="([^"]+)"/g) || []).map(s => s.replace(/^[a-z]+="/, "").replace(/"$/, "")).forEach(r => {
@@ -51,7 +52,7 @@ fs.readdirSync("data").filter(f => f.endsWith(".json")).forEach(f => {
   }
 });
 
-/* 7. 前端绝不直连 GitHub API，也不得出现 token */
+/* 7. 前端只通过云端适配器连接 Supabase；禁止 GitHub API 与仓库密钥 */
 ["js", "css"].concat(["index.html"]).forEach(p => {
   (fs.statSync(p).isDirectory() ? fs.readdirSync(p).map(f => p + "/" + f) : [p]).forEach(f => {
     const t = fs.readFileSync(f, "utf8");
