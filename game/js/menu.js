@@ -77,11 +77,11 @@
 
     realmRect(i) {
       const w = G.w, mobile = w < 560;
-      const cols = mobile ? 1 : (w < 900 ? 2 : 4);
+      const cols = mobile ? 2 : (w < 900 ? 3 : 4);
       const gapX = mobile ? 8 : 14, gapY = mobile ? 7 : 14;
       const margin = mobile ? 22 : 28;
       const cw = Math.min(190, (w - margin * 2 - gapX * (cols - 1)) / cols);
-      const ch = mobile ? 54 : 72;
+      const ch = mobile ? 62 : 72;
       const rows = Math.ceil(D.REALMS_WEAVE.length / cols);
       const totalH = rows * ch + (rows - 1) * gapY;
       const startX = (w - (cols * cw + (cols - 1) * gapX)) / 2;
@@ -266,9 +266,9 @@
       ctx.save();
       ctx.fillStyle = 'rgba(5,5,15,0.88)'; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#c7c7ff'; ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('⚔ 选择秘境', w / 2, h * 0.22);
+      ctx.fillText('⚔ 符文织阵 · 三章十二关', w / 2, h * 0.22);
       ctx.fillStyle = '#8b8bb0'; ctx.font = '14px system-ui';
-      ctx.fillText('点击已解锁秘境进入 · 可重玩任意关卡 · ESC 取消', w / 2, h * 0.22 + 30);
+      ctx.fillText('每章四关，章末首领 · 点击已解锁关卡进入 · ESC 取消', w / 2, h * 0.22 + 30);
 
       const maxUnlocked = Math.min(NG.save.data.best['weave'] || 0, D.REALMS_WEAVE.length - 1);
       D.REALMS_WEAVE.forEach((r, i) => {
@@ -280,10 +280,14 @@
         ctx.strokeStyle = hover ? '#7c9cff' : 'rgba(124,108,255,0.5)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(b.x, b.y, b.w, b.h, 10); else ctx.rect(b.x, b.y, b.w, b.h);
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = locked ? '#8b8bb0' : '#fff'; ctx.font = 'bold 17px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText((locked ? '🔒 ' : '') + r.name, b.x + b.w / 2, b.y + 32);
-        ctx.fillStyle = '#8b8bb0'; ctx.font = '12px system-ui';
-        ctx.fillText(`敌 ${r.enemies.length} · 奖励 ${r.reward}`, b.x + b.w / 2, b.y + 54);
+        const chapterColor = r.chapter === 1 ? '#6ef3d6' : r.chapter === 2 ? '#9b7bff' : '#ffc857';
+        ctx.fillStyle = chapterColor; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('第' + r.chapter + '章', b.x + 9, b.y + 15);
+        ctx.fillStyle = locked ? '#8b8bb0' : '#fff'; ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText((locked ? '🔒 ' : '') + r.name + (r.boss ? ' · BOSS' : ''), b.x + b.w / 2, b.y + 34);
+        ctx.fillStyle = '#8b8bb0'; ctx.font = '11px system-ui';
+        const stars = Math.max(0, Math.min(3, Number(NG.save.data.best['weaveLevel' + i + 'Stars']) || 0));
+        ctx.fillText(`敌 ${r.enemies.length} · 奖励 ${r.reward} · ${'★'.repeat(stars)}${'☆'.repeat(3-stars)}`, b.x + b.w / 2, b.y + 54);
         ctx.globalAlpha = 1;
       });
       ctx.restore();
