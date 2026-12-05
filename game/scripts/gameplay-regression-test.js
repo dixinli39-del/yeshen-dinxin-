@@ -180,6 +180,10 @@ check(['win','lose','combo','idle'].every(function (kind) { return NG.companion.
   "小夜胜负、连击、发呆四种情境各至少八句台词");
 check(typeof NG.companion.handleInput === 'function' && typeof NG.companion.render === 'function', "小夜陪伴支持收起与画面绘制");
 
+/* 符文织阵：三章十二关，每章末尾都有首领，敌人 ID 全部可解析。 */
+check(NG.data.validateWeaveRealms() === true && NG.data.weaveRealmsValid === true, "符文织阵 3 章 12 关配置自动校验通过");
+check(NG.data.REALMS_WEAVE.filter(function (r) { return r.boss; }).length === 3, "符文织阵每章各有一场首领战");
+
 /* 暂停冻结场景计时与游戏时间 */
 NG.scenes.go("bughunt");
 Bug.timeLeft = 5;
