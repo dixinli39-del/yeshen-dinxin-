@@ -160,8 +160,9 @@
           if (!NG.hitRect(m.x, m.y, this.optionRect(i))) continue;
           this.chosen = this.options[i]; this.answered = true;
           this.correct = this.chosen === this.puzzle.answer;
-          if (this.correct && !this.practiceMode) {
-            A.correct(); this.gain = 50; NG.save.addCultivation(this.gain);
+          if (this.correct) {
+            A.correct();
+            if (!this.practiceMode) { this.gain = 50; NG.save.addCultivation(this.gain);
             const todayKey = 'hex_' + U.todaySeed();
             if (!NG.save.data.log.includes(todayKey)) NG.save.data.log.push(todayKey);
             this.writeCard(this.createCard(this.puzzle));
@@ -169,6 +170,7 @@
             NG.save.data.best['hexagramStars'] = Math.max(NG.save.data.best['hexagramStars'] || 0, 3);
             NG.save.save();
             P.burst(G.w / 2, G.h * 0.5, 30, { color: '#c58cff', shape: 'circle' });
+            }
           } else A.wrong();
           break;
         }
@@ -183,19 +185,20 @@
       const c = this.card || this.createCard(this.puzzle);
       ctx.save();
       ctx.fillStyle = 'rgba(12,13,38,0.9)'; ctx.strokeStyle = 'rgba(255,200,87,0.65)'; ctx.lineWidth = 1.5;
-      const cardW = Math.min(w - 32, 620), cardX = (w - cardW) / 2, cardY = 144, cardH = h - 300;
+      const compact = h < 680;
+      const cardW = Math.min(w - 32, 620), cardX = (w - cardW) / 2, cardY = compact ? 122 : 144, cardH = h - (compact ? 250 : 300);
       ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cardX, cardY, cardW, cardH, 18); else ctx.rect(cardX, cardY, cardW, cardH);
       ctx.fill(); ctx.stroke();
-      S.drawMascot(ctx, w / 2, cardY + 78, 68, 'happy');
-      ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; ctx.font = 'bold 25px system-ui';
-      ctx.fillText(c.name + '卦 · 今日运势', w / 2, cardY + 140);
-      ctx.fillStyle = '#e7e9ff'; ctx.font = '13px system-ui'; ctx.fillText(c.meaning, w / 2, cardY + 174);
-      this.drawTrigram(ctx, w / 2, cardY + 235, c.lines, 0.72);
-      ctx.fillStyle = '#6ef3d6'; ctx.font = 'bold 18px system-ui'; ctx.fillText('宜 · ' + c.yi, w / 2, cardY + 302);
-      ctx.fillStyle = '#ff8585'; ctx.fillText('忌 · ' + c.ji, w / 2, cardY + 334);
-      ctx.fillStyle = '#c9cbee'; ctx.font = '12px system-ui'; ctx.fillText(c.note, w / 2, cardY + 366);
-      ctx.fillStyle = '#aeb8dc'; ctx.fillText('编程类比：' + c.analogy, w / 2, cardY + 394);
-      ctx.fillStyle = '#9b7bff'; ctx.fillText('连续参悟 ' + this.getStreak() + ' 天', w / 2, cardY + 422);
+      S.drawMascot(ctx, w / 2, cardY + (compact ? 48 : 78), compact ? 50 : 68, 'happy');
+      ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; ctx.font = compact ? 'bold 19px system-ui' : 'bold 25px system-ui';
+      ctx.fillText(c.name + '卦 · 今日运势', w / 2, cardY + (compact ? 94 : 140));
+      ctx.fillStyle = '#e7e9ff'; ctx.font = compact ? '10px system-ui' : '13px system-ui'; ctx.fillText(c.meaning, w / 2, cardY + (compact ? 122 : 174));
+      this.drawTrigram(ctx, w / 2, cardY + (compact ? 168 : 235), c.lines, compact ? 0.52 : 0.72);
+      ctx.fillStyle = '#6ef3d6'; ctx.font = compact ? 'bold 14px system-ui' : 'bold 18px system-ui'; ctx.fillText('宜 · ' + c.yi, w / 2, cardY + (compact ? 218 : 302));
+      ctx.fillStyle = '#ff8585'; ctx.fillText('忌 · ' + c.ji, w / 2, cardY + (compact ? 244 : 334));
+      ctx.fillStyle = '#c9cbee'; ctx.font = compact ? '10px system-ui' : '12px system-ui'; ctx.fillText(c.note, w / 2, cardY + (compact ? 270 : 366));
+      ctx.fillStyle = '#aeb8dc'; ctx.fillText('编程类比：' + c.analogy, w / 2, cardY + (compact ? 294 : 394));
+      ctx.fillStyle = '#9b7bff'; ctx.fillText('连续参悟 ' + this.getStreak() + ' 天', w / 2, cardY + (compact ? 318 : 422));
       ctx.restore();
       const labels = ['保存今日卡片', '无奖励练习', '卦象图鉴', '打卡日历'];
       labels.forEach((label, i) => {
@@ -205,16 +208,16 @@
     },
     renderIndex(ctx, w, h) {
       this.renderHeader(ctx, w, '八卦图鉴 · 从上到下读爻');
-      const cols = 2, gap = 14, margin = 22, cw = (w - margin * 2 - gap) / cols, ch = 112;
+      const cols = 2, gap = 10, margin = 18, compact = h < 680, cw = (w - margin * 2 - gap) / cols, ch = compact ? 82 : 108;
       D.HEXAGRAMS.forEach((hex, i) => {
-        const x = margin + (i % cols) * (cw + gap), y = 132 + Math.floor(i / cols) * (ch + 12);
+        const x = margin + (i % cols) * (cw + gap), y = (compact ? 112 : 132) + Math.floor(i / cols) * (ch + 10);
         ctx.fillStyle = 'rgba(16,18,48,0.88)'; ctx.strokeStyle = 'rgba(155,123,255,0.45)';
         ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, cw, ch, 12); else ctx.rect(x, y, cw, ch);
         ctx.fill(); ctx.stroke();
         ctx.textAlign = 'left'; ctx.fillStyle = '#ffc857'; ctx.font = 'bold 16px system-ui'; ctx.fillText(hex.name + '卦', x + 12, y + 24);
-        this.drawTrigram(ctx, x + cw - 46, y + 52, hex.lines, 0.38);
-        ctx.fillStyle = '#d5daf4'; ctx.font = '10px system-ui'; ctx.fillText(hex.meaning, x + 12, y + 49, cw - 80);
-        ctx.fillStyle = '#6ef3d6'; ctx.fillText('类比：' + hex.analogy, x + 12, y + 76, cw - 24);
+        this.drawTrigram(ctx, x + cw - 42, y + 44, hex.lines, compact ? 0.28 : 0.34);
+        ctx.fillStyle = '#d5daf4'; ctx.font = '10px system-ui'; ctx.fillText(hex.meaning, x + 12, y + 44, cw - 72);
+        ctx.fillStyle = '#6ef3d6'; ctx.fillText('类比：' + hex.analogy, x + 12, y + (compact ? 64 : 76), cw - 24);
       });
       ctx.textAlign = 'center'; ctx.fillStyle = '#9ca7cb'; ctx.font = '12px system-ui'; ctx.fillText('点击任意处返回今日卡片', w / 2, h - 24);
     },
