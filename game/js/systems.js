@@ -82,6 +82,8 @@
         NG.input.mouse.x = p.x; NG.input.mouse.y = p.y;
       }, { passive: false });
       canvas.addEventListener('touchend', e => { e.preventDefault(); NG.input.mouse.down = false; }, { passive: false });
+      canvas.addEventListener('touchcancel', () => { NG.input.mouse.down = false; }, { passive: true });
+      if (canvas.style) canvas.style.touchAction = 'none';
       this.enabled = true;
     }
   };
@@ -183,16 +185,23 @@
       } else {
         ctx.fillStyle = '#c7c7ff'; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'left';
         ctx.fillText(`🏆 成就（${Ach.unlockedCount()}/${Ach.list.length}）`, px + 30, py + 44);
+        /* 两列成就墙：12 枚成就完整落在面板内，不再溢出画布底部。 */
+        const cols = 2, gapX = 10, gapY = 8;
+        const cardW = (pw - 60 - gapX) / cols, cardH = 52;
         Ach.list.forEach((a, i) => {
-          const y = 130 + i * 46;
+          const col = i % cols, row = Math.floor(i / cols);
+          const x = px + 30 + col * (cardW + gapX), y = 126 + row * (cardH + gapY);
           const on = Ach.isUnlocked(a.id);
-          ctx.globalAlpha = on ? 1 : 0.45;
+          ctx.globalAlpha = on ? 1 : 0.55;
           ctx.fillStyle = on ? 'rgba(255,207,92,0.12)' : 'rgba(124,108,255,0.06)';
-          ctx.fillRect(px + 30, y, pw - 60, 38);
-          ctx.fillStyle = on ? '#ffcf5c' : '#8b8bb0'; ctx.font = '16px system-ui'; ctx.textAlign = 'left';
-          ctx.fillText((on ? '🏆 ' : '🔒 ') + a.name, px + 44, y + 25);
-          ctx.fillStyle = '#8b8bb0'; ctx.font = '13px system-ui'; ctx.textAlign = 'right';
-          ctx.fillText(a.desc, px + pw - 44, y + 25);
+          ctx.strokeStyle = on ? 'rgba(255,207,92,0.38)' : 'rgba(124,108,255,0.18)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, cardW, cardH, 7); else ctx.rect(x, y, cardW, cardH);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = on ? '#ffcf5c' : '#a9a9c9'; ctx.font = '14px system-ui'; ctx.textAlign = 'left';
+          ctx.fillText((on ? '🏆 ' : '🔒 ') + a.name, x + 10, y + 21);
+          ctx.fillStyle = '#8b8bb0'; ctx.font = '11px system-ui';
+          ctx.fillText(a.desc, x + 10, y + 40, cardW - 20);
           ctx.globalAlpha = 1;
         });
       }
