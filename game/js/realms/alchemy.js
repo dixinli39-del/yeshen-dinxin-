@@ -13,10 +13,13 @@
     },
     items() { return Object.keys(this.inventory).filter(k => this.inventory[k] > 0); },
     itemRect(i, n) {
-      const cols = Math.min(5, n), bw = 120, bh = 64, gap = 14;
+      const gap = G.w < 520 ? 8 : 14;
+      const cols = Math.max(1, Math.min(5, Math.floor((G.w - 36 + gap) / (120 + gap))));
+      const bw = Math.min(120, (G.w - 36 - (cols - 1) * gap) / cols);
+      const bh = G.h < 560 ? 56 : 64;
       const totalW = cols * bw + (cols - 1) * gap;
       const startX = (G.w - totalW) / 2;
-      const startY = 160;
+      const startY = G.h < 560 ? 138 : 160;
       const col = i % cols, row = Math.floor(i / cols);
       return { x: startX + col * (bw + gap), y: startY + row * (bh + gap), w: bw, h: bh };
     },
@@ -27,8 +30,14 @@
         for (let i = 0; i < items.length; i++) {
           if (NG.hitRect(m.x, m.y, this.itemRect(i, items.length))) {
             const name = items[i];
-            if (this.selected.includes(name)) this.selected = this.selected.filter(x => x !== name);
-            else { this.selected.push(name); if (this.selected.length > 2) this.selected.shift(); }
+            const selectedCount = this.selected.filter(x => x === name).length;
+            if (selectedCount >= (this.inventory[name] || 0)) {
+              const selectedAt = this.selected.indexOf(name);
+              if (selectedAt >= 0) this.selected.splice(selectedAt, 1);
+            } else {
+              this.selected.push(name);
+              if (this.selected.length > 2) this.selected.shift();
+            }
             A.click();
             break;
           }
@@ -69,7 +78,7 @@
       ctx.fillStyle = '#9cff6c'; ctx.font = 'bold 28px system-ui';
       ctx.fillText('⚗ 代码炼金', w / 2, 100);
       ctx.fillStyle = '#8b8bb0'; ctx.font = '13px system-ui';
-      ctx.fillText(`选两个道纹（Enter 合成）· 步数 ${this.steps}/${D.ALCHEMY.maxSteps} · 已发现 ${this.discovered.length}`, w / 2, 125);
+      ctx.fillText(`选两个道纹（可选同类两枚）· Enter 合成 · 步数 ${this.steps}/${D.ALCHEMY.maxSteps} · 发现 ${this.discovered.length}`, w / 2, 125);
 
       if (this.done) {
         ctx.fillStyle = '#fff'; ctx.font = '20px system-ui';
@@ -81,7 +90,8 @@
       const items = this.items();
       items.forEach((name, i) => {
         const b = this.itemRect(i, items.length);
-        const sel = this.selected.includes(name);
+        const selectedCount = this.selected.filter(x => x === name).length;
+        const sel = selectedCount > 0;
         ctx.fillStyle = sel ? U.rgba('#9cff6c', 0.3) : 'rgba(10,10,31,0.85)';
         ctx.strokeStyle = sel ? '#9cff6c' : 'rgba(124,108,255,0.5)';
         ctx.lineWidth = sel ? 2.5 : 1.5;
@@ -90,7 +100,7 @@
         ctx.fillStyle = '#fff'; ctx.font = '600 16px system-ui'; ctx.textAlign = 'center';
         ctx.fillText(name, b.x + b.w / 2, b.y + b.h / 2 - 4);
         ctx.fillStyle = '#ffcf5c'; ctx.font = '12px system-ui';
-        ctx.fillText('×' + this.inventory[name], b.x + b.w / 2, b.y + b.h / 2 + 16);
+        ctx.fillText('×' + this.inventory[name] + (selectedCount ? ' · 已选' + selectedCount : ''), b.x + b.w / 2, b.y + b.h / 2 + 16);
       });
 
       if (this.selected.length === 2) {
