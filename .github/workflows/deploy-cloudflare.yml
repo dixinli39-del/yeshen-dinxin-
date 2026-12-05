@@ -47,4 +47,4 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         if: steps.credentials.outputs.available == 'true'
-        run: npx --yes wrangler@4 pages deploy dist --project-name yeshen-1aj --branch main --commit-dirty=true
+        run: npx --yes wrangler@4 pages deploy dist --project-name yeshan --branch main --commit-dirty=true
