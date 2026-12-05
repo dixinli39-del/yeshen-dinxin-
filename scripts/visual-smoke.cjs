@@ -71,10 +71,12 @@ const path = require('node:path');
       const mascot = await window.NG.sprites.loadAssets();
       const enemies = await window.NG.sprites.loadEnemyAssets();
       const runes = await window.NG.sprites.loadRuneAssets();
+      const backgrounds = await window.NG.sprites.loadBackgroundAssets();
+      const stickers = await window.NG.sprites.loadStickerAssets();
       window.NG.scenes.go('weave', { realmIndex: 0 });
-      return { mascot, enemies, runes, ready: window.NG.sprites.assetsReady };
+      return { mascot, enemies, runes, backgrounds, stickers, ready: window.NG.sprites.assetsReady };
     });
-    if (!assets.mascot || !assets.enemies || !assets.runes) {
+    if (!assets.mascot || !assets.enemies || !assets.runes || !assets.backgrounds || !assets.stickers) {
       failures.push('one or more original SVG sprite atlases failed to load: ' + JSON.stringify(assets));
     }
     await gameDesktop.page.waitForTimeout(450);
