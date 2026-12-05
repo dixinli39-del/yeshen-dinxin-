@@ -255,5 +255,6 @@ NG.data.HEXAGRAMS.forEach(function (hex) {
 });
 check(NG.data.BUG_SAMPLES.length >= 60 && NG.data.validateBugSamples(),
   "Bug 猎杀题库至少 60 题且 ID、唯一错误行、解析与语言难度覆盖通过");
-\nconsole.log("\n结果：" + passed + " 通过 / " + failed + " 失败");
+
+console.log("\n结果：" + passed + " 通过 / " + failed + " 失败");
 process.exit(failed === 0 ? 0 : 1);
