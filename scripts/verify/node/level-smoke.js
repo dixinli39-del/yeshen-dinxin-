@@ -193,5 +193,41 @@ console.log("\n[8] 隐藏成就、稀有度与组合羁绊");
   check("达到每日 XP 上限仍可解锁完美试炼", NG.state().ach.includes("perfect-trial"));
 }
  
+console.log("\n[9] 七日修炼日程：第 3/7 夜奖励、断签与总 XP 保留");
+{
+  const RealDate = Date;
+  let clock = new RealDate(2026, 11, 1, 2, 0, 0);
+  global.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [clock.getTime()])); }
+    static now() { return clock.getTime(); }
+  };
+  try {
+    const { NG } = load();
+    const day1 = NG.checkIn();
+    check("首夜签到进入第 1/7 夜", day1.day === 1 && NG.state().streak === 1);
+    clock.setDate(clock.getDate() + 1);
+    const day2 = NG.checkIn();
+    clock.setDate(clock.getDate() + 1);
+    const day3 = NG.checkIn();
+    check("第 3 夜奖励额外 +10 XP", day3.day === 3 && day3.xp >= 13 && day3.xp <= 16, String(day3.xp));
+    clock.setDate(clock.getDate() + 1); NG.checkIn();
+    clock.setDate(clock.getDate() + 1); NG.checkIn();
+    clock.setDate(clock.getDate() + 1); NG.checkIn();
+    clock.setDate(clock.getDate() + 1);
+    const day7 = NG.checkIn();
+    check("第 7 夜奖励额外 +25 XP", day7.day === 7 && day7.xp >= 28 && day7.xp <= 31, String(day7.xp));
+    check("七夜成就已解锁", NG.state().ach.includes("streak-7"));
+    const beforeDuplicate = NG.state().xp;
+    check("同日重复签到不重复奖励", NG.checkIn() === null && NG.state().xp === beforeDuplicate);
+    const beforeBreak = NG.state().xp;
+    clock.setDate(clock.getDate() + 2);
+    const afterBreak = NG.checkIn();
+    check("断签后连续天数重置为 1", afterBreak.streak === 1 && NG.state().streak === 1);
+    check("断签不清空累计 XP", NG.state().xp > beforeBreak);
+  } finally {
+    global.Date = RealDate;
+  }
+}
+ 
 console.log("\n" + (fails ? "✗ " + fails + " 项失败" : "✓ 全部通过") + "\n");
 process.exit(fails ? 1 : 0);
