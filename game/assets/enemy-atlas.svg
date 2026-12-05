@@ -73,10 +73,10 @@
 </g>
 <!-- Hit state row: each identity reuses its idle silhouette with a bright impact response. -->
 <g transform="translate(0 512)" filter="url(#hit)"><use href="#enemy-bug"/></g>
-<g transform="translate(512 512)" filter="url(#hit)"><use href="#enemy-serpent"/></g>
-<g transform="translate(1024 512)" filter="url(#hit)"><use href="#enemy-jelly"/></g>
-<g transform="translate(1536 512)" filter="url(#hit)"><use href="#enemy-beast"/></g>
-<g transform="translate(2048 512)" filter="url(#hit)"><use href="#enemy-dragon"/></g>
+<g transform="translate(512 512)" filter="url(#hit)"><use href="#enemy-serpent" transform="translate(-512 0)"/></g>
+<g transform="translate(1024 512)" filter="url(#hit)"><use href="#enemy-jelly" transform="translate(-1024 0)"/></g>
+<g transform="translate(1536 512)" filter="url(#hit)"><use href="#enemy-beast" transform="translate(-1536 0)"/></g>
+<g transform="translate(2048 512)" filter="url(#hit)"><use href="#enemy-dragon" transform="translate(-2048 0)"/></g>
 <!-- Impact flare accents; artwork remains legible beneath the hit flash. -->
 <g transform="translate(0 512)"><circle cx="256" cy="256" r="210" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 22" opacity=".7"/><path d="M70 90L110 132M402 90L362 132M70 420L112 380M402 420L360 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
 <g transform="translate(512 512)"><circle cx="256" cy="256" r="210" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 22" opacity=".7"/><path d="M70 90L110 132M402 90L362 132M70 420L112 380M402 420L360 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
