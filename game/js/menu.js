@@ -139,6 +139,9 @@
       const rx = b.w * 0.47, ry = b.h * 0.37;
       const best = Math.max(0, Number(NG.save.data.best[c.id]) || 0);
       const stars = Math.max(0, Math.min(3, Number(NG.save.data.best[c.id + 'Stars']) || 0));
+      const metaLabel = c.id === 'weave' ? ('秘境进度 ' + best) :
+        c.id === 'alchemy' ? ('已发现 ' + best + '/30') :
+        c.id === 'hexagram' ? (best ? '今日已参悟' : '今日未参悟') : ('最高分 ' + best);
       const hover = !!c._hover;
 
       ctx.save();
@@ -187,7 +190,7 @@
       ctx.fillStyle = '#fff'; ctx.font = compact ? '600 12px system-ui' : '700 16px system-ui';
       ctx.fillText(c.name, titleX, cy - (compact ? 7 : 20));
       ctx.fillStyle = '#c4c9e8'; ctx.font = compact ? '9px system-ui' : '11px system-ui';
-      ctx.fillText('最高分 ' + best, b.x + 14, cy + (compact ? 13 : 12));
+      ctx.fillText(metaLabel, b.x + 14, cy + (compact ? 13 : 12));
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffc857'; ctx.font = compact ? '10px system-ui' : '13px system-ui';
       ctx.fillText('★'.repeat(stars) + '☆'.repeat(3 - stars) + '  ' + stars + '/3', b.x + b.w - 14, cy + (compact ? 13 : 12));
