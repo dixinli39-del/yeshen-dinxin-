@@ -193,7 +193,13 @@
   /* ---------------- 游戏主循环 ---------------- */
   const Game = NG.game = {
     canvas: null, ctx: null, w: 960, h: 600, dpr: 1,
-    _last: 0, time: 0, running: false, shake: 0, shakeX: 0, shakeY: 0, paused: false,
+    _last: 0, time: 0, running: false, shake: 0, shakeX: 0, shakeY: 0,
+    paused: false, userPaused: false, visibilityPaused: false,
+    setPaused(value) {
+      this.userPaused = !!value;
+      this.paused = this.userPaused || this.visibilityPaused;
+    },
+    togglePause() { this.setPaused(!this.userPaused); },
     init(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
@@ -215,8 +221,9 @@
       this.running = true; this._last = U.now();
       // 切到后台自动暂停，回来恢复（避免时间飞逝）
       global.addEventListener('visibilitychange', () => {
-        if (document.hidden) this.paused = true;
-        else { this.paused = false; this._last = U.now(); }
+        this.visibilityPaused = !!document.hidden;
+        this.paused = this.userPaused || this.visibilityPaused;
+        if (!this.visibilityPaused) this._last = U.now();
       });
       const loop = (t) => {
         if (!this.running) return;
@@ -234,7 +241,7 @@
       if (NG.systemsUpdate && NG.systemsUpdate(dt)) return;
       // P 键暂停/继续（设置面板打开时不响应）
       if (Input.pressed['p'] || Input.pressed['P']) {
-        if (!(NG.panels && NG.panels.isOpen())) { this.paused = !this.paused; if (NG.audio) NG.audio.click(); }
+        if (!(NG.panels && NG.panels.isOpen())) { this.togglePause(); if (NG.audio) NG.audio.click(); }
       }
       // 暂停必须同时冻结场景时钟、粒子和镜头震动；避免暂停期间 BugHunt 等计时仍然流逝。
       if (this.paused) return;
