@@ -5,7 +5,8 @@
 ## 技术边界
 
 - 身份认证与 PostgreSQL：Supabase Auth + PostgreSQL。
-- 用户数据隔离：所有用户数据表启用 Row Level Security（RLS）。
+- 用户数据隔离：所有公开业务表启用 Row Level Security（RLS），并显式授予各数据库角色最小权限。
+- 内部函数：放在不暴露给 Data API 的 `private` schema；所有 `SECURITY DEFINER` 函数固定 `search_path = ''` 并撤销 `PUBLIC` / 客户端角色执行权限。授权检查 helper 使用 `SECURITY INVOKER`。
 - 学习分析与云端进度同步：两项独立授权，默认均为关闭。
 - 用户代码：不上传源码正文、不在 Supabase Edge Function 或数据库中执行任意代码。
 - 虫母：固定七级职责；任务表和安全事件表仅服务端可访问。七级是职责层级，不允许无限分裂。
@@ -26,13 +27,17 @@
 - `security_events`：仅服务端访问的安全事件；高危事件触发最小化 PostgreSQL NOTIFY 消息。
 - `weekly_reports`：个人周报，只允许本人读取。
 
+内部函数（资料更新时间、注册资料初始化、授权检查、安全事件通知、周报生成）位于 `private` schema，不属于公开 Data API。周报生成函数只授予 `service_role` 执行。
+
 ## 部署步骤
 
 1. 在 Supabase 创建项目并设置数据库强密码。
 2. 在 Supabase SQL Editor 执行迁移文件，或在配置 Supabase CLI 后使用 `supabase db push`。
-3. 在 Authentication 配置邮箱验证与站点回调 URL。
-4. 先用两个测试账号验证 RLS：账号 A 不得读取账号 B 的资料、授权、事件、进度和周报。
-5. 未部署并验证数据库前，不启用前端云端功能。
+3. 在 API / Data API 设置中确保 `public` schema 已暴露，`private` schema 不得加入 Exposed schemas；Data API 访问同时受 GRANT 和 RLS 两层控制。
+4. 在 Authentication 配置邮箱验证与站点回调 URL。
+5. 先用两个测试账号验证 RLS：账号 A 不得读取账号 B 的资料、授权、事件、进度和周报。
+6. 检查数据库安全 Issues / Advisors，确认无公开函数或未受保护表。
+7. 未部署并验证数据库前，不启用前端云端功能。
 
 ## 安全验收
 
@@ -41,7 +46,10 @@
 - 未开启 `learning_analytics` 时不能新增学习事件和编辑器会话。
 - 未开启 `cloud_progress_sync` 时不能读写云端进度快照。
 - authenticated / anon 不能读取或写入虫母任务、安全事件。
-- 每周报告函数仅授予 service_role 执行。
+- 内部 `SECURITY DEFINER` 函数仅位于 `private` schema，固定空 `search_path`，不对客户端角色开放执行权限。
+- 每周报告函数仅授予 `service_role` 执行。
+- `public` 表先撤销 `PUBLIC` / `anon` 权限，再按角色授予最小权限；服务端角色显式拥有所需权限。
+- `private` schema 不得列入 Supabase Data API 的 Exposed schemas。
 - 任意用户代码不得传入数据库、日志、周报或虫母任务输入。
 
 ## 尚未上线的功能
