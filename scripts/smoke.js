@@ -132,6 +132,7 @@ if (!/id="runeSync"/.test(html)) fail.push("index.html 缺少秘境进度同步�
 });
 const browserSources = ["js/cloud-platform.js", "js/cloud-account.js", "admin/admin.js"].map(f => fs.readFileSync(f, "utf8")).join("\n");
 if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(browserSources)) fail.push("浏览器代码不得包含 Supabase 服务端密钥");
+if (browserSources.includes("18172629825@163.com")) fail.push("所有者邮箱不得硬编码进公开浏览器代码");
 if (!/verify_jwt\s*=\s*true/.test(fs.readFileSync("backend/supabase/config.toml", "utf8"))) fail.push("管理员 Edge Function 必须启用 JWT 验证");
 
 if (fail.length) {
