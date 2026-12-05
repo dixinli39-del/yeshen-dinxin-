@@ -10,25 +10,34 @@
 
   /* ---------------- 星空背景（视差） ---------------- */
   const stars = [];
+  let starfieldW = 0, starfieldH = 0, starfieldLastT = null;
   S.initStars = function (w, h, n) {
     stars.length = 0;
+    starfieldW = w; starfieldH = h; starfieldLastT = null;
     for (let i = 0; i < n; i++) {
       stars.push({ x: Math.random() * w, y: Math.random() * h, z: U.rand(0.3, 1), r: U.rand(0.4, 1.8), tw: U.rand(0, Math.PI * 2) });
     }
   };
   S.drawStarfield = function (ctx, w, h, t) {
-    if (!stars.length) S.initStars(w, h, 140);
+    /* 画布尺寸变化时重建星图；移动端旋转屏幕后不会留下旧尺寸的星点分布。 */
+    if (!stars.length || w !== starfieldW || h !== starfieldH) S.initStars(w, h, 140);
+    const dt = starfieldLastT === null ? 0 : U.clamp(t - starfieldLastT, 0, 0.05);
+    starfieldLastT = t;
     // 深空渐变
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0a0a1f'); g.addColorStop(0.5, '#0d0d26'); g.addColorStop(1, '#08081a');
+    g.addColorStop(0, '#080b20'); g.addColorStop(0.52, '#11152f'); g.addColorStop(1, '#080a1b');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // 星点
+    // 远景能量雾：克制的青紫光，不覆盖玩法主体。
+    const haze = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.62);
+    haze.addColorStop(0, 'rgba(75,91,180,0.10)'); haze.addColorStop(0.58, 'rgba(45,83,125,0.035)'); haze.addColorStop(1, 'rgba(5,7,20,0)');
+    ctx.fillStyle = haze; ctx.fillRect(0, 0, w, h);
+    // 星点与柔和闪烁：使用秒为单位的 dt，动画不再依赖显示器帧率。
     for (const s of stars) {
-      const tw = 0.5 + 0.5 * Math.sin(t * 0.002 + s.tw);
+      const tw = 0.5 + 0.5 * Math.sin(t * 1.7 + s.tw);
       ctx.globalAlpha = 0.3 + 0.7 * tw * s.z;
-      ctx.fillStyle = s.z > 0.7 ? '#c7c7ff' : '#8888bb';
+      ctx.fillStyle = s.z > 0.7 ? '#d7e6ff' : '#888fc4';
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.z, 0, Math.PI * 2); ctx.fill();
-      s.y += s.z * 0.15;
+      s.y += s.z * 9 * dt;
       if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
     }
     ctx.globalAlpha = 1;
@@ -46,7 +55,7 @@
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.ellipse(0, 20 * scale, 40 * scale, 12 * scale, 0, 0, Math.PI * 2); ctx.fill();
 
-    const bob = Math.sin(t * 0.004) * 3 * scale;
+    const bob = Math.sin(t * 2.6) * 3 * scale;
     ctx.translate(0, bob);
     if (hurt) ctx.filter = 'brightness(2) saturate(0.3)';
 
@@ -76,7 +85,7 @@
     ctx.strokeStyle = U.rgba(color, 0.6);
     ctx.lineWidth = 1.5;
     for (let i = 0; i < 2; i++) {
-      const a = t * 0.002 + i * Math.PI;
+      const a = t * 1.25 + i * Math.PI;
       ctx.beginPath();
       ctx.arc(0, -10 * scale, (30 + i * 8) * scale, a, a + Math.PI * 1.3);
       ctx.stroke();
@@ -90,7 +99,7 @@
     scale = scale || 1;
     ctx.save();
     ctx.translate(x, y);
-    const bob = Math.sin(t * 0.003 + 1) * 4 * scale;
+    const bob = Math.sin(t * 2.0 + 1) * 4 * scale;
     ctx.translate(0, bob);
     if (hurt) ctx.filter = 'brightness(2.2)';
 
@@ -103,13 +112,13 @@
     if (enemy.skin === 'boss') {
       // 夜神残念：多重旋涡 + 眼
       ctx.save();
-      ctx.rotate(t * 0.0008);
+      ctx.rotate(t * 0.75);
       for (let i = 0; i < 3; i++) {
         ctx.strokeStyle = U.rgba(col, 0.7 - i * 0.15);
         ctx.lineWidth = 3;
         ctx.beginPath();
         for (let a = 0; a < Math.PI * 2; a += 0.2) {
-          const r = (30 + i * 10) * scale + Math.sin(a * 5 + t * 0.003) * 6 * scale;
+          const r = (30 + i * 10) * scale + Math.sin(a * 5 + t * 2.1) * 6 * scale;
           const px = Math.cos(a) * r, py = Math.sin(a) * r;
           a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
         }
@@ -127,7 +136,7 @@
       // 普通妖兽：多边形 + 抖动
       const sides = 5 + (enemy.skin === 'shield' ? 1 : 0);
       ctx.save();
-      ctx.rotate(Math.sin(t * 0.001) * 0.15);
+      ctx.rotate(Math.sin(t * 0.55) * 0.15);
       ctx.fillStyle = U.rgba(col, 0.85);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -154,7 +163,7 @@
       // 死循环妖兽有旋转箭头
       if (enemy.skin === 'loop') {
         ctx.strokeStyle = U.rgba('#ffcf5c', 0.8); ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, 46 * scale, t * 0.004, t * 0.004 + Math.PI * 1.4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 46 * scale, t * 2, t * 2 + Math.PI * 1.4); ctx.stroke();
       }
     }
     ctx.filter = 'none';
@@ -178,7 +187,7 @@
     // 旋转内环
     ctx.strokeStyle = U.rgba(rune.color, 0.5);
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.7, t * 0.002, t * 0.002 + Math.PI * 1.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.7, t * 1.4, t * 1.4 + Math.PI * 1.5); ctx.stroke();
     // 符文符号
     ctx.fillStyle = rune.color;
     ctx.font = `bold ${r * 1.1}px system-ui`;
