@@ -24,6 +24,7 @@
     save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) {} this.apply(); },
     apply() {
       NG.audio.enabled = this.data.sound;
+      if (!this.data.sound && NG.audio.stopMusic) NG.audio.stopMusic();
       document.body && document.body.classList.toggle('reduce-motion', this.data.reduceMotion);
       document.body && document.body.classList.toggle('high-contrast', this.data.highContrast);
     },
