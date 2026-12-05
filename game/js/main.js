@@ -9,6 +9,19 @@
     const canvas = document.getElementById('game');
     if (!canvas) { console.error('找不到 #game 画布'); return; }
 
+    // 首屏只预载小夜精灵图，其余场景素材按需加载。
+    const assetLoader = document.getElementById('assetLoader');
+    const assetProgress = document.getElementById('assetLoaderProgress');
+    const assetText = document.getElementById('assetLoaderText');
+    if (NG.sprites && NG.sprites.loadAssets) {
+      NG.sprites.loadAssets((loaded, total) => {
+        if (assetProgress) assetProgress.style.width = (total ? loaded / total * 100 : 100) + '%';
+        if (assetText) assetText.textContent = loaded >= total ? '素材已就绪，准备进入秘境' : '正在载入星光素材…';
+      }).then(() => {
+        if (assetLoader) { assetLoader.classList.add('is-done'); setTimeout(() => assetLoader.remove(), 420); }
+      });
+    } else if (assetLoader) assetLoader.remove();
+
     // 先加载设置（音效/动效/对比度）
     if (NG.settings) NG.settings.load();
     if (NG.tutorial) NG.tutorial.load();
