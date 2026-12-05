@@ -10,7 +10,7 @@
   /* ============ 1) 设置系统（持久化，补齐"无设置/无无障碍"的不足）============ */
   const Settings = NG.settings = {
     KEY: 'nocturne_settings_v1',
-    data: { sound: true, reduceMotion: false, highContrast: false },
+    data: { sound: true, reduceMotion: false, highContrast: false, volume: 0.7 },
     load() {
       let stored = null;
       try { stored = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
@@ -24,6 +24,7 @@
     save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) {} this.apply(); },
     apply() {
       NG.audio.enabled = this.data.sound;
+      if (NG.audio.setVolume) NG.audio.setVolume(this.data.volume * 0.12);
       if (!this.data.sound && NG.audio.stopMusic) NG.audio.stopMusic();
       if (this.data.sound && NG.scenes && NG.scenes.currentName === 'rhythm' && NG.scenes.current && NG.audio.startMusic) {
         const rhythm = NG.scenes.current;
@@ -147,8 +148,13 @@
           return;
         }
       }
+      // 背景音乐音量滑杆
+      if (this._btn(cx - 200, 420, 400, 44, m.x, m.y)) {
+        NG.settings.data.volume = U.clamp((m.x - (cx - 200)) / 400, 0, 1);
+        NG.settings.save(); return;
+      }
       // 重置存档
-      if (this._btn(cx - 120, 440, 240, 44, m.x, m.y)) {
+      if (this._btn(cx - 120, 480, 240, 44, m.x, m.y)) {
         if (this._confirmReset) { NG.save.reset(); this._confirmReset = false; this.close(); NG.scenes.go('menu'); }
         else { this._confirmReset = true; }
       }
@@ -187,11 +193,20 @@
           ctx.fill();
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r.v ? cx + 168 : cx + 142, y + 22, 9, 0, Math.PI * 2); ctx.fill();
         });
+        // 音量滑杆：范围 0–100%，静音开关仍独立保留。
+        ctx.fillStyle = 'rgba(124,108,255,0.08)'; ctx.fillRect(cx - 200, 420, 400, 44);
+        ctx.fillStyle = '#c7c7ff'; ctx.font = '14px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('背景音乐音量', cx - 185, 447);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(cx + 10, 438, 150, 6);
+        ctx.fillStyle = '#6ef3d6'; ctx.fillRect(cx + 10, 438, 150 * NG.settings.data.volume, 6);
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + 10 + 150 * NG.settings.data.volume, 441, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#aeb8dc'; ctx.font = '11px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText(Math.round(NG.settings.data.volume * 100) + '%', cx + 185, 447);
         // 重置
-        ctx.fillStyle = '#ff7c6c'; ctx.font = '16px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText(this._confirmReset ? '再点一次确认重置（不可恢复）' : '重置全部存档', cx, 464);
+        ctx.fillStyle = '#ff7c6c'; ctx.font = '15px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(this._confirmReset ? '再点一次确认重置（不可恢复）' : '重置全部存档', cx, 504);
         ctx.strokeStyle = '#ff7c6c'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - 120, 440, 240, 44, 10); else ctx.rect(cx - 120, 440, 240, 44);
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - 120, 480, 240, 44, 10); else ctx.rect(cx - 120, 480, 240, 44);
         ctx.stroke();
       } else {
         ctx.fillStyle = '#c7c7ff'; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'left';
