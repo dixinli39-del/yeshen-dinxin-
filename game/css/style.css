@@ -220,3 +220,6 @@ html, body {
   filter:drop-shadow(0 0 18px rgba(155,123,255,.72));
 }
 @media(max-width:560px){.loader-cat{width:76px;height:76px}}
+
+.hint{opacity:1;visibility:visible;transition:opacity .24s ease,visibility .24s ease}
+.hint.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-5px)!important}
