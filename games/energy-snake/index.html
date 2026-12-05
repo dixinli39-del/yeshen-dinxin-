@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b18">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>能量贪吃蛇 · 夜神游戏大厅</title>
+  <meta name="description" content="在霓虹网格中收集能量晶体，躲避墙壁与自己的尾迹。支持键盘和触屏操作。">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/engine.js" defer></script>
+  <script src="js/game.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="back-link" href="../index.html">← 游戏大厅</a>
+      <a class="brand" href="../../index.html" aria-label="返回夜神主站">NOCTURNE <span>· DEV</span></a>
+      <span class="runtime-chip"><i></i> 本地运行 · 无网络请求</span>
+    </header>
+
+    <section class="game-heading" aria-labelledby="gameTitle">
+      <div>
+        <p class="eyebrow">ARCADE  /  001 · ENERGY SNAKE</p>
+        <h1 id="gameTitle">能量贪吃蛇</h1>
+        <p class="subtitle">穿过霓虹网格，收集能量晶体。每一次成长，都会让下一步更难。</p>
+        <div class="tag-row">
+          <span>反应力</span><span>休闲挑战</span><span>单人闯关</span><span>本机最高纪录</span>
+        </div>
+      </div>
+      <div class="score-card" aria-label="本机最高纪录">
+        <span>BEST SCORE</span>
+        <strong id="bestScore">0</strong>
+        <small>仅保存在当前浏览器</small>
+      </div>
+    </section>
+
+    <section class="play-layout" aria-label="游戏区域与控制">
+      <div class="game-panel">
+        <div class="panel-topline">
+          <div class="live-state"><span class="live-dot" id="stateDot"></span><strong id="stateText">待命中</strong></div>
+          <div class="score-readout">SCORE <strong id="score">0000</strong></div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="gameCanvas" width="960" height="640" tabindex="0" aria-label="能量贪吃蛇游戏区域。使用方向键或 WASD 移动，也可在画面上滑动控制。"></canvas>
+          <div class="canvas-corner corner-tl"></div><div class="canvas-corner corner-br"></div>
+        </div>
+        <div class="game-actions">
+          <button class="btn btn-primary" id="startBtn" type="button">开始能量挑战</button>
+          <button class="btn btn-secondary" id="pauseBtn" type="button" hidden>暂停</button>
+          <button class="btn btn-secondary" id="resumeBtn" type="button" hidden>继续</button>
+          <button class="btn btn-secondary" id="restartBtn" type="button">重新开始</button>
+          <button class="btn btn-quiet" id="soundBtn" type="button" aria-pressed="true">音效：开</button>
+        </div>
+        <p class="status-line" id="gameStatus" role="status" aria-live="polite">选择难度后开始。游戏数据只保存在本机。</p>
+      </div>
+
+      <aside class="side-panel">
+        <div class="side-section">
+          <p class="eyebrow">DIFFICULTY</p>
+          <h2>挑战难度</h2>
+          <label class="field-label" for="difficulty">选择蛇的移动速度</label>
+          <select id="difficulty">
+            <option value="easy">漫游 · 慢速</option>
+            <option value="normal" selected>标准 · 均衡</option>
+            <option value="hard">疾行 · 快速</option>
+          </select>
+        </div>
+        <div class="side-section">
+          <p class="eyebrow">HOW TO PLAY</p>
+          <h2>操作说明</h2>
+          <div class="control-row"><kbd>↑ ↓ ← →</kbd><span>方向键移动</span></div>
+          <div class="control-row"><kbd>W A S D</kbd><span>备用方向键</span></div>
+          <div class="control-row"><kbd>Space</kbd><span>暂停 / 继续</span></div>
+          <div class="control-row"><kbd>Swipe</kbd><span>触屏滑动改变方向</span></div>
+          <p class="micro-copy">不能直接掉头。撞到边界或自己的身体，本局结束。</p>
+        </div>
+        <div class="side-section objective">
+          <p class="eyebrow">MISSION</p>
+          <h2>收集晶体</h2>
+          <p>每颗能量晶体 +10 分，并让蛇身增长一节。分数越高，移动速度会逐步提升。</p>
+          <div class="objective-gem" aria-hidden="true"><span></span></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="page-footer">
+      <span>NOCTURNE GAME LAB</span>
+      <span>独立场景 · 独立状态 · 本地存档 · 可随时退出</span>
+    </footer>
+  </main>
+</body>
+</html>
