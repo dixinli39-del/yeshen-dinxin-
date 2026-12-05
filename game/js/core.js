@@ -210,11 +210,17 @@
     resize() {
       const c = this.canvas;
       if (!c) return;
-      this.dpr = global.devicePixelRatio || 1;
-      this.w = c.width = Math.floor(c.clientWidth * this.dpr);
-      this.h = c.height = Math.floor(c.clientHeight * this.dpr);
+      this.dpr = Math.min(2, Math.max(1, global.devicePixelRatio || 1));
+      const rect = c.getBoundingClientRect();
+      this.w = Math.max(1, Math.round(rect.width || c.clientWidth));
+      this.h = Math.max(1, Math.round(rect.height || c.clientHeight));
+      c.width = Math.round(this.w * this.dpr);
+      c.height = Math.round(this.h * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      this.w = c.clientWidth; this.h = c.clientHeight;
+      if (!this._resizeObserver && typeof global.ResizeObserver === 'function') {
+        this._resizeObserver = new global.ResizeObserver(() => this.resize());
+        this._resizeObserver.observe(c);
+      }
     },
     addShake(v) { if (NG.game && NG.game.reduceMotion) return; this.shake = Math.min(this.shake + v, 18); },
     start() {
