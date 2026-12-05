@@ -473,7 +473,8 @@
     ctx.font = 'bold ' + (r * 0.82) + 'px system-ui';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const label = rune.name || rune.icon || '';
-    ctx.strokeText(label, 0, 0, r * 1.5); ctx.fillText(label, 0, 0, r * 1.5);
+    if (typeof ctx.strokeText === 'function') ctx.strokeText(label, 0, 0, r * 1.5);
+    ctx.fillText(label, 0, 0, r * 1.5);
     ctx.fillStyle = '#11152f'; ctx.beginPath(); ctx.arc(r * 0.73, r * 0.73, r * 0.36, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffc857'; ctx.font = 'bold ' + (r * 0.42) + 'px system-ui';
     ctx.fillText(String(rune.cost), r * 0.73, r * 0.73);
