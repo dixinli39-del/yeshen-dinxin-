@@ -133,6 +133,11 @@ if (!/id="runeSync"/.test(html)) fail.push("index.html 缺少秘境进度同步�
 const browserSources = ["js/cloud-platform.js", "js/cloud-account.js", "admin/admin.js"].map(f => fs.readFileSync(f, "utf8")).join("\n");
 if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(browserSources)) fail.push("浏览器代码不得包含 Supabase 服务端密钥");
 if (browserSources.includes("18172629825@163.com")) fail.push("所有者邮箱不得硬编码进公开浏览器代码");
+if (!browserSources.includes("resetPasswordForEmail") && !browserSources.includes("requestPasswordReset")) fail.push("云端账号缺少密码重置请求接口");
+if (!browserSources.includes("Invalid login credentials") && !browserSources.includes("invalid_credentials")) fail.push("云端账号缺少中文登录错误映射");
+if (!browserSources.includes("trim()")) fail.push("登录邮箱应在提交前去除首尾空格");
+if (!browserSources.includes("password: password")) fail.push("密码必须原样提交给 Supabase Auth，不得 trim 或改写");
+if (!fs.readFileSync("index.html", "utf8").includes("cloudRecoveryPanel")) fail.push("主站缺少密码恢复界面");
 if (!/verify_jwt\s*=\s*true/.test(fs.readFileSync("backend/supabase/config.toml", "utf8"))) fail.push("管理员 Edge Function 必须启用 JWT 验证");
 
 if (fail.length) {
