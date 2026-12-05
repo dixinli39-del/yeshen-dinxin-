@@ -163,6 +163,12 @@ const bugCoverage = ['JavaScript','Python','Java','C'].every(function (lang) {
 check(bugCoverage, "Bug 猎杀覆盖 JavaScript、Python、Java、C 三档难度");
 check(NG.data.BUG_SAMPLES.filter(function (q) { return q.boss; }).length === 12, "60 题按每五题设置 12 个首领题");
 
+/* 代码炼金：配方组合唯一，全部产物都有稀有度、说明与三行示例。 */
+check(NG.data.validateAlchemy() === true && NG.data.alchemyDataValid === true, "代码炼金 30+ 配方树自动校验通过");
+check(NG.data.ALCHEMY.recipes.length >= 30 && Object.keys(NG.data.ALCHEMY.knowledge).length >= 30, "代码炼金产物图鉴不少于 30 种");
+check(NG.data.ALCHEMY.recipes.every(function (recipe) { return recipe.code.length === 3 && recipe.desc && recipe.rarity && recipe.icon; }),
+  "每个炼金产物都有稀有度、插画符号、三行代码与说明");
+
 /* 暂停冻结场景计时与游戏时间 */
 NG.scenes.go("bughunt");
 Bug.timeLeft = 5;
