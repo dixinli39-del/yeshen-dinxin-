@@ -7,7 +7,7 @@ create extension if not exists pgcrypto;
 -- Internal functions live outside the exposed Data API schemas.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to anon, authenticated, service_role;
+grant usage on schema private to authenticated, service_role;
 
 create or replace function private.set_updated_at()
 returns trigger
@@ -394,4 +394,4 @@ grant all on table public.profiles, public.user_consents, public.learning_events
 
 -- Keep internal trigger/helper functions out of the exposed Data API.
 revoke all on function private.set_updated_at() from public, anon;
-grant execute on function private.set_updated_at() to authenticated;
+grant execute on function private.set_updated_at() to authenticated, service_role;
