@@ -4,6 +4,9 @@ name: 同步共建内容
 # 浏览器只读同源的 data/contents.json —— 前端永远不碰 GitHub API。
 
 on:
+  push:
+    paths:
+      - "data/changelog.json"
   issues:
     types: [opened, edited, closed, reopened, labeled, unlabeled]
   schedule:
