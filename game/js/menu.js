@@ -7,12 +7,18 @@
   const U = NG.util, S = NG.sprites, G = NG.game, D = NG.data, A = NG.audio;
 
   let cards = [], toastT = 0, toastMsg = '', toastColor = '#7c9cff';
+  let levelupListenerBound = false;
+  const onLevelUp = lv => { toastMsg = `突破！升至 Lv.${lv}`; toastColor = '#ffcf5c'; toastT = 2.5; A.levelup(); };
 
   const Menu = {
     enter() {
       NG.save.load();
       this.buildCards();
-      NG.bus.on('levelup', lv => { toastMsg = `突破！升至 Lv.${lv}`; toastColor = '#ffcf5c'; toastT = 2.5; A.levelup(); });
+      /* 菜单每次返回都会 enter；等级监听只注册一次，避免反复进出菜单后重复播提示/音效。 */
+      if (!levelupListenerBound) {
+        NG.bus.on('levelup', onLevelUp);
+        levelupListenerBound = true;
+      }
       this.bgInit = true;
     },
     buildCards() {
@@ -70,19 +76,32 @@
     },
 
     realmRect(i) {
-      const w = G.w, cols = 4, cw = 190, ch = 76, gapX = 16, gapY = 16;
-      const totalW = cols * cw + (cols - 1) * gapX;
-      const startX = (w - totalW) / 2;
-      const startY = G.h * 0.32;
+      const w = G.w, mobile = w < 560;
+      const cols = mobile ? 1 : (w < 900 ? 2 : 4);
+      const gapX = mobile ? 8 : 14, gapY = mobile ? 7 : 14;
+      const margin = mobile ? 22 : 28;
+      const cw = Math.min(190, (w - margin * 2 - gapX * (cols - 1)) / cols);
+      const ch = mobile ? 54 : 72;
+      const rows = Math.ceil(D.REALMS_WEAVE.length / cols);
+      const totalH = rows * ch + (rows - 1) * gapY;
+      const startX = (w - (cols * cw + (cols - 1) * gapX)) / 2;
+      const startY = Math.max(116, (G.h - totalH) / 2 + 24);
       const col = i % cols, row = Math.floor(i / cols);
       return { x: startX + col * (cw + gapX), y: startY + row * (ch + gapY), w: cw, h: ch };
     },
 
     cardRect(i) {
-      const cols = 3, cw = 280, ch = 150, gapX = 24, gapY = 24;
-      const totalW = cols * cw + (cols - 1) * gapX;
-      const startX = (G.w - totalW) / 2;
-      const startY = 150;
+      const mobile = G.w < 560;
+      const cols = mobile ? 1 : (G.w < 920 ? 2 : 3);
+      const gapX = mobile ? 10 : 20, gapY = mobile ? 8 : 18;
+      const margin = mobile ? 18 : 28;
+      const cw = Math.min(280, (G.w - margin * 2 - gapX * (cols - 1)) / cols);
+      const rows = Math.ceil(cards.length / cols);
+      const availableH = Math.max(rows * 72, G.h - 205 - gapY * (rows - 1));
+      const ch = Math.min(mobile ? 88 : 150, availableH / rows);
+      const totalH = rows * ch + (rows - 1) * gapY;
+      const startX = (G.w - (cols * cw + (cols - 1) * gapX)) / 2;
+      const startY = Math.max(136, (G.h + 40 - totalH) / 2);
       const col = i % cols, row = Math.floor(i / cols);
       return { x: startX + col * (cw + gapX), y: startY + row * (ch + gapY), w: cw, h: ch };
     },
@@ -121,21 +140,22 @@
         ctx.fill(); ctx.stroke();
 
         // 图标
-        ctx.fillStyle = c.color; ctx.font = '34px system-ui'; ctx.textAlign = 'left';
-        ctx.fillText(c.icon, b.x + 18, b.y + 48);
+        const compact = b.h < 110;
+        ctx.fillStyle = c.color; ctx.font = compact ? '25px system-ui' : '34px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(c.icon, b.x + 16, b.y + (compact ? 33 : 48));
         // 名称
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui';
-        ctx.fillText(c.name, b.x + 64, b.y + 44);
+        ctx.fillStyle = '#fff'; ctx.font = compact ? 'bold 16px system-ui' : 'bold 20px system-ui';
+        ctx.fillText(c.name, b.x + (compact ? 52 : 64), b.y + (compact ? 31 : 44));
         // 副标题
-        ctx.fillStyle = '#a9a9c9'; ctx.font = '12px system-ui';
-        this.wrapText(ctx, c.sub, b.x + 20, b.y + 78, b.w - 40, 18);
+        ctx.fillStyle = '#a9a9c9'; ctx.font = compact ? '10px system-ui' : '12px system-ui';
+        this.wrapText(ctx, c.sub, b.x + 18, b.y + (compact ? 51 : 78), b.w - 36, compact ? 13 : 18);
         // 解锁提示
         if (!unlocked) {
           ctx.fillStyle = '#ffcf5c'; ctx.font = '13px system-ui';
-          ctx.fillText(`🔒 Lv.${c.unlockLv} 解锁`, b.x + 20, b.y + b.h - 16);
+          ctx.fillText(`🔒 Lv.${c.unlockLv} 解锁`, b.x + 18, b.y + b.h - 10);
         } else {
           ctx.fillStyle = U.rgba(c.color, 0.9); ctx.font = '12px system-ui';
-          ctx.fillText('可挑战 ▶', b.x + 20, b.y + b.h - 16);
+          ctx.fillText('可挑战 ▶', b.x + 18, b.y + b.h - 10);
         }
         ctx.restore();
       });
