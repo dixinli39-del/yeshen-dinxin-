@@ -143,6 +143,32 @@
     }
   }
 
+  async function requestPasswordReset(email) {
+    return request("auth/v1/recover", {
+      method: "POST",
+      body: { email: email }
+    });
+  }
+
+  function beginRecoverySession(session) {
+    if (!session || !session.access_token || !session.refresh_token) {
+      throw new Error("重置链接无效或已过期，请重新申请密码重置邮件。");
+    }
+    writeSession(session);
+  }
+
+  async function updatePassword(password) {
+    return request("auth/v1/user", {
+      method: "PUT",
+      auth: true,
+      body: { password: password }
+    });
+  }
+
+  function clearLocalSession() {
+    clearSession();
+  }
+
   async function getUser() {
     var data = await request("auth/v1/user", { auth: true });
     if (!data || !data.id) throw new Error("无法读取当前账号。");
@@ -238,6 +264,10 @@
     signUp: signUp,
     signIn: signIn,
     signOut: signOut,
+    requestPasswordReset: requestPasswordReset,
+    beginRecoverySession: beginRecoverySession,
+    updatePassword: updatePassword,
+    clearLocalSession: clearLocalSession,
     getUser: getUser,
     getConsents: getConsents,
     saveConsent: saveConsent,
