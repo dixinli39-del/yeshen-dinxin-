@@ -1,0 +1,267 @@
+/* 夜神云端账号、授权和进度同步界面 */
+(function () {
+  "use strict";
+
+  function init() {
+    var root = document.getElementById("cloudAccount");
+    if (!root || !window.NGCloud) return;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var status = $("cloudStatus");
+    var email = $("cloudEmail");
+    var password = $("cloudPassword");
+    var loginBtn = $("cloudLogin");
+    var signupBtn = $("cloudSignup");
+    var logoutBtn = $("cloudLogout");
+    var analytics = $("cloudAnalyticsConsent");
+    var progressConsent = $("cloudProgressConsent");
+    var saveBtn = $("cloudSync");
+    var reportBtn = $("cloudReport");
+    var reloadBtn = $("cloudApply");
+    var reportText = $("cloudReportText");
+    var snapshotText = $("cloudSnapshotText");
+    var userLabel = $("cloudUser");
+    var currentUser = null;
+    var consents = { learning_analytics: false, cloud_progress_sync: false };
+    var busy = false;
+    var analyticsBound = false;
+
+    function showStatus(text, kind) {
+      status.textContent = text;
+      status.dataset.kind = kind || "info";
+    }
+
+    function setBusy(value) {
+      busy = value;
+      [loginBtn, signupBtn, logoutBtn, analytics, progressConsent, saveBtn, reportBtn, reloadBtn].forEach(function (el) {
+        if (el) el.disabled = value || !window.NGCloud.isConfigured();
+      });
+      updateControls();
+    }
+
+    function updateControls() {
+      var loggedIn = !!currentUser;
+      if (loginBtn) loginBtn.hidden = loggedIn;
+      if (signupBtn) signupBtn.hidden = loggedIn;
+      if (logoutBtn) logoutBtn.hidden = !loggedIn;
+      if (email) email.disabled = loggedIn || !window.NGCloud.isConfigured();
+      if (password) password.disabled = loggedIn || !window.NGCloud.isConfigured();
+      if (analytics) {
+        analytics.disabled = !loggedIn || busy;
+        analytics.checked = consents.learning_analytics;
+      }
+      if (progressConsent) {
+        progressConsent.disabled = !loggedIn || busy;
+        progressConsent.checked = consents.cloud_progress_sync;
+      }
+      if (saveBtn) saveBtn.disabled = !loggedIn || !consents.cloud_progress_sync || busy;
+      if (reportBtn) reportBtn.disabled = !loggedIn || busy;
+      if (reloadBtn) reloadBtn.hidden = true;
+      if (userLabel) userLabel.textContent = loggedIn ? ("当前账号：" + (currentUser.email || currentUser.id)) : "当前未登录";
+    }
+
+    function strings(values) {
+      return Array.from(new Set((Array.isArray(values) ? values : [])
+        .filter(function (v) { return typeof v === "string" && v.length <= 100; }))).slice(-365);
+    }
+
+    function toSnapshot() {
+      var s = window.NG && window.NG.state ? window.NG.state() : {};
+      return {
+        xp: Math.max(0, Math.min(100000000, Math.floor(Number(s.xp) || 0))),
+        level: Math.max(1, Math.min(10, Number(window.NG && window.NG.getLevel ? window.NG.getLevel() : 1) || 1)),
+        badges: strings(s.ach),
+        collectedLanguages: strings(s.seenLangs),
+        checkins: strings(s.checkinDays),
+        daily: {
+          lastCheckIn: String(s.lastCheckIn || ""),
+          streak: Math.max(0, Number(s.streak) || 0),
+          dailyDone: String(s.dailyDone || ""),
+          dailyStreak: Math.max(0, Number(s.dailyStreak) || 0),
+          dailyXp: Math.max(0, Number(s.dailyXp) || 0),
+          dailyXpDate: String(s.dailyXpDate || ""),
+          dailyQuiz: Math.max(0, Number(s.dailyQuiz) || 0),
+          dailyQuizDate: String(s.dailyQuizDate || "")
+        }
+      };
+    }
+
+    function mergeDaily(local, cloud) {
+      local = local || {};
+      cloud = cloud || {};
+      var out = {};
+      ["lastCheckIn", "dailyDone", "dailyXpDate", "dailyQuizDate"].forEach(function (key) {
+        out[key] = [String(local[key] || ""), String(cloud[key] || "")].sort().pop();
+      });
+      ["streak", "dailyStreak"].forEach(function (key) {
+        out[key] = Math.max(Number(local[key]) || 0, Number(cloud[key]) || 0);
+      });
+      ["dailyXp", "dailyQuiz"].forEach(function (key) {
+        var dateKey = key === "dailyXp" ? "dailyXpDate" : "dailyQuizDate";
+        var source = String(local[dateKey] || "") >= String(cloud[dateKey] || "") ? local : cloud;
+        out[key] = Math.max(0, Number(source[key]) || 0);
+      });
+      return out;
+    }
+
+    function mergeSnapshots(local, cloud) {
+      local = local || toSnapshot();
+      cloud = cloud || {};
+      return {
+        xp: Math.max(Number(local.xp) || 0, Number(cloud.xp) || 0),
+        level: Math.max(Number(local.level) || 1, Number(cloud.level) || 1),
+        badges: strings((local.badges || []).concat(cloud.badges || [])),
+        collectedLanguages: strings((local.collectedLanguages || []).concat(cloud.collectedLanguages || [])),
+        checkins: strings((local.checkins || []).concat(cloud.checkins || [])),
+        daily: mergeDaily(local.daily, cloud.daily)
+      };
+    }
+
+    function applySnapshot(snapshot) {
+      var state = window.NG && window.NG.state ? window.NG.state() : null;
+      if (!state) throw new Error("无法读取本地修行档案。");
+      state.xp = snapshot.xp;
+      state.ach = snapshot.badges.slice();
+      state.seenLangs = snapshot.collectedLanguages.slice();
+      state.checkinDays = snapshot.checkins.slice();
+      Object.keys(snapshot.daily || {}).forEach(function (key) {
+        state[key] = snapshot.daily[key];
+      });
+      globalThis.localStorage.setItem("yeshen-profile-v2", JSON.stringify(state));
+    }
+
+    async function refreshAccount() {
+      currentUser = await window.NGCloud.getUser();
+      consents = await window.NGCloud.getConsents(currentUser.id);
+      updateControls();
+      showStatus("云端已连接，账号验证成功。", "success");
+      if (!analyticsBound) bindLearningEvents();
+      await refreshSnapshotSummary();
+    }
+
+    async function refreshSnapshotSummary() {
+      if (!currentUser) return;
+      var row = await window.NGCloud.getProgressSnapshot(currentUser.id);
+      if (row && row.snapshot) {
+        snapshotText.textContent = "云端档案已保存 · " + Number(row.snapshot.xp || 0).toLocaleString() +
+          " XP · Lv." + Number(row.snapshot.level || 1) + " · " + (row.snapshot.badges || []).length + " 枚徽章";
+      } else {
+        snapshotText.textContent = "尚无云端存档。开启「跨设备进度同步」后，可将本机档案安全合并到云端。";
+      }
+    }
+
+    async function withBusy(task) {
+      if (busy) return;
+      setBusy(true);
+      try { await task(); }
+      catch (error) { showStatus(error && error.message ? error.message : "操作失败，请稍后重试。", "error"); }
+      finally { setBusy(false); }
+    }
+
+    function bindLearningEvents() {
+      analyticsBound = true;
+      document.addEventListener("click", function (event) {
+        if (!currentUser || !consents.learning_analytics) return;
+        var target = event.target;
+        if (!target || !target.closest) return;
+        var lang = target.closest("#langGrid .lang-card[data-lang]");
+        var daily = target.closest("#dailyOpts .opt");
+        var quiz = target.closest("#quizOpts .opt");
+        var payload = null;
+        if (lang) payload = { event_type: "lesson_completed", feature_key: "language:" + lang.dataset.lang };
+        else if (daily) payload = { event_type: "quiz_answered", feature_key: "daily-question" };
+        else if (quiz) payload = { event_type: "quiz_answered", feature_key: "quiz-session" };
+        if (payload) window.NGCloud.insertLearningEvent(payload).catch(function () {});
+      }, true);
+    }
+
+    if (!window.NGCloud.isConfigured()) {
+      showStatus("云端基础已写入项目，但尚未配置 Supabase Project URL 与公开 anon key。当前网站继续使用本地存档，登录与云端同步保持关闭。", "warning");
+      updateControls();
+      return;
+    }
+
+    loginBtn.addEventListener("click", function () {
+      withBusy(async function () {
+        var data = await window.NGCloud.signIn(email.value.trim(), password.value);
+        await refreshAccount();
+        password.value = "";
+      });
+    });
+
+    signupBtn.addEventListener("click", function () {
+      withBusy(async function () {
+        var data = await window.NGCloud.signUp(email.value.trim(), password.value);
+        password.value = "";
+        if (data && data.access_token) await refreshAccount();
+        else showStatus("注册请求已提交。请先检查邮箱并完成验证，再返回此处登录。", "success");
+      });
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      withBusy(async function () {
+        await window.NGCloud.signOut();
+        currentUser = null;
+        consents = { learning_analytics: false, cloud_progress_sync: false };
+        updateControls();
+        showStatus("已安全退出云端账号。本机修行档案不会被删除。", "success");
+      });
+    });
+
+    analytics.addEventListener("change", function () {
+      withBusy(async function () {
+        await window.NGCloud.saveConsent(currentUser.id, "learning_analytics", analytics.checked);
+        consents.learning_analytics = analytics.checked;
+        showStatus(analytics.checked ? "已授权学习事件分析；只记录功能标识和答题事件，不上传代码正文。" : "已关闭学习分析授权。", "success");
+      });
+    });
+
+    progressConsent.addEventListener("change", function () {
+      withBusy(async function () {
+        await window.NGCloud.saveConsent(currentUser.id, "cloud_progress_sync", progressConsent.checked);
+        consents.cloud_progress_sync = progressConsent.checked;
+        showStatus(progressConsent.checked ? "已授权跨设备修行档案同步。" : "已关闭跨设备同步授权；已有云端档案不会自动删除。", "success");
+      });
+    });
+
+    saveBtn.addEventListener("click", function () {
+      withBusy(async function () {
+        var local = toSnapshot();
+        var row = await window.NGCloud.getProgressSnapshot(currentUser.id);
+        var merged = mergeSnapshots(local, row && row.snapshot);
+        await window.NGCloud.saveProgressSnapshot(currentUser.id, merged);
+        applySnapshot(merged);
+        snapshotText.textContent = "同步成功 · " + merged.xp.toLocaleString() + " XP · Lv." + merged.level;
+        reloadBtn.hidden = false;
+        showStatus("云端和本机档案已按「只增不减」规则合并。点击「应用合并档案」刷新等级与徽章显示。", "success");
+      });
+    });
+
+    reloadBtn.addEventListener("click", function () { globalThis.location.reload(); });
+
+    reportBtn.addEventListener("click", function () {
+      withBusy(async function () {
+        var report = await window.NGCloud.getLatestWeeklyReport(currentUser.id);
+        if (!report) {
+          reportText.textContent = "暂无周报。虫母每周报告任务部署并运行后，这里会显示你的学习报告。";
+          return;
+        }
+        var data = report.report || {};
+        reportText.textContent = "报告周期：" + report.period_start + " 至 " + report.period_end +
+          "；学习事件 " + Number(data.learning_event_count || 0) + " 条；活跃 " +
+          Number(data.active_days || 0) + " 天；编辑器运行 " + Number(data.runs || 0) +
+          " 次，其中成功 " + Number(data.successful_runs || 0) + " 次。";
+      });
+    });
+
+    updateControls();
+    if (window.NGCloud.hasSession()) {
+      withBusy(refreshAccount);
+    } else {
+      showStatus("云端配置已就绪。登录或创建账号后，可自行选择是否开启学习分析与跨设备同步。", "info");
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
