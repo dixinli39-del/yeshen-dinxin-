@@ -102,7 +102,7 @@
       why: "位图+多哈希：说不存在就一定不存在，说存在可能误报。" },
   ];
 
-  /* ---- 元素 ---- */
+  /* ---- 三关试炼 · 每关五题，关末星兽 Boss 限时 20 秒 ---- */
   const startPanel = document.getElementById("quizStart");
   const playPanel = document.getElementById("quizPlay");
   const resultPanel = document.getElementById("quizResult");
@@ -111,40 +111,107 @@
   const nextBtn = document.getElementById("quizNext");
   const whyEl = document.getElementById("quizWhy");
   const diffTabs = document.querySelectorAll(".qtab");
+  const bossTimerEl = document.getElementById("quizBossTimer");
+  const stageEl = document.getElementById("quizStage");
+
+  const STAGE_SIZE = 5;
+  const STAGE_COUNT = 3;
+  const TOTAL_QUESTIONS = STAGE_SIZE * STAGE_COUNT;
+  const BOSS_TIME_MS = 20000;
+  const STAGE_NAMES = ["星门初启", "月轮试锋", "夜神终阵"];
 
   let bank = BASIC, diff = "basic";
   let round = [], idx = 0, correct = 0, xpEarned = 0, combo = 0, maxCombo = 0;
+  let answered = false, bossTimer = null, bossRemaining = BOSS_TIME_MS;
+  let bossStartedAt = 0, startedAt = 0, bossDrops = [];
 
   function show(el) {
     [startPanel, playPanel, resultPanel].forEach(p => p && p.classList.add("hidden"));
-    el.classList.remove("hidden");
+    if (el) el.classList.remove("hidden");
   }
 
   function pickRound() {
     const pool = bank.slice();
     round = [];
-    while (round.length < 10 && pool.length) {
+    while (round.length < TOTAL_QUESTIONS && pool.length) {
       round.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
   }
 
+  function isBossQuestion() {
+    return idx % STAGE_SIZE === STAGE_SIZE - 1;
+  }
+
+  function stopBossTimer() {
+    if (bossTimer !== null) clearInterval(bossTimer);
+    bossTimer = null;
+  }
+
+  function updateBossTimer() {
+    if (!bossTimerEl) return;
+    const seconds = Math.max(0, Math.ceil(bossRemaining / 1000));
+    bossTimerEl.textContent = "星兽 Boss · " + seconds + " 秒";
+    bossTimerEl.classList.toggle("urgent", seconds <= 5);
+  }
+
+  function pauseBossTimer() {
+    if (bossTimer === null) return;
+    bossRemaining = Math.max(0, bossRemaining - (Date.now() - bossStartedAt));
+    stopBossTimer();
+    updateBossTimer();
+  }
+
+  function resumeBossTimer() {
+    if (!isBossQuestion() || answered || document.hidden || bossTimer !== null) return;
+    if (bossRemaining <= 0) {
+      answer(-1, null, true);
+      return;
+    }
+    bossStartedAt = Date.now();
+    bossTimer = setInterval(() => {
+      bossRemaining = Math.max(0, BOSS_TIME_MS - (Date.now() - bossStartedAt));
+      updateBossTimer();
+      if (bossRemaining <= 0) {
+        stopBossTimer();
+        answer(-1, null, true);
+      }
+    }, 100);
+    updateBossTimer();
+  }
+
   function renderQ() {
     const item = round[idx];
+    const stage = Math.floor(idx / STAGE_SIZE) + 1;
+    const withinStage = idx % STAGE_SIZE + 1;
+    const boss = isBossQuestion();
+    answered = false;
     document.getElementById("quizNo").textContent = idx + 1;
+    if (stageEl) stageEl.textContent = "第" + stage + "关 · " + STAGE_NAMES[stage - 1] + " · " + withinStage + "/" + STAGE_SIZE;
     document.getElementById("quizQ").textContent = item.q;
     const opts = document.getElementById("quizOpts");
     opts.innerHTML = "";
     whyEl.classList.add("hidden");
     nextBtn.classList.add("hidden");
+    if (bossTimerEl) {
+      bossTimerEl.classList.toggle("hidden", !boss);
+      bossTimerEl.classList.toggle("urgent", false);
+    }
     item.o.forEach((text, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "opt";
       b.textContent = "ABCD"[i] + " · " + text;
-      b.addEventListener("click", () => answer(i, b));
+      b.addEventListener("click", () => answer(i, b, false));
       opts.appendChild(b);
     });
     renderCombo();
+    if (boss) {
+      bossRemaining = BOSS_TIME_MS;
+      updateBossTimer();
+      resumeBossTimer();
+    } else {
+      stopBossTimer();
+    }
   }
 
   /* ---- 每日一题：以本地日期为种子，全站同日同题，零服务端 ---- */
@@ -190,68 +257,106 @@
     if (!ok) dailyBox.querySelectorAll(".opt")[item.a].classList.add("right");
     const gained = window.NG ? NG.onDailyAnswer(ok) : 0;
     const why = document.getElementById("dailyWhy");
-    why.textContent = (ok ? "✅ " : "💡 ") + item.why + (gained ? " · +" + gained + " XP" : "");
+    why.textContent = (ok ? "✅ " : "💡 ") + (item.explain || item.why || "请回顾题目中的关键概念。") + (gained ? " · +" + gained + " XP" : "");
     why.classList.remove("hidden");
     dailyBox.classList.add("done");
     document.getElementById("dailyStreak").textContent =
       "连续 " + (window.NG ? NG.dailyState().streak : 0) + " 日";
   }
 
-  /* ---- 连击 ---- */
+  /* ---- 连击只记录，不乘 XP：遵守 2026-12-02 已校准的固定 1 XP 规则 ---- */
   function renderCombo() {
     const el = document.getElementById("quizCombo");
     if (!el) return;
     if (combo < 2) { el.classList.add("hidden"); return; }
     el.classList.remove("hidden");
-    el.textContent = "⚡ " + combo + " 连击";   // 连击只作荣誉计数，不再乘 XP（见 level.js onQuizCorrect）
+    el.textContent = "⚡ " + combo + " 连击";
   }
 
-  function answer(i, btn) {
+  function answer(i, btn, timedOut) {
+    if (answered) return;
+    answered = true;
+    stopBossTimer();
     const item = round[idx];
     const buttons = document.querySelectorAll("#quizOpts .opt");
     buttons.forEach(b => (b.disabled = true));
-    if (i === item.a) {
-      btn.classList.add("right");
+    const boss = isBossQuestion();
+    const ok = i === item.a;
+    if (ok) {
+      if (btn) btn.classList.add("right");
       combo++;
       if (combo > maxCombo) maxCombo = combo;
       correct++;
       if (window.NG) xpEarned += NG.onQuizCorrect(combo) || 0;
+      if (boss && window.NG && typeof NG.onBossClear === "function") {
+        const drop = NG.onBossClear();
+        if (drop) bossDrops.push(drop);
+      }
     } else {
-      btn.classList.add("wrong");
-      buttons[item.a].classList.add("right");
-      combo = 0;                      // 断连击，不扣分
+      if (btn) btn.classList.add("wrong");
+      if (buttons[item.a]) buttons[item.a].classList.add("right");
+      combo = 0;
     }
     renderCombo();
-    whyEl.textContent = "💡 " + item.why;
+    const correctText = item.o[item.a];
+    const explanation = item.explain || item.why || "请回顾题目中的关键概念。";
+    if (timedOut) {
+      whyEl.textContent = "⏱️ 星兽倒计时结束。正确答案：" + correctText + "。解析：" + explanation;
+    } else if (!ok) {
+      whyEl.textContent = "💡 正确答案：" + correctText + "。解析：" + explanation;
+    } else {
+      whyEl.textContent = "✅ 正确。解析：" + explanation;
+    }
     whyEl.classList.remove("hidden");
     nextBtn.classList.remove("hidden");
-    nextBtn.textContent = idx === round.length - 1 ? "查看战果 →" : "下一题 →";
+    const lastInStage = idx % STAGE_SIZE === STAGE_SIZE - 1;
+    if (idx === round.length - 1) nextBtn.textContent = "查看战果 →";
+    else if (lastInStage) nextBtn.textContent = "进入第" + (Math.floor(idx / STAGE_SIZE) + 2) + "关 →";
+    else nextBtn.textContent = "下一题 →";
   }
 
   nextBtn.addEventListener("click", () => {
+    if (!answered) return;
     idx++;
     if (idx < round.length) { renderQ(); return; }
     finish();
   });
 
   function finish() {
+    stopBossTimer();
     if (window.NG) xpEarned += NG.onQuizDone(correct) || 0;
+    const elapsed = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
     document.getElementById("quizScore").textContent = correct + " / " + round.length;
     document.getElementById("quizComboMax").textContent = "最高连击 " + maxCombo;
-    document.getElementById("quizXp").textContent = "本局获得 " + xpEarned + " XP";
+    document.getElementById("quizAccuracy").textContent = "正确率 " + Math.round(correct / round.length * 100) + "%";
+    document.getElementById("quizElapsed").textContent = "用时 " + elapsed + " 秒";
+    document.getElementById("quizXp").textContent = "本轮获得 " + xpEarned + " XP（答对固定 +1，连击不加成）";
     const rating =
-      correct === 10 ? "夜神认证 · 天资绝伦 ⭐⭐⭐" :
-      correct >= 8  ? "智勇双全 · 夜空为你闪烁 ⭐⭐" :
-      correct >= 5 ? "可造之材 · 再修几夜 ⭐" :
-                     "初窥门径 · 星光会等你回来 🌱";
+      correct === round.length ? "夜神认证 · 天资绝伦 ⭐⭐⭐" :
+      correct >= 12 ? "智勇双全 · 夜空为你闪烁 ⭐⭐" :
+      correct >= 8 ? "可造之材 · 再修几夜 ⭐" :
+      "初窥门径 · 星光会等你回来 🌱";
     document.getElementById("quizRating").textContent = rating;
+    const dropNames = bossDrops.map(x => x.name);
+    const fragmentTotal = window.NG && NG.state && Array.isArray(NG.state().bossFragments)
+      ? NG.state().bossFragments.length : bossDrops.length;
+    document.getElementById("quizDrops").textContent = bossDrops.length
+      ? "星兽掉落：" + dropNames.join("、") + " · 本机碎片累计 " + fragmentTotal + " 枚"
+      : "本轮未获得星兽碎片 · 击败关末 Boss 可拾取";
     show(resultPanel);
     renderDaily();
   }
 
   function start() {
+    stopBossTimer();
     idx = 0; correct = 0; xpEarned = 0; combo = 0; maxCombo = 0;
+    answered = false; bossRemaining = BOSS_TIME_MS; bossDrops = [];
+    startedAt = Date.now();
     pickRound();
+    if (round.length !== TOTAL_QUESTIONS) {
+      if (window.NG) NG.msg("题库题量不足，暂无法开启三关试炼");
+      return;
+    }
     renderQ();
     renderCombo();
     show(playPanel);
@@ -271,6 +376,11 @@
       diff = tab.dataset.diff;
       bank = diff === "adv" ? ADV : BASIC;
     });
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseBossTimer();
+    else resumeBossTimer();
   });
 
   renderDaily();
