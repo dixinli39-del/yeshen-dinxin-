@@ -57,7 +57,7 @@ async function getStable(url) {
     }
 
     ok(home.status === 200, `主站 200（实际 ${home.status}，${home.body.length} 字节）`);
-    ok(/connect-src\s+'self'\s+data:\s+blob:/.test(home.body), "主站 CSP 仍是 connect-src 'self' data: blob:");
+    ok(/connect-src\s+'self'\s+https:\/\/\*\.supabase\.co\s+data:\s+blob:/.test(home.body), "主站 CSP 仅额外允许 Supabase HTTPS");
     ok(!/api\.github\.com|ghp_[A-Za-z0-9]|GITHUB_TOKEN|cfut_/.test(home.body), "主站 HTML 里没有 GitHub API / token 痕迹");
 
     const game = await getStable(host.origin + "/game/");
