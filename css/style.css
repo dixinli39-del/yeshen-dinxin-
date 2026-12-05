@@ -1593,3 +1593,25 @@ a.rune-cta { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .quiz-boss-timer { transition: none; animation: none; }
 }
+
+
+/* ---------- 成就稀有度与隐藏剪影 ---------- */
+.badge.rarity-common { border-color: rgba(145, 160, 190, .24); }
+.badge.rarity-rare { border-color: rgba(74, 170, 255, .48); box-shadow: inset 0 0 18px rgba(74, 170, 255, .045); }
+.badge.rarity-epic { border-color: rgba(174, 112, 255, .58); box-shadow: inset 0 0 20px rgba(174, 112, 255, .07); }
+.badge.rarity-legendary { border-color: rgba(255, 209, 102, .68); box-shadow: inset 0 0 24px rgba(255, 209, 102, .09), 0 0 16px rgba(255, 209, 102, .06); }
+.badge.mystery { opacity: .58; filter: grayscale(1); }
+.badge.mystery .ach-ico { color: var(--text-faint); filter: none; }
+.badge-rarity {
+  display: block;
+  margin-top: 9px;
+  color: var(--text-faint);
+  font: 10px var(--mono);
+  letter-spacing: .08em;
+}
+.badge.earned.rarity-rare .ach-ico { filter: drop-shadow(0 0 9px rgba(74, 170, 255, .42)); }
+.badge.earned.rarity-epic .ach-ico { filter: drop-shadow(0 0 10px rgba(174, 112, 255, .52)); }
+.badge.earned.rarity-legendary .ach-ico { filter: drop-shadow(0 0 12px rgba(255, 209, 102, .7)); }
+:root[data-theme="moon"] .badge.rarity-rare { border-color: rgba(32, 120, 205, .45); }
+:root[data-theme="moon"] .badge.rarity-epic { border-color: rgba(127, 74, 210, .5); }
+:root[data-theme="moon"] .badge.rarity-legendary { border-color: rgba(177, 122, 24, .58); }
