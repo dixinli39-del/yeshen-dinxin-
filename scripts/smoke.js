@@ -13,7 +13,7 @@ const html = fs.readFileSync("index.html", "utf8");
   "dailyBox", "preview", "consoleOut", "runBtn", "stopBtn", "rankRoad", "badgeWall",
   "profileModal", "checkinModal", "levelupModal", "toasts",
   "commStatus", "commLog", "commIdeas", "commContribs", "contribList", "ghHandle",
-  "cloudAccount", "cloudStatus", "cloudEmail", "cloudPassword", "cloudAnalyticsConsent", "cloudProgressConsent", "cloudSync", "cloudReport"
+  "cloudAccount", "cloudStatus", "cloudAdminLink", "cloudEmail", "cloudPassword", "cloudAnalyticsConsent", "cloudProgressConsent", "cloudSync", "cloudReport"
 ].forEach(id => {
   if (!new RegExp('id="' + id + '"').test(html)) fail.push("index.html 缺少 #" + id);
 });
@@ -116,6 +116,23 @@ if (!/id="runeSync"/.test(html)) fail.push("index.html 缺少秘境进度同步�
   const source = fs.readFileSync(file, "utf8");
   tokens.forEach(token => { if (!source.includes(token)) fail.push(file + " 缺少必要内容：" + token); });
 });
+
+/* 11. 管理员控制台必须有服务端角色验证，浏览器不得持有服务端密钥 */
+[
+  ["admin/index.html", ["管理员控制台", "admin.js", "cloud-platform.js"]],
+  ["admin/admin.css", [".metrics", ".role-form"]],
+  ["admin/admin.js", ["adminAction", "bootstrap", "overview", "set-role", "email_confirmed_at"]],
+  ["backend/supabase/functions/admin-control/index.ts", ["verify", "email_confirmed_at", "app_metadata", "service_role", "super_admin"]],
+  ["backend/supabase/migrations/20261205114004_admin_rbac_audit_foundation.sql", ["enable row level security", "admin_audit_log"]],
+  ["backend/supabase/migrations/20261205114144_admin_audit_service_role_api_access.sql", ["revoke all", "grant all", "service_role"]]
+].forEach(([file, tokens]) => {
+  if (!fs.existsSync(file)) { fail.push("缺少管理员系统文件：" + file); return; }
+  const source = fs.readFileSync(file, "utf8");
+  tokens.forEach(token => { if (!source.toLowerCase().includes(token.toLowerCase())) fail.push(file + " 缺少安全契约：" + token); });
+});
+const browserSources = ["js/cloud-platform.js", "js/cloud-account.js", "admin/admin.js"].map(f => fs.readFileSync(f, "utf8")).join("\n");
+if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(browserSources)) fail.push("浏览器代码不得包含 Supabase 服务端密钥");
+if (!/verify_jwt\s*=\s*true/.test(fs.readFileSync("backend/supabase/config.toml", "utf8"))) fail.push("管理员 Edge Function 必须启用 JWT 验证");
 
 if (fail.length) {
   console.error("✗ 冒烟检查未通过：\n  - " + fail.join("\n  - "));
