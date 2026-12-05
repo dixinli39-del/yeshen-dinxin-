@@ -258,8 +258,6 @@ drop policy if exists "insect_levels_read_authenticated" on public.insect_levels
 create policy "insect_levels_read_authenticated" on public.insect_levels for select to authenticated using (true);
 
 revoke all on public.insect_tasks, public.security_events from anon, authenticated;
-revoke all on function public.generate_nocturne_weekly_reports(date, date) from public;
-
 create or replace function public.generate_nocturne_weekly_reports(p_start date, p_end date)
 returns integer
 language plpgsql
