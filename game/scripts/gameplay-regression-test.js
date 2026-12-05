@@ -247,7 +247,7 @@ try {
 }
 
 /* 关键内容完整性：卦名与从上到下的阴阳爻必须一一对应。 */
-const expectedTrigrams = { '乾':'111', '兑':'011', '离':'101', '震':'001', '巽':'110', '坎':'010', '艮':'100', '坤':'000' };
+// Reuse expectedTrigrams declared by the earlier exact-map assertion.
 check(NG.data.validateHexagrams() && NG.data.HEXAGRAMS.length === 8, "八卦数据校验函数通过且恰有八卦");
 NG.data.HEXAGRAMS.forEach(function (hex) {
   check(hex.lines.join("") === expectedTrigrams[hex.name] && hex.answer === hex.name,
