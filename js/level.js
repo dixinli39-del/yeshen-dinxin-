@@ -65,6 +65,27 @@ window.NG = (function () {
     "lv10":"legendary", "boss-hunter":"legendary", "perfect-trial":"legendary",
   };
   const RARITY_LABEL = { common:"普通", rare:"稀有", epic:"史诗", legendary:"传说" };
+  const LOCKED_HINTS = {
+    "first-run":"让作品第一次在星幕中显形。",
+    "first-sort":"看懂秩序如何从混沌中浮现。",
+    "lang-6":"多听几种语言的声音。",
+    "lang-all":"二十八道语言之门，尽在一念之间。",
+    "first-checkin":"今夜，先为自己留一盏灯。",
+    "streak-7":"七夜相续，月轮自圆。",
+    "visit-7":"七次归来，星轨记住你的脚步。",
+    "quiz-done":"接受一次夜神降下的天问。",
+    "quiz-smart":"答案不止正确，还要理解。",
+    "combo-8":"让正确的回响连续八次。",
+    "daily-one":"每日一问，今日先行。",
+    "daily-7":"七日题签，连成星河。",
+    "daily-60":"一夜积星，达到某个刻度。",
+    "lv5":"越过第五重星阶。",
+    "lv10":"抵达夜境尽头。",
+    "gh-code":"让一段代码被正式收录。",
+    "gh-lang":"让一门语言在图鉴中有名。",
+    "gh-bug":"为夜神找出一处暗处的虫。",
+    "trial-bond":"三枚试炼徽记共鸣，称号自现。"
+  };
   ACHS.forEach(a => { a.rarity = RARITY[a.id] || "common"; });
 
   /* 名录里的投稿类型 → 对应徽章；idea / content 类不设徽章，避免为刷 XP 造条目 */
@@ -497,7 +518,8 @@ window.NG = (function () {
       d.title = "隐藏成就 · " + RARITY_LABEL[a.rarity] + " · " + a.riddle;
       return d;
     }
-    d.innerHTML = '<i class="ach-ico">' + a.icon + "</i><b>" + a.name + "</b><span>" + a.desc + "</span><small class=\"badge-rarity\">" + RARITY_LABEL[a.rarity] + (a.title && earned ? " · 称号「" + a.title + "」" : "") + "</small>";
+    const detail = earned ? a.desc : (LOCKED_HINTS[a.id] || "星光尚未揭晓此徽记的线索。");
+    d.innerHTML = '<i class="ach-ico">' + a.icon + "</i><b>" + a.name + "</b><span>" + detail + "</span><small class=\"badge-rarity\">" + RARITY_LABEL[a.rarity] + (a.title && earned ? " · 称号「" + a.title + "」" : "") + "</small>";
     d.title = earned ? "已达成 · +" + a.xp + " XP" : "未解锁 · +" + a.xp + " XP · " + RARITY_LABEL[a.rarity];
     return d;
   }
