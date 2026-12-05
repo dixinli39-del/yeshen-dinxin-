@@ -152,6 +152,17 @@ check(NG.game.dpr === 2 && canvas.width === canvas.clientWidth * 2 && canvas.hei
 sandbox.devicePixelRatio = 1;
 NG.game.resize();
 
+/* Bug 猎杀题库：60 题覆盖四种语言、三档难度，且每五题设置首领。 */
+check(NG.data.validateBugSamples() === true && NG.data.bugSamplesValid === true, "Bug 猎杀题库加载时自动校验通过");
+check(NG.data.BUG_SAMPLES.length >= 60, "Bug 猎杀题库不少于 60 题");
+const bugCoverage = ['JavaScript','Python','Java','C'].every(function (lang) {
+  return ['easy','medium','hard'].every(function (difficulty) {
+    return NG.data.BUG_SAMPLES.filter(function (q) { return q.lang === lang && q.difficulty === difficulty; }).length >= 5;
+  });
+});
+check(bugCoverage, "Bug 猎杀覆盖 JavaScript、Python、Java、C 三档难度");
+check(NG.data.BUG_SAMPLES.filter(function (q) { return q.boss; }).length === 12, "60 题按每五题设置 12 个首领题");
+
 /* 暂停冻结场景计时与游戏时间 */
 NG.scenes.go("bughunt");
 Bug.timeLeft = 5;
