@@ -73,6 +73,8 @@ Deno.serve(async (req: Request) => {
       const nextMetadata = { ...(caller.app_metadata || {}), role: "super_admin" };
       const { data, error } = await admin.auth.admin.updateUserById(caller.id, { app_metadata: nextMetadata });
       if (error) throw error;
+      const { error: profileError } = await admin.from("profiles").upsert({ id: caller.id, display_name: "夜神" });
+      if (profileError) throw profileError;
       await admin.from("admin_audit_log").insert({
         actor_user_id: caller.id, target_user_id: caller.id,
         action: "bootstrap_super_admin", old_role: callerRole, new_role: "super_admin",
