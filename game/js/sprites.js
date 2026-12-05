@@ -29,6 +29,16 @@
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#080b20'); g.addColorStop(0.52, '#11152f'); g.addColorStop(1, '#080a1b');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // 六大秘境使用独立原创背景图；中心暗化层为交互和文字预留安全区。
+    if (!backgroundImage && !backgroundPromise) S.loadBackgroundAssets();
+    const realmSlots = { weave: 0, rhythm: 1, bughunt: 2, hexagram: 3, danmaku: 4, alchemy: 5 };
+    const realmSlot = NG.scenes && realmSlots[NG.scenes.currentName];
+    if (backgroundImage && realmSlot !== undefined) {
+      const col = realmSlot % 3, row = Math.floor(realmSlot / 3);
+      ctx.save(); ctx.globalAlpha = 0.58;
+      ctx.drawImage(backgroundImage, col * 1920, row * 1080, 1920, 1080, 0, 0, w, h);
+      ctx.restore();
+    }
     // 远景能量雾：克制的青紫光，不覆盖玩法主体。
     const haze = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.62);
     haze.addColorStop(0, 'rgba(75,91,180,0.10)'); haze.addColorStop(0.58, 'rgba(45,83,125,0.035)'); haze.addColorStop(1, 'rgba(5,7,20,0)');
@@ -143,6 +153,44 @@
       image.src = 'assets/rune-atlas.svg';
     });
     return runePromise;
+  };
+
+  let backgroundImage = null, backgroundPromise = null;
+  S.loadBackgroundAssets = function () {
+    if (backgroundPromise) return backgroundPromise;
+    if (typeof global.Image !== 'function') return Promise.resolve(false);
+    backgroundPromise = new Promise(resolve => {
+      const image = new global.Image();
+      image.onload = function () { backgroundImage = image; resolve(true); };
+      image.onerror = function () { resolve(false); };
+      image.src = 'assets/realm-backgrounds.svg';
+    });
+    return backgroundPromise;
+  };
+
+  let stickerImage = null, stickerPromise = null;
+  S.loadStickerAssets = function () {
+    if (stickerPromise) return stickerPromise;
+    if (typeof global.Image !== 'function') return Promise.resolve(false);
+    stickerPromise = new Promise(resolve => {
+      const image = new global.Image();
+      image.onload = function () { stickerImage = image; resolve(true); };
+      image.onerror = function () { resolve(false); };
+      image.src = 'assets/sticker-atlas.svg';
+    });
+    return stickerPromise;
+  };
+
+  S.loadAllAssets = function (onProgress) {
+    const loaders = [S.loadAssets, S.loadEnemyAssets, S.loadRuneAssets, S.loadBackgroundAssets, S.loadStickerAssets];
+    const total = loaders.length;
+    let loaded = 0;
+    if (onProgress) onProgress(0, total);
+    return Promise.all(loaders.map(load => Promise.resolve(load.call(S)).catch(() => false).then(result => {
+      loaded++;
+      if (onProgress) onProgress(loaded, total);
+      return result;
+    }))).then(results => results.every(Boolean));
   };
 
   S.drawMascot = function (ctx, x, y, size, expression) {
