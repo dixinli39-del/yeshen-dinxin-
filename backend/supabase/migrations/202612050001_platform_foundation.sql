@@ -13,7 +13,7 @@ create or replace function private.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at = pg_catalog.now();
   return new;
@@ -37,7 +37,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   insert into public.profiles (id, display_name)
   values (new.id, pg_catalog.left(coalesce(new.raw_user_meta_data ->> 'display_name', ''), 48))
@@ -70,7 +70,7 @@ language sql
 stable
 security invoker
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.user_consents c
     where c.user_id = (select auth.uid())
@@ -179,7 +179,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if new.severity in ('high', 'critical') then
     perform pg_catalog.pg_notify(
@@ -275,7 +275,7 @@ returns integer
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_count integer;
 begin
