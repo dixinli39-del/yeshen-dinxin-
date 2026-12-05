@@ -1538,3 +1538,58 @@ a.rune-cta { text-decoration: none; }
 :root[data-theme="moon"] .rune-modes li { background: rgba(124, 108, 255, .08); }
 
 
+
+
+/* ---------- 三关试炼 · 星兽 Boss ---------- */
+.quiz-stage {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--cyan);
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.quiz-boss-timer {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 0 14px;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 177, 74, .45);
+  border-radius: 999px;
+  color: var(--gold);
+  background: rgba(255, 177, 74, .08);
+  font: 700 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.quiz-boss-timer.urgent {
+  color: #ff668b;
+  border-color: rgba(255, 92, 138, .65);
+  background: rgba(255, 92, 138, .1);
+}
+.quiz-result-stat {
+  margin: 5px 0;
+  color: var(--text-dim);
+  font: 13px var(--mono);
+}
+.quiz-drops {
+  max-width: 620px;
+  margin: 12px auto 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--gold);
+  background: rgba(255, 177, 74, .06);
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (max-width: 700px) {
+  .quiz-stage { margin: 8px 0 0; }
+  .quiz-boss-timer { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-boss-timer { transition: none; animation: none; }
+}
