@@ -1,0 +1,101 @@
+'use strict';
+
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+
+(async () => {
+  const out = path.resolve('artifacts/visual');
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  const failures = [];
+  const records = [];
+
+  async function openPage(name, viewport, dpr, url, screenshot) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: dpr, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', error => failures.push(name + ' pageerror: ' + error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') failures.push(name + ' console: ' + message.text());
+    });
+    const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+    if (!response || !response.ok()) failures.push(name + ' HTTP response not OK');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(out, screenshot), fullPage: false });
+    records.push({ name, status: response && response.status(), screenshot });
+    return { context, page };
+  }
+
+  try {
+    // Desktop navigation: every label remains horizontal and the drawer opens before links compress.
+    const desktop = await openPage(
+      'home-desktop', { width: 1440, height: 1000 }, 1,
+      'http://127.0.0.1:4173/', 'home-desktop.png'
+    );
+    const nav = await desktop.page.locator('#navLinks');
+    const burger = desktop.page.locator('#navBurger');
+    const burgerDisplay = await burger.evaluate(el => getComputedStyle(el).display);
+    if (burgerDisplay === 'none') failures.push('desktop nav drawer button is hidden at 1440px');
+    const linkStyles = await nav.locator('a').evaluateAll(els => els.map(el => ({
+      writingMode: getComputedStyle(el).writingMode,
+      whiteSpace: getComputedStyle(el).whiteSpace,
+      rect: el.getBoundingClientRect().toJSON()
+    })));
+    if (linkStyles.some(x => x.writingMode !== 'horizontal-tb' || x.whiteSpace !== 'nowrap')) {
+      failures.push('navigation links are not single-line horizontal labels');
+    }
+    await burger.click();
+    await desktop.page.waitForTimeout(350);
+    const drawerRect = await nav.evaluate(el => el.getBoundingClientRect().toJSON());
+    if (drawerRect.width < 200 || drawerRect.right < 0) failures.push('navigation drawer did not open');
+    await desktop.context.close();
+
+    // Game canvas: retina backing store must track CSS pixels without changing logical coordinates.
+    const gameDesktop = await openPage(
+      'game-desktop', { width: 1440, height: 900 }, 2,
+      'http://127.0.0.1:4173/game/index.html', 'game-desktop-dpr2.png'
+    );
+    const metrics = await gameDesktop.page.locator('#game').evaluate(canvas => ({
+      cssWidth: canvas.getBoundingClientRect().width,
+      cssHeight: canvas.getBoundingClientRect().height,
+      backingWidth: canvas.width,
+      backingHeight: canvas.height,
+      frameTop: document.querySelector('.frame').getBoundingClientRect().top
+    }));
+    if (Math.abs(metrics.backingWidth - metrics.cssWidth * 2) > 2 ||
+        Math.abs(metrics.backingHeight - metrics.cssHeight * 2) > 2) {
+      failures.push('Canvas DPR=2 backing store does not match CSS dimensions: ' + JSON.stringify(metrics));
+    }
+    if (metrics.frameTop < 35) failures.push('game canvas does not reserve the top navigation strip');
+    await gameDesktop.context.close();
+
+    // Mobile: both pages render within viewport and keep the canvas usable.
+    const mobile = await openPage(
+      'home-mobile', { width: 390, height: 844 }, 2,
+      'http://127.0.0.1:4173/', 'home-mobile.png'
+    );
+    const navWidth = await mobile.page.locator('.nav-inner').evaluate(el => el.getBoundingClientRect().width);
+    if (navWidth > 390 || navWidth < 300) failures.push('mobile nav width is outside viewport');
+    await mobile.context.close();
+
+    const gameMobile = await openPage(
+      'game-mobile', { width: 390, height: 844 }, 2,
+      'http://127.0.0.1:4173/game/index.html', 'game-mobile.png'
+    );
+    const gameBounds = await gameMobile.page.locator('#game').evaluate(el => el.getBoundingClientRect().toJSON());
+    if (gameBounds.width > 390 || gameBounds.height > 844 || gameBounds.width < 300) {
+      failures.push('mobile game canvas bounds are outside viewport: ' + JSON.stringify(gameBounds));
+    }
+    await gameMobile.context.close();
+  } finally {
+    await browser.close();
+  }
+
+  fs.writeFileSync(path.join(out, 'visual-smoke-results.json'), JSON.stringify({ records, failures }, null, 2));
+  for (const item of records) console.log('VISUAL PASS', item.name, item.screenshot);
+  if (failures.length) {
+    failures.forEach(message => console.error('VISUAL FAIL', message));
+    process.exit(1);
+  }
+  console.log('Visual smoke passed: desktop + mobile, navigation drawer, Canvas DPR=2, zero browser errors.');
+})();
