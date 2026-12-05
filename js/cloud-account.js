@@ -41,11 +41,12 @@
 
     function updateControls() {
       var loggedIn = !!currentUser;
-      if (loginBtn) loginBtn.hidden = loggedIn;
-      if (signupBtn) signupBtn.hidden = loggedIn;
-      if (logoutBtn) logoutBtn.hidden = !loggedIn;
-      if (email) email.disabled = loggedIn || !window.NGCloud.isConfigured();
-      if (password) password.disabled = loggedIn || !window.NGCloud.isConfigured();
+      var configured = window.NGCloud.isConfigured();
+      if (loginBtn) { loginBtn.hidden = loggedIn; loginBtn.disabled = loggedIn || busy || !configured; }
+      if (signupBtn) { signupBtn.hidden = loggedIn; signupBtn.disabled = loggedIn || busy || !configured; }
+      if (logoutBtn) { logoutBtn.hidden = !loggedIn; logoutBtn.disabled = !loggedIn || busy; }
+      if (email) email.disabled = loggedIn || busy || !configured;
+      if (password) password.disabled = loggedIn || busy || !configured;
       if (analytics) {
         analytics.disabled = !loggedIn || busy;
         analytics.checked = consents.learning_analytics;
@@ -56,7 +57,8 @@
       }
       if (saveBtn) saveBtn.disabled = !loggedIn || !consents.cloud_progress_sync || busy;
       if (reportBtn) reportBtn.disabled = !loggedIn || busy;
-      if (reloadBtn) reloadBtn.hidden = true;
+      if (reloadBtn) reloadBtn.disabled = !loggedIn || busy;
+      if (!loggedIn && reloadBtn) reloadBtn.hidden = true;
       if (userLabel) userLabel.textContent = loggedIn ? ("当前账号：" + (currentUser.email || currentUser.id)) : "当前未登录";
     }
 
@@ -127,7 +129,7 @@
       Object.keys(snapshot.daily || {}).forEach(function (key) {
         state[key] = snapshot.daily[key];
       });
-      globalThis.localStorage.setItem("yeshen-profile-v2", JSON.stringify(state));
+      window.localStorage.setItem("yeshen-profile-v2", JSON.stringify(state));
     }
 
     async function refreshAccount() {
@@ -237,7 +239,7 @@
       });
     });
 
-    reloadBtn.addEventListener("click", function () { globalThis.location.reload(); });
+    reloadBtn.addEventListener("click", function () { window.location.reload(); });
 
     reportBtn.addEventListener("click", function () {
       withBusy(async function () {
