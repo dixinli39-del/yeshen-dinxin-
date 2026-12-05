@@ -106,6 +106,17 @@ if (!fs.existsSync("game/index.html")) {
 if (!/nocturne-bridge-adapter\.js/.test(html)) fail.push("index.html 未引入 nocturne-bridge-adapter.js");
 if (!/id="runeSync"/.test(html)) fail.push("index.html 缺少秘境进度同步位 #runeSync");
 
+/* 10. 游戏大厅必须链接到真实可运行的第一款游戏；规划中项目不冒充可运行入口 */
+[
+  ["games/index.html", ["能量贪吃蛇", "像素平台冒险", "地牢探索", "宝石解谜", "星际射击", "宠物养成", "energy-snake/index.html"]],
+  ["games/energy-snake/index.html", ["js/engine.js", "js/game.js", "gameCanvas", "startBtn", "pauseBtn", "resumeBtn", "restartBtn", "difficulty"]],
+  ["games/energy-snake/js/engine.js", ["class EnergySnakeEngine", "setDirection", "tickMs", "placeFood", "step"]]
+].forEach(([file, tokens]) => {
+  if (!fs.existsSync(file)) { fail.push("缺少游戏大厅文件：" + file); return; }
+  const source = fs.readFileSync(file, "utf8");
+  tokens.forEach(token => { if (!source.includes(token)) fail.push(file + " 缺少必要内容：" + token); });
+});
+
 if (fail.length) {
   console.error("✗ 冒烟检查未通过：\n  - " + fail.join("\n  - "));
   process.exit(1);
