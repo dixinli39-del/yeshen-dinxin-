@@ -134,9 +134,9 @@
     hit() { this.blip(180, 0.1, 'square', 0.1); },
     crit() { this.blip(520, 0.16, 'sawtooth', 0.09); },
     correct() { this.blip(660, 0.09, 'sine', 0.07); setTimeout(() => this.blip(880, 0.12, 'sine', 0.07), 70); },
-    wrong() { this.blip(140, 0.18, 'sawtooth', 0.09); },
+    wrong() { if (NG.companion) NG.companion.say('lose'); this.blip(140, 0.18, 'sawtooth', 0.09); },
     click() { this.blip(380, 0.05, 'triangle', 0.05); },
-    levelup() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.blip(f, 0.16, 'sine', 0.08), i * 90)); }
+    levelup() { if (NG.companion) NG.companion.say('win'); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.blip(f, 0.16, 'sine', 0.08), i * 90)); }
   };
 
   /* ---------------- 粒子系统 ---------------- */
@@ -281,6 +281,10 @@
       // 暂停必须同时冻结场景时钟、粒子和镜头震动；避免暂停期间 BugHunt 等计时仍然流逝。
       if (this.paused) return;
       this.time += dt;
+      if (NG.companion) {
+        NG.companion.update(dt);
+        if (NG.companion.handleInput()) return;
+      }
       NG.particles.update(dt);
       if (this.shake > 0) {
         this.shake = Math.max(0, this.shake - dt * 60);
@@ -299,6 +303,7 @@
       ctx.restore();
       if (NG.systemsRender) NG.systemsRender(ctx);
       // 暂停遮罩
+      if (NG.companion) NG.companion.render(ctx, this.w, this.h);
       if (this.paused && !(NG.panels && NG.panels.isOpen())) {
         ctx.save();
         ctx.fillStyle = 'rgba(5,5,15,0.7)';
