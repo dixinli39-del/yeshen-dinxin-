@@ -253,56 +253,62 @@
   const seenLangs = (NG && NG.state().seenLangs) || [];
   const langGrid = document.getElementById("langGrid");
   const filterBar = document.getElementById("langFilter");
+  const PRIMARY_EDITORS = ["python", "javascript", "cpp"];
 
-  function renderLangs(cat) {
+  if (filterBar) {
+    filterBar.hidden = true;
+    filterBar.replaceChildren();
+  }
+
+  function openPrimaryEditor(language) {
+    const tab = document.querySelector('.tab[data-pane="' + language + '"]');
+    if (tab) tab.click();
+    const section = document.getElementById("playground");
+    if (section) section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    const area = document.getElementById("ed-" + language);
+    if (area) area.focus({ preventScroll: true });
+  }
+
+  function renderLangs() {
     langGrid.innerHTML = "";
-    LANGS.filter(l => cat === "all" || l.cat === cat).forEach(l => {
+    LANGS.filter(l => PRIMARY_EDITORS.includes(l.id)).forEach(l => {
       const card = document.createElement("article");
       const seen = seenLangs.indexOf(l.id) >= 0;
-      card.className = "lang-card reveal" + (seen ? " seen" : "");
+      card.className = "lang-card reveal primary-editor-card" + (seen ? " seen" : "");
       card.dataset.lang = l.id;
-      /* 卡牌是「可收录」的控件，不能只响应鼠标：补 tab 焦点与 Enter/Space */
       card.tabIndex = 0;
       card.setAttribute("role", "button");
       card.setAttribute("aria-pressed", seen ? "true" : "false");
-      card.setAttribute("aria-label", l.name + " · " + l.tag + (seen ? " · 已收录" : " · 回车收录得 XP"));
+      card.setAttribute("aria-label", "打开 " + l.name + " 主力工作站" + (seen ? " · 已收录" : " · 可收录并获得 XP"));
       card.innerHTML =
         "<header><span class='lang-glyph'>" + l.glyph + "</span><h3>" + l.name +
-        "</h3><span class='tag'>" + l.tag + "</span></header>" +
+        "</h3><span class='tag'>" + (l.id === "javascript" ? "隔离运行" : "主力工作站") + "</span></header>" +
         "<p class='lang-quote'>\"" + l.quote + "\"</p>" +
-        "<pre class='code-mini'>" + highlightSnippet(l.code) + "</pre>";
+        "<pre class='code-mini'>" + highlightSnippet(l.code) + "</pre>" +
+        "<span class='primary-editor-open'>打开独立工作区 →</span>";
       io.observe(card);
-      const collect = () => {
-        if (card.classList.contains("seen")) return;
-        card.classList.add("seen");
-        card.setAttribute("aria-pressed", "true");
-        card.setAttribute("aria-label", l.name + " · " + l.tag + " · 已收录");
-        if (NG) NG.markLangSeen(l.id);
+
+      const activate = () => {
+        if (!card.classList.contains("seen")) {
+          card.classList.add("seen");
+          card.setAttribute("aria-pressed", "true");
+          card.setAttribute("aria-label", "打开 " + l.name + " 主力工作站 · 已收录");
+          if (NG) NG.markLangSeen(l.id);
+        }
+        openPrimaryEditor(l.id);
       };
-      card.addEventListener("click", collect);
+      card.addEventListener("click", activate);
       card.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); collect(); }
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          activate();
+        }
       });
       langGrid.appendChild(card);
     });
   }
 
-  function renderFilters() {
-    (window.CATS || []).forEach(c => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "ftab" + (c.id === "all" ? " active" : "");
-      b.textContent = c.name;
-      b.addEventListener("click", () => {
-        filterBar.querySelectorAll(".ftab").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-        renderLangs(c.id);
-      });
-      filterBar.appendChild(b);
-    });
-  }
-  renderFilters();
-  renderLangs("all");
+  renderLangs();
 
   /* ---------------- 算法神域（含 Lv.3 归并排序） ---------------- */
   const sortCanvas = document.getElementById("sortCanvas");
