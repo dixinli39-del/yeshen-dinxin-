@@ -138,6 +138,11 @@ if (!browserSources.includes("Invalid login credentials") && !browserSources.inc
 if (!browserSources.includes("trim()")) fail.push("登录邮箱应在提交前去除首尾空格");
 if (!browserSources.includes("password: password")) fail.push("密码必须原样提交给 Supabase Auth，不得 trim 或改写");
 if (!fs.readFileSync("index.html", "utf8").includes("cloudRecoveryPanel")) fail.push("主站缺少密码恢复界面");
+const adminQaSource = fs.readFileSync("admin/admin.js", "utf8");
+if (!adminQaSource.includes("nocturne-admin-qa-backup-v1") || !adminQaSource.includes("restoreQaProfile")) fail.push("管理员满级体验档案必须支持备份与恢复");
+if (!adminQaSource.includes('role!=="super_admin"')) fail.push("满级体验档案必须限制为超级管理员");
+if (!fs.readFileSync("admin/index.html", "utf8").includes("qaPanel")) fail.push("管理员控制台缺少满级体验面板");
+if (!adminQaSource.includes("40000") || !adminQaSource.includes("weave:7")) fail.push("满级体验档案未覆盖主站 Lv.10 与全部七个战役秘境");
 if (!/verify_jwt\s*=\s*true/.test(fs.readFileSync("backend/supabase/config.toml", "utf8"))) fail.push("管理员 Edge Function 必须启用 JWT 验证");
 
 if (fail.length) {
