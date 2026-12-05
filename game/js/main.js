@@ -8,6 +8,13 @@
   function boot() {
     const canvas = document.getElementById('game');
     if (!canvas) { console.error('找不到 #game 画布'); return; }
+    // 首次在游戏页点击或按键后收起音效提示，避免与操作说明长期叠在画面上。
+    const audioHint = document.getElementById('hint');
+    const hideAudioHint = () => {
+      if (audioHint) audioHint.classList.add('is-hidden');
+    };
+    document.addEventListener('pointerdown', hideAudioHint, { once: true, passive: true });
+    document.addEventListener('keydown', hideAudioHint, { once: true });
 
     // 首屏只预载小夜精灵图，其余场景素材按需加载。
     const assetLoader = document.getElementById('assetLoader');
