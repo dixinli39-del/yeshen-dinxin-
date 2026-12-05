@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1536" height="1024" viewBox="0 0 1536 1024" role="img" aria-label="小夜六表情精灵图">
+<defs>
+  <radialGradient id="fur" cx="38%" cy="25%" r="75%"><stop stop-color="#51456f"/><stop offset=".48" stop-color="#211c3d"/><stop offset="1" stop-color="#090b1d"/></radialGradient>
+  <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#283d82"/><stop offset=".42" stop-color="#28205d"/><stop offset=".78" stop-color="#10142f"/><stop offset="1" stop-color="#070a1c"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".35" stop-color="#ffc857"/><stop offset="1" stop-color="#bd6b26"/></linearGradient>
+  <radialGradient id="gem" cx="30%" cy="20%" r="80%"><stop stop-color="#f5ffff"/><stop offset=".25" stop-color="#6ef3d6"/><stop offset=".6" stop-color="#4a8cff"/><stop offset="1" stop-color="#6c3dba"/></radialGradient>
+  <radialGradient id="eye" cx="35%" cy="25%" r="70%"><stop stop-color="#fff"/><stop offset=".25" stop-color="#b7fbff"/><stop offset=".55" stop-color="#62c8ff"/><stop offset=".82" stop-color="#8b68ff"/><stop offset="1" stop-color="#17152e"/></radialGradient>
+  <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8b5d7"/><stop offset="1" stop-color="#9a6ac0"/></linearGradient>
+  <pattern id="stars" width="74" height="68" patternUnits="userSpaceOnUse"><circle cx="12" cy="18" r="2" fill="#fff2b5"/><circle cx="48" cy="44" r="1.5" fill="#6ef3d6"/><path d="M65 8v8M61 12h8" stroke="#c7b4ff" stroke-width="1.5"/></pattern>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <g id="base">
+    <!-- starry tail -->
+    <path d="M132 326C40 365 52 250 106 242C146 237 147 284 117 292C94 298 84 277 99 265" fill="none" stroke="#17152e" stroke-width="40" stroke-linecap="round"/>
+    <path d="M132 326C40 365 52 250 106 242C146 237 147 284 117 292" fill="none" stroke="#8d7bcb" stroke-width="4" stroke-linecap="round"/>
+    <!-- cloak -->
+    <path d="M128 260C92 300 88 374 40 431C116 474 194 467 256 438C318 467 396 474 472 431C424 374 420 300 384 260C347 302 309 316 256 316C203 316 165 302 128 260Z" fill="url(#cloak)" stroke="#a9a0ee" stroke-width="7" filter="url(#shadow)"/>
+    <path d="M128 282C165 330 206 345 256 345C306 345 347 330 384 282" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M55 420Q135 448 198 420M314 420Q377 448 457 420" fill="none" stroke="#6ef3d6" stroke-opacity=".7" stroke-width="4"/>
+    <path d="M112 320L148 358M400 320L364 358" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M145 367l8 13 15-2-10 11 4 15-13-8-13 8 4-15-10-11 15 2zM390 372l6 10 12-1-8 8 3 12-11-6-10 6 3-12-8-8 12 1z" fill="#ffc857" filter="url(#glow)"/>
+    <!-- body -->
+    <ellipse cx="256" cy="342" rx="106" ry="102" fill="url(#fur)" stroke="#776ca7" stroke-width="5"/>
+    <ellipse cx="256" cy="374" rx="55" ry="54" fill="#302746" opacity=".8"/>
+    <!-- ears -->
+    <path d="M112 196L104 75Q106 47 132 66L220 151Z" fill="url(#fur)" stroke="#a69bd8" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M128 143L124 91Q126 81 139 92L184 145Z" fill="url(#ear)"/>
+    <path d="M400 196L408 75Q406 47 380 66L292 151Z" fill="url(#fur)" stroke="#a69bd8" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M384 143L388 91Q386 81 373 92L328 145Z" fill="url(#ear)"/>
+    <!-- head -->
+    <path d="M105 207C105 116 171 92 256 92C341 92 407 116 407 207C407 294 344 337 256 337C168 337 105 294 105 207Z" fill="url(#fur)" stroke="#aaa0df" stroke-width="7"/>
+    <path d="M126 205C139 143 191 119 256 119C321 119 373 143 386 205" fill="none" stroke="#7e71ad" stroke-opacity=".4" stroke-width="5"/>
+    <!-- moon mark -->
+    <path d="M274 125A27 27 0 1 1 238 91A22 22 0 1 0 274 125Z" fill="url(#gold)" stroke="#fff0a8" stroke-width="2" filter="url(#glow)"/>
+    <!-- collar jewel -->
+    <path d="M214 299Q256 326 298 299L280 344H232Z" fill="#10172f" stroke="url(#gold)" stroke-width="6"/>
+    <path d="M256 315L282 339 256 369 230 339Z" fill="url(#gold)" stroke="#fff0a8" stroke-width="3"/>
+    <path d="M256 322L273 340 256 359 239 340Z" fill="url(#gem)" stroke="#d5fbff" stroke-width="2"/>
+    <circle cx="249" cy="333" r="5" fill="#fff" opacity=".85"/>
+    <!-- cloak star pattern -->
+    <path d="M54 410Q128 455 202 428Q256 454 310 428Q384 455 458 410L472 431Q384 474 310 450Q256 474 202 450Q116 474 40 431Z" fill="url(#stars)" opacity=".9"/>
+  </g>
+  <g id="openEyes">
+    <ellipse cx="196" cy="222" rx="29" ry="37" fill="#090a19"/>
+    <ellipse cx="316" cy="222" rx="29" ry="37" fill="#090a19"/>
+    <ellipse cx="198" cy="220" rx="21" ry="29" fill="url(#eye)"/>
+    <ellipse cx="314" cy="220" rx="21" ry="29" fill="url(#eye)"/>
+    <ellipse cx="191" cy="208" rx="8" ry="10" fill="#fff"/>
+    <ellipse cx="307" cy="208" rx="8" ry="10" fill="#fff"/>
+    <circle cx="208" cy="233" r="5" fill="#fff" opacity=".85"/>
+    <circle cx="324" cy="233" r="5" fill="#fff" opacity=".85"/>
+  </g>
+  <g id="whiskers" stroke="#d8c7ff" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M160 258L116 248M161 271L117 278M352 258L396 248M351 271L395 278"/></g>
+</defs>
+<!-- Happy -->
+<g transform="translate(0 0)"><use xlink:href="#base"/><path d="M166 224Q194 252 222 224M290 224Q318 252 346 224" fill="none" stroke="#090a19" stroke-width="10" stroke-linecap="round"/><path d="M232 259Q256 246 280 259Q280 292 256 294Q232 292 232 259Z" fill="#ff8eaf" stroke="#090a19" stroke-width="5"/><path d="M140 248Q154 260 170 248M342 248Q358 260 372 248" stroke="#ff8aa9" stroke-width="8" stroke-linecap="round" opacity=".7"/><path d="M256 73l8 17 18 3-13 12 3 18-16-9-16 9 3-18-13-12 18-3z" fill="url(#gold)" filter="url(#glow)"/></g>
+<!-- Thinking -->
+<g transform="translate(512 0)"><use xlink:href="#base"/><use xlink:href="#openEyes"/><use xlink:href="#whiskers"/><path d="M244 263Q256 271 268 263" fill="none" stroke="#171225" stroke-width="5" stroke-linecap="round"/><path d="M293 263Q322 243 328 272Q322 298 296 286" fill="#211b39" stroke="#aaa0df" stroke-width="5"/><circle cx="447" cy="96" r="28" fill="none" stroke="#6ef3d6" stroke-width="8" filter="url(#glow)"/><path d="M447 66Q470 72 463 91Q460 102 447 109" fill="none" stroke="#6ef3d6" stroke-width="7" stroke-linecap="round"/><circle cx="447" cy="126" r="4" fill="#6ef3d6"/></g>
+<!-- Surprised -->
+<g transform="translate(1024 0)"><use xlink:href="#base"/><use xlink:href="#openEyes"/><use xlink:href="#whiskers"/><ellipse cx="256" cy="270" rx="15" ry="22" fill="#080817" stroke="#ff9fba" stroke-width="5"/><path d="M154 173Q188 148 218 171M294 171Q324 148 358 173" fill="none" stroke="#d4c6ff" stroke-width="7" stroke-linecap="round"/><path d="M440 174l18 26 29 4-22 18 6 29-25-15-25 15 6-29-22-18 29-4z" fill="url(#gold)" filter="url(#glow)"/></g>
+<!-- Proud -->
+<g transform="translate(0 512)"><use xlink:href="#base"/><path d="M166 223Q194 247 222 223" fill="none" stroke="#090a19" stroke-width="10" stroke-linecap="round"/><use xlink:href="#openEyes" transform="translate(0 0)"/><path d="M290 222Q318 247 346 222" fill="none" stroke="#090a19" stroke-width="10" stroke-linecap="round"/><path d="M239 267Q256 278 273 267" fill="none" stroke="#171225" stroke-width="5" stroke-linecap="round"/><path d="M415 250l18 26 29 4-22 18 6 29-25-15-25 15 6-29-22-18 29-4z" fill="url(#gold)" filter="url(#glow)"/></g>
+<!-- Sad -->
+<g transform="translate(512 512)"><use xlink:href="#base"/><use xlink:href="#openEyes"/><path d="M166 204Q194 185 222 209M290 209Q318 185 346 204" fill="none" stroke="#0a0b1c" stroke-width="9" stroke-linecap="round"/><path d="M185 247Q173 273 189 285Q205 276 185 247M327 247Q311 273 327 285Q343 276 327 247" fill="#6edbff" stroke="#d4fbff" stroke-width="3"/><path d="M238 278Q256 263 274 278" fill="none" stroke="#080a18" stroke-width="6" stroke-linecap="round"/><path d="M145 260Q158 267 172 260M340 260Q354 267 367 260" stroke="#b7a0dc" stroke-width="7" stroke-linecap="round"/></g>
+<!-- Sleeping -->
+<g transform="translate(1024 512)"><use xlink:href="#base"/><path d="M166 224Q194 245 222 224M290 224Q318 245 346 224" fill="none" stroke="#080a18" stroke-width="10" stroke-linecap="round"/><path d="M242 270Q256 278 270 270" fill="none" stroke="#080a18" stroke-width="5" stroke-linecap="round"/><path d="M412 150Q440 128 466 150" fill="none" stroke="#6ef3d6" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/><path d="M430 177Q458 155 484 177" fill="none" stroke="#9b7bff" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/></g>
+</svg>
