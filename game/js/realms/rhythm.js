@@ -22,11 +22,15 @@
       this.notes.push({ lane, y: 48, judged: false });
       this.idx++;
     },
+    timingMs(note) {
+      return Math.abs(note.y - this.lineY) / this.noteSpeed * 1000;
+    },
     judge(note) {
-      const d = Math.abs(note.y - this.lineY);
+      /* 配置里的 perfect/good 单位是毫秒，必须先把像素位移换算成时间差。 */
+      const deltaMs = this.timingMs(note);
       let acc = null;
-      if (d <= D.RHYTHM.perfect) acc = 'perfect';
-      else if (d <= D.RHYTHM.good) acc = 'good';
+      if (deltaMs <= D.RHYTHM.perfect) acc = 'perfect';
+      else if (deltaMs <= D.RHYTHM.good) acc = 'good';
       if (acc) {
         const add = acc === 'perfect' ? 100 : 60;
         this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo);
@@ -41,21 +45,32 @@
         P.floatText(this.laneX(note.lane), this.lineY, 'Miss', '#ff7c6c');
       }
     },
-    laneX(lane) { const w = G.w; const lw = w / 5; return lw * (lane + 1); },
+    laneX(lane) { return G.w * (lane + 0.5) / 4; },
     update(dt) {
       const cfg = D.RHYTHM;
       if (!this.done) {
         this.spawnT -= dt;
         if (this.spawnT <= 0 && this.idx < cfg.notes) { this.spawn(); this.spawnT = this.beatInterval; }
         for (const n of this.notes) if (!n.judged) n.y += this.noteSpeed * dt;
-        // 漏判
+        // 漏判：按毫秒判定窗换算成像素距离，和实际音符速度保持一致。
+        const missPx = this.noteSpeed * D.RHYTHM.good / 1000;
         for (const n of this.notes) {
-          if (!n.judged && n.y > this.lineY + D.RHYTHM.good) { n.judged = true; this.combo = 0; this.miss++; }
+          if (!n.judged && n.y > this.lineY + missPx) {
+            n.judged = true; this.combo = 0; this.miss++; A.wrong();
+            P.floatText(this.laneX(n.lane), this.lineY, 'Miss', '#ff7c6c');
+          }
         }
-        // 按空格判定最近未判音符
-        if (NG.input.pressed[' ']) {
-          let best = null, bd = 1e9;
-          for (const n of this.notes) if (!n.judged) { const d = Math.abs(n.y - this.lineY); if (d < bd) { bd = d; best = n; } }
+        // 键盘空格可打最近一颗音符；触屏/鼠标点击则打对应四分道内最近的音符。
+        const tapped = NG.input.mouse.clicked;
+        const keyboardHit = NG.input.pressed[' '];
+        if (tapped || keyboardHit) {
+          const lane = tapped ? U.clamp(Math.floor(NG.input.mouse.x / (G.w / 4)), 0, 3) : null;
+          let best = null, bd = Infinity;
+          for (const n of this.notes) {
+            if (n.judged || (lane !== null && n.lane !== lane)) continue;
+            const delta = this.timingMs(n);
+            if (delta < bd) { bd = delta; best = n; }
+          }
           if (best && bd <= D.RHYTHM.good) this.judge(best);
           else { this.combo = 0; A.wrong(); }
         }
@@ -83,9 +98,22 @@
       ctx.setLineDash([8, 8]);
       ctx.beginPath(); ctx.moveTo(40, this.lineY); ctx.lineTo(w - 40, this.lineY); ctx.stroke();
       ctx.setLineDash([]);
-      // 判定区
+      // 四条可点击音符轨道与毫秒判定区
+      const laneW = w / 4;
+      const goodPx = this.noteSpeed * D.RHYTHM.good / 1000;
+      const perfectPx = this.noteSpeed * D.RHYTHM.perfect / 1000;
+      for (let lane = 0; lane < 4; lane++) {
+        ctx.fillStyle = lane % 2 ? 'rgba(124,108,255,0.035)' : 'rgba(108,240,255,0.045)';
+        ctx.fillRect(lane * laneW, 48, laneW, this.lineY - 48);
+        if (lane > 0) {
+          ctx.strokeStyle = 'rgba(199,199,255,0.12)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(lane * laneW, 48); ctx.lineTo(lane * laneW, this.lineY + goodPx); ctx.stroke();
+        }
+      }
       ctx.fillStyle = U.rgba('#6cf0ff', 0.08);
-      ctx.fillRect(40, this.lineY - D.RHYTHM.good, w - 80, D.RHYTHM.good * 2);
+      ctx.fillRect(40, this.lineY - goodPx, w - 80, goodPx * 2);
+      ctx.fillStyle = U.rgba('#ffcf5c', 0.12);
+      ctx.fillRect(40, this.lineY - perfectPx, w - 80, perfectPx * 2);
       // 音符
       for (const n of this.notes) {
         if (n.judged) continue;
@@ -100,7 +128,7 @@
       ctx.fillStyle = '#ffcf5c'; ctx.font = '16px system-ui';
       ctx.fillText(`连击 ${this.combo}  最高 ${this.maxCombo}`, 20, 108);
       ctx.textAlign = 'center'; ctx.fillStyle = '#8b8bb0'; ctx.font = '13px system-ui';
-      ctx.fillText('空格：在判定线按拍 · 完美命中得高分', w / 2, h - 20);
+      ctx.fillText('空格 / 点击或触摸对应音符轨道 · 越接近判定线得分越高', w / 2, h - 20);
       ctx.restore();
 
       if (this.done) {
