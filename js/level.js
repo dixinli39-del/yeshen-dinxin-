@@ -82,7 +82,7 @@ window.NG = (function () {
     dailyQuiz: 0, dailyQuizDate: "",
     dailyDone: "", dailyStreak: 0,
     dailyXp: 0, dailyXpDate: "", ach: [],
-    ghHandle: "",
+    ghHandle: "", bossFragments: [],
   };
   let S = load();
 
@@ -298,6 +298,19 @@ window.NG = (function () {
     const n = randXP(4, 8);
     awardXP(n, "完成试炼");
     return n;
+  }
+
+  /* 星兽 Boss 掉落：仅本机收录徽章碎片，不额外发 XP、不上传云端。 */
+  function onBossClear() {
+    const fragments = [
+      { id: "star-core", name: "星核碎片" },
+      { id: "moon-dust", name: "月华碎片" },
+      { id: "void-mark", name: "虚空印记" },
+    ];
+    const fragment = fragments[Math.floor(Math.random() * fragments.length)];
+    S.bossFragments.push(fragment.id);
+    save();
+    return { id: fragment.id, name: fragment.name, total: S.bossFragments.length };
   }
 
   /* ---- 每日一题：答对给 XP，到场即算连续 ---- */
@@ -572,5 +585,6 @@ window.NG = (function () {
     onContributions: onContributions,
     onQuizCorrect: onQuizCorrect,
     onQuizDone: onQuizDone,
+    onBossClear: onBossClear,
   };
 })();
