@@ -167,9 +167,10 @@
       answer(-1, null, true);
       return;
     }
+    const remainingAtStart = bossRemaining;
     bossStartedAt = Date.now();
     bossTimer = setInterval(() => {
-      bossRemaining = Math.max(0, BOSS_TIME_MS - (Date.now() - bossStartedAt));
+      bossRemaining = Math.max(0, remainingAtStart - (Date.now() - bossStartedAt));
       updateBossTimer();
       if (bossRemaining <= 0) {
         stopBossTimer();
