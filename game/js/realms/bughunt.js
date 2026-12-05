@@ -24,9 +24,9 @@
     },
     buildBoxes() {
       this.lineBoxes = [];
-      const w = G.w, h = G.h;
-      const panelW = Math.min(640, w - 120), panelH = 60 + this.sample.code.length * 34;
-      const px = (w - panelW) / 2, py = 140;
+      const w = G.w;
+      const panelW = Math.max(260, Math.min(640, w - 32)), panelH = 60 + this.sample.code.length * 34;
+      const px = (w - panelW) / 2, py = w < 520 ? 118 : 140;
       this.sample.code.forEach((line, i) => {
         this.lineBoxes.push({ x: px + 20, y: py + 44 + i * 34, w: panelW - 40, h: 30, line: i });
       });
@@ -39,7 +39,7 @@
       if (this.timeLeft <= 0 && !this.found) {
         this.feedback = '时间到！正确答案：' + this.sample.answer; this.fbTimer = 2.2; this.found = true;
         A.wrong();
-        setTimeout(() => { if (!this.done) this.nextRound(); }, 1400);
+        /* 由 fbTimer 驱动反馈与下一题；不使用墙钟 setTimeout，暂停时不会跳题。 */
       }
       if (NG.input.mouse.clicked && !this.found) {
         const m = NG.input.mouse;
@@ -102,7 +102,7 @@
         const b = this.lineBoxes[i];
         const hover = NG.hitRect(NG.input.mouse.x, NG.input.mouse.y, b);
         if (hover) { ctx.fillStyle = 'rgba(124,108,255,0.15)'; ctx.fillRect(b.x, b.y - 4, b.w, b.h + 4); }
-        ctx.fillStyle = '#c7c7ff'; ctx.font = '15px ui-monospace, monospace';
+        ctx.fillStyle = '#c7c7ff'; ctx.font = (w < 520 ? '12px' : '15px') + ' ui-monospace, monospace';
         ctx.fillText(`${String(i + 1).padStart(2, ' ')}  ${line}`, b.x + 6, b.y + 18);
       });
       ctx.restore();
