@@ -10,8 +10,8 @@
 const https = require("https");
 
 const HOSTS = [
-  // Pages 项目名 yeshen，实际域名由 Cloudflare 分配（yeshen.pages.dev 是别人的，别照抄）
-  { name: "Cloudflare Pages", origin: "https://yeshen-1aj.pages.dev", anonymous: true },
+  // Pages 项目名 yeshan，正式域名为 yeshan.pages.dev
+  { name: "Cloudflare Pages", origin: "https://yeshan.pages.dev", anonymous: true },
   { name: "Qoder Sites", origin: "https://yeshen-nocturne-wz9mek9jmf2.qoder.website", anonymous: false },
 ];
 
