@@ -41,7 +41,7 @@ assert.ok(normalized.includes("grant select, insert, update, delete on public.ed
 
 assert.ok(normalized.includes("create schema if not exists private"));
 assert.ok(normalized.includes("revoke all on schema private from public, anon, authenticated"));
-assert.ok(normalized.includes("grant usage on schema private to anon, authenticated, service_role"));
+assert.ok(normalized.includes("grant usage on schema private to authenticated, service_role"));
 assert.ok(normalized.includes("revoke all on table public.profiles, public.user_consents, public.learning_events, public.editor_sessions, public.progress_snapshots, public.runtime_jobs, public.insect_levels, public.insect_tasks, public.security_events, public.weekly_reports from public, anon;"));
 assert.ok(normalized.includes("revoke all on table public.insect_tasks, public.security_events from authenticated, anon, public;"), "insect task and security event tables must be server-only");
 assert.ok(normalized.includes("grant all on table public.profiles, public.user_consents, public.learning_events,"));
@@ -50,6 +50,10 @@ assert.ok(normalized.includes("before insert or update of parent_task_id, agent_
 assert.ok(normalized.includes("new.agent_level <> old.agent_level"), "insect task levels must be immutable after creation");
 assert.ok(normalized.includes("new.agent_level - 1"), "each child task must descend from exactly the previous level");
 assert.ok(normalized.includes("insect_task_hierarchy_guard"), "the hierarchy validation trigger must be installed");
+assert.ok(normalized.includes("grant execute on function private.handle_new_user() to supabase_auth_admin"));
+assert.ok(normalized.includes("grant execute on function private.enforce_insect_task_hierarchy() to service_role"));
+assert.ok(normalized.includes("grant execute on function private.notify_nocturne_security_event() to service_role"));
+assert.ok(normalized.includes("grant execute on function private.set_updated_at() to authenticated, service_role"));
 
 const functionBlocks = [...normalized.matchAll(/create or replace function (public|private)\.([a-z_]+)\([\s\S]*?\n\$\$;/g)];
 assert.equal(functionBlocks.length, 6, "all SQL function bodies must be complete and balanced");
