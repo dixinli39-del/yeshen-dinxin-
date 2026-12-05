@@ -5,8 +5,9 @@ const vm = require("vm");
 const src = fs.readFileSync("js/quiz.js", "utf8");
 const marker = "  /* ---- 三关试炼 · 每关五题，关末星兽 Boss 限时 20 秒 ---- */";
 const cut = src.indexOf(marker);
-if (cut < 0) throw new Error("quiz UI marker missing");
-const banks = vm.runInNewContext(src.slice(0, cut) + "\n({ BASIC, ADV });", { Math });
+const bankStart = src.indexOf("  const BASIC = [");
+if (cut < 0 || bankStart < 0) throw new Error("quiz bank markers missing");
+const banks = vm.runInNewContext(src.slice(bankStart, cut) + "\n({ BASIC, ADV });", { Math });
 
 class FakeClassList {
   constructor(initial) { this.s = new Set(initial || []); }
