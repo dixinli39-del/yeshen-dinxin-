@@ -80,12 +80,18 @@ const path = require('node:path');
       failures.push('one or more original SVG sprite atlases failed to load: ' + JSON.stringify(assets));
     }
     await gameDesktop.page.waitForTimeout(450);
+    const hintVisibleBefore = await gameDesktop.page.locator('#hint').evaluate(el => getComputedStyle(el).visibility !== 'hidden');
+    if (!hintVisibleBefore) failures.push('audio activation hint should be visible before first interaction');
+    await gameDesktop.page.locator('#game').click({ position: { x: 720, y: 430 } });
+    await gameDesktop.page.waitForTimeout(300);
+    const hintHiddenAfter = await gameDesktop.page.locator('#hint').evaluate(el => getComputedStyle(el).visibility === 'hidden');
+    if (!hintHiddenAfter) failures.push('audio activation hint did not disappear after first click');
     const tutorialState = await gameDesktop.page.evaluate(() => ({
       active: window.NG.tutorial.active,
       steps: window.NG.tutorial.tips.weave.length
     }));
     if (!tutorialState.active || tutorialState.steps !== 3) failures.push('weave does not show its three-step first-entry tutorial');
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       await gameDesktop.page.locator('#game').click({ position: { x: 720, y: 430 } });
       await gameDesktop.page.waitForTimeout(80);
     }
