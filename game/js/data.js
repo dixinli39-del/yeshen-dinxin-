@@ -201,17 +201,57 @@
 
   /* ============ 代码炼金：合成表 ============ */
   // 两两合成，得到更高阶的"道纹"
+  const alchemyRecipe = (a, b, out, rarity, icon, desc, code) => ({ a, b, out, rarity, icon, desc, code });
   D.ALCHEMY = {
     base: ['变量', '循环', '条件', '函数'],
     recipes: [
-      { a: '变量', b: '循环', out: '数组' },
-      { a: '条件', b: '函数', out: '闭包' },
-      { a: '循环', b: '函数', out: '递归' },
-      { a: '数组', b: '递归', out: '算法' },
-      { a: '闭包', b: '算法', out: '架构' }
+      alchemyRecipe('变量','变量','数组','普通','▦','把多个值按顺序收进一个容器。',['const items = [1, 2, 3];','items.push(4);','console.log(items.length);']),
+      alchemyRecipe('数组','循环','遍历','普通','↻','用循环依次访问集合中的元素。',['for (const item of items) {','  console.log(item);','}']),
+      alchemyRecipe('数组','条件','过滤','精良','⌁','按条件保留符合要求的元素。',['const active = users.filter(u =>','  u.enabled',' );']),
+      alchemyRecipe('变量','函数','闭包','精良','❖','函数记住创建时的词法环境。',['function makeCounter() {','  let n = 0;','  return () => ++n;']),
+      alchemyRecipe('函数','条件','递归','精良','⟳','函数根据条件调用自身并逐步收敛。',['function walk(n) {','  if (n <= 0) return;','  walk(n - 1);']),
+      alchemyRecipe('循环','函数','高阶函数','精良','ƒ','把函数作为参数或返回值进行组合。',['const run = fn => {','  for (const x of data) fn(x);','};']),
+      alchemyRecipe('数组','递归','算法','稀有','✧','把问题拆成可重复处理的步骤。',['function sum(a) {','  if (!a.length) return 0;','  return a[0] + sum(a.slice(1));']),
+      alchemyRecipe('闭包','算法','架构','史诗','♜','把职责、状态与算法组织成清晰结构。',['const service = createService();','const result = service.run(input);','service.dispose();']),
+      alchemyRecipe('数组','函数','映射','普通','⇢','把集合中的每个元素转换成新值。',['const doubled = nums.map(n =>','  n * 2',' );']),
+      alchemyRecipe('数组','数组','矩阵','精良','▦','用二维结构表示行与列。',['const matrix = [[1, 2],','                 [3, 4]];','console.log(matrix[1][0]);']),
+      alchemyRecipe('矩阵','循环','矩阵遍历','精良','⌗','使用嵌套循环访问二维数据。',['for (const row of matrix) {','  for (const cell of row) use(cell);','}']),
+      alchemyRecipe('函数','函数','组合函数','精良','⨉','把多个小函数组合成一个处理流程。',['const compose = (f, g) => x =>','  f(g(x));','const result = compose(a, b)(v);']),
+      alchemyRecipe('变量','条件','状态','普通','◈','用布尔值或枚举描述程序当前状态。',['let isReady = false;','if (loaded) isReady = true;','console.log(isReady);']),
+      alchemyRecipe('状态','函数','状态更新','精良','⇧','通过受控函数更新状态，避免散落修改。',['function setReady(state, value) {','  return { ...state, ready: value };','}']),
+      alchemyRecipe('闭包','数组','缓存','稀有','▤','在闭包中保存已计算结果以便复用。',['function memoStore() {','  const cache = new Map();','  return key => cache.get(key);']),
+      alchemyRecipe('缓存','条件','记忆化','稀有','✺','计算前先查缓存，减少重复工作。',['if (cache.has(key)) return cache.get(key);','const value = compute(key);','cache.set(key, value);']),
+      alchemyRecipe('算法','条件','回溯','稀有','⌘','尝试选择，失败时撤销并探索其他分支。',['choose(option);','if (!valid()) undo(option);','else searchNext();']),
+      alchemyRecipe('算法','函数','迭代器','精良','⇥','把逐步产出值的过程封装成统一接口。',['function* ids() {','  yield 1;','  yield 2;']),
+      alchemyRecipe('循环','条件','守卫循环','普通','⛨','在循环体入口检查退出条件与边界。',['while (running) {','  if (shouldStop()) break;','  tick();']),
+      alchemyRecipe('数组','过滤','数据管道','稀有','⋈','把过滤与后续处理串成数据流。',['const output = input','  .filter(isValid)','  .map(normalize);']),
+      alchemyRecipe('映射','过滤','转换管道','稀有','⤳','先转换再筛选，形成可组合管线。',['const output = rows','  .map(toViewModel)','  .filter(isVisible);']),
+      alchemyRecipe('回调','变量','事件','精良','⚑','用事件名与回调函数描述一次通知。',['button.addEventListener(','  "click", onClick',' );']),
+      alchemyRecipe('事件','函数','回调','普通','↪','把稍后执行的函数交给调用方。',['function load(done) {','  readFile(done);','}']),
+      alchemyRecipe('回调','函数','Promise','稀有','◇','用 Promise 表达未来完成或失败的结果。',['return new Promise((resolve) => {','  resolve(value);','});']),
+      alchemyRecipe('Promise','函数','异步函数','稀有','⌁','用 async/await 编排异步步骤。',['async function load() {','  const data = await read();','  return data;']),
+      alchemyRecipe('异步函数','循环','并发任务','史诗','✣','并发启动多个任务，再统一等待结果。',['const tasks = ids.map(loadOne);','const results = await Promise.all(tasks);','return results;']),
+      alchemyRecipe('数组','异步函数','批量请求','史诗','⇶','把集合映射为并发请求并汇总响应。',['const jobs = urls.map(fetchOne);','const responses = await Promise.all(jobs);','return responses;']),
+      alchemyRecipe('矩阵','函数','张量','史诗','▧','用多维数组表达更高维的数据结构。',['const tensor = [[[1, 2]],','                 [[3, 4]]];','console.log(tensor[1][0][1]);']),
+      alchemyRecipe('张量','循环','向量化','史诗','⟷','把逐元素操作转成批量数据运算。',['const result = values.map(v =>','  v * scale',' );']),
+      alchemyRecipe('缓存','映射','索引','稀有','⌕','用键值结构快速定位目标数据。',['const index = new Map();','index.set(user.id, user);','const found = index.get(id);']),
+      alchemyRecipe('架构','索引','框架','传说','♛','将模块、索引和约定组合为可扩展框架。',['const app = createApp({ routes });','app.use(plugin);','app.listen(port);'])
     ],
     maxSteps: 12
   };
+  D.ALCHEMY.knowledge = Object.fromEntries(D.ALCHEMY.recipes.map(r => [r.out, r]));
+  D.validateAlchemy = function () {
+    const pairs = new Set();
+    if (D.ALCHEMY.recipes.length < 30) return false;
+    for (const r of D.ALCHEMY.recipes) {
+      const pair = [r.a, r.b].sort().join('|');
+      if (pairs.has(pair) || !r.out || !r.rarity || !r.icon || !r.desc || !Array.isArray(r.code) || r.code.length !== 3) return false;
+      pairs.add(pair);
+    }
+    return pairs.size === D.ALCHEMY.recipes.length;
+  };
+  D.alchemyDataValid = D.validateAlchemy();
+  if (!D.alchemyDataValid) throw new Error('[夜神] 代码炼金配方表校验失败。');
 
   /* ============ 秘境总览（主菜单）============ */
   D.REALMS = [
