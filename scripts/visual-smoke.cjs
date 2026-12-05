@@ -80,6 +80,25 @@ const path = require('node:path');
       failures.push('one or more original SVG sprite atlases failed to load: ' + JSON.stringify(assets));
     }
     await gameDesktop.page.waitForTimeout(450);
+    const tutorialState = await gameDesktop.page.evaluate(() => ({
+      active: window.NG.tutorial.active,
+      steps: window.NG.tutorial.tips.weave.length
+    }));
+    if (!tutorialState.active || tutorialState.steps !== 3) failures.push('weave does not show its three-step first-entry tutorial');
+    for (let i = 0; i < 3; i++) {
+      await gameDesktop.page.locator('#game').click({ position: { x: 720, y: 430 } });
+      await gameDesktop.page.waitForTimeout(80);
+    }
+    const tutorialClosed = await gameDesktop.page.evaluate(() => !window.NG.tutorial.active);
+    if (!tutorialClosed) failures.push('three-step tutorial did not close after confirmation');
+    await gameDesktop.page.evaluate(() => window.NG.game.setPaused(true));
+    const resume = await gameDesktop.page.evaluate(() => {
+      const b = window.NG.pauseMenu.buttons(window.NG.game.w, window.NG.game.h)[0];
+      return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+    });
+    await gameDesktop.page.locator('#game').click({ position: resume });
+    const resumed = await gameDesktop.page.evaluate(() => !window.NG.game.paused);
+    if (!resumed) failures.push('pause menu resume button did not resume the game');
     await gameDesktop.page.screenshot({ path: path.join(out, 'game-desktop-weave-original-sprites.png'), fullPage: false });
     await gameDesktop.context.close();
 
