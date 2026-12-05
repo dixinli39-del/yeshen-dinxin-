@@ -39,7 +39,7 @@ jobs:
       - name: JS 语法检查
         run: |
           set -euo pipefail
-          for f in js/*.js scripts/*.js game/js/*.js game/js/realms/*.js game/scripts/*.js games/energy-snake/js/*.js; do
+          for f in js/*.js scripts/*.js game/js/*.js game/js/realms/*.js game/scripts/*.js games/energy-snake/js/*.js admin/admin.js; do
             node --check "$f" && echo "ok  $f"
           done
 
@@ -63,7 +63,7 @@ jobs:
         continue-on-error: true
 
       - name: HTML 结构校验
-        run: npx --yes html-validate@8 index.html
+        run: npx --yes html-validate@8 index.html admin/index.html
         continue-on-error: true    # 规则集偏保守，先当提示，不阻塞合并
 
       - name: 关键区块内容抽查
