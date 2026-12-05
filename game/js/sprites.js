@@ -119,6 +119,19 @@
     });
     return mascotPromise;
   };
+  let enemyImage = null, enemyPromise = null;
+  S.loadEnemyAssets = function () {
+    if (enemyPromise) return enemyPromise;
+    if (typeof global.Image !== 'function') return Promise.resolve(false);
+    enemyPromise = new Promise(resolve => {
+      const image = new global.Image();
+      image.onload = function () { enemyImage = image; resolve(true); };
+      image.onerror = function () { resolve(false); };
+      image.src = 'assets/enemy-atlas.svg';
+    });
+    return enemyPromise;
+  };
+
   S.drawMascot = function (ctx, x, y, size, expression) {
     const poses = { happy: 0, thinking: 1, surprised: 2, proud: 3, sad: 4, sleeping: 5 };
     const pose = Math.max(0, Math.min(5, poses[expression] === undefined ? 0 : poses[expression]));
@@ -257,6 +270,30 @@
   /* ---------------- 敌人：代码实体 ---------------- */
   S.drawEnemy = function (ctx, x, y, scale, enemy, t, hurt) {
     scale = scale || 1;
+    const enemySlots = { bug: 0, loop: 1, drain: 2, bounds: 3, legacyDragon: 4, guardian: 4, boss: 4, recursion: 4, deadlock: 4, shield: 3, stack: 3, mirror: 1 };
+    if (!enemyImage && !enemyPromise) S.loadEnemyAssets();
+    if (enemyImage && enemyImage.complete && enemyImage.naturalWidth && enemySlots[enemy.id] !== undefined) {
+      const col = enemySlots[enemy.id], row = hurt ? 1 : 0, cell = 512;
+      ctx.save();
+      ctx.translate(x, y);
+      const bob = NG.game && NG.game.reduceMotion ? 0 : Math.sin(t * 2 + col) * 3 * scale;
+      ctx.translate(0, bob);
+      const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 88 * scale);
+      glow.addColorStop(0, U.rgba(enemy.color || '#9b7bff', 0.32));
+      glow.addColorStop(1, U.rgba(enemy.color || '#9b7bff', 0));
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 88 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = enemy.color || '#9b7bff'; ctx.shadowBlur = hurt ? 28 : 14;
+      ctx.drawImage(enemyImage, col * cell, row * cell, cell, cell,
+        -72 * scale, -72 * scale, 144 * scale, 144 * scale);
+      ctx.shadowBlur = 0;
+      if (enemy.guard || enemy.charging || enemy.frozen) {
+        const ringColor = enemy.frozen ? '#6cf0ff' : enemy.charging ? '#ffcf5c' : '#6cffb0';
+        ctx.strokeStyle = ringColor; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 82 * scale, t, t + Math.PI * 1.55); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(x, y);
     const motionTime = NG.game && NG.game.reduceMotion ? 0 : t;
