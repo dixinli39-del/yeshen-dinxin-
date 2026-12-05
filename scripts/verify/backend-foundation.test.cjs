@@ -32,6 +32,13 @@ assert.match(normalized, /cloud_progress_sync/);
 assert.match(normalized, /with check \(user_id = auth\.uid\(\) and public\.has_nocturne_consent\('learning_analytics'\)\)/, "learning events must require explicit analytics consent");
 assert.match(normalized, /public\.has_nocturne_consent\('cloud_progress_sync'\)/, "cloud progress must require its own consent");
 
+
+assert.match(normalized, /create policy "progress_select_own" on public\.progress_snapshots for select to authenticated using \(user_id = auth\.uid\(\) and public\.has_nocturne_consent\('cloud_progress_sync'\)\)/, "progress reads must require sync consent");
+assert.match(normalized, /create policy "learning_events_delete_own"/, "users must be able to delete their own learning events");
+assert.match(normalized, /create policy "editor_sessions_delete_own"/, "users must be able to delete their own editor sessions");
+assert.match(normalized, /grant select, insert, delete on public\.learning_events to authenticated/);
+assert.match(normalized, /grant select, insert, update, delete on public\.editor_sessions to authenticated/);
+
 const reportFunction = normalized.indexOf("create or replace function public.generate_nocturne_weekly_reports");
 const reportRevoke = normalized.indexOf("revoke all on function public.generate_nocturne_weekly_reports(date, date)");
 const reportGrant = normalized.indexOf("grant execute on function public.generate_nocturne_weekly_reports(date, date) to service_role");
