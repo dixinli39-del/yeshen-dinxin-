@@ -36,10 +36,12 @@
         global.sessionStorage.removeItem(SESSION_KEY);
         return;
       }
+      var serverExpiry = Number(session.expires_at || 0);
+      if (serverExpiry > 0 && serverExpiry < 1000000000000) serverExpiry *= 1000;
       var next = {
         access_token: session.access_token,
         refresh_token: session.refresh_token,
-        expires_at: session.expires_at || (Date.now() + Number(session.expires_in || 3600) * 1000),
+        expires_at: serverExpiry || (Date.now() + Number(session.expires_in || 3600) * 1000),
         token_type: session.token_type || "bearer",
         user: session.user ? { id: session.user.id, email: session.user.email } : null
       };
