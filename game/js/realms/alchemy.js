@@ -67,6 +67,8 @@
       const gain = 30 + this.discovered.length * 15;
       NG.save.addCultivation(gain);
       NG.save.data.best['alchemy'] = Math.max(NG.save.data.best['alchemy'] || 0, this.discovered.length);
+      const stars = this.discovered.length >= 20 ? 3 : this.discovered.length >= 10 ? 2 : this.discovered.length >= 5 ? 1 : 0;
+      NG.save.data.best['alchemyStars'] = Math.max(NG.save.data.best['alchemyStars'] || 0, stars);
       NG.save.save();
       this.gain = gain; A.levelup();
     },
