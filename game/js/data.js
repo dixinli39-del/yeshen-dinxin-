@@ -66,7 +66,7 @@
 
   /* ============ 心流节奏：判定窗口 ============ */
   D.RHYTHM = {
-    perfect: 45, good: 90, notes: 24, bpm: 120,
+    perfect: 45, great: 70, good: 90, notes: 24, bpm: 120,
     songs: [
       { id: 'calm', name: '舒缓 · 月下', bpm: 90, pattern: [0,1,2,1,0,2,3,2] },
       { id: 'bright', name: '轻快 · 灯河', bpm: 120, pattern: [0,2,1,3,0,1,2,3] },
