@@ -10,7 +10,7 @@
 
   /* ---------------- 星空背景（视差） ---------------- */
   const stars = [];
-  let starfieldW = 0, starfieldH = 0, starfieldLastT = null;
+  let starfieldW = 0, starfieldH = 0, starfieldLastT = null, meteor = null;
   S.initStars = function (w, h, n) {
     stars.length = 0;
     starfieldW = w; starfieldH = h; starfieldLastT = null;
@@ -33,16 +33,60 @@
     const haze = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.62);
     haze.addColorStop(0, 'rgba(75,91,180,0.10)'); haze.addColorStop(0.58, 'rgba(45,83,125,0.035)'); haze.addColorStop(1, 'rgba(5,7,20,0)');
     ctx.fillStyle = haze; ctx.fillRect(0, 0, w, h);
-    // 星点与柔和闪烁：使用秒为单位的 dt，动画不再依赖显示器帧率。
+    // 三层星海：鼠标只产生轻微视差，减少动效时完全静止。
+    const pointer = NG.input && NG.input.mouse;
+    const px = reduceMotion || !pointer ? 0 : U.clamp((pointer.x / Math.max(1, w) - 0.5) * 16, -8, 8);
+    const py = reduceMotion || !pointer ? 0 : U.clamp((pointer.y / Math.max(1, h) - 0.5) * 12, -6, 6);
     for (const s of stars) {
       const tw = reduceMotion ? 0.72 : 0.5 + 0.5 * Math.sin(motionTime * 1.7 + s.tw);
+      const layer = s.z < 0.48 ? 0.35 : s.z < 0.76 ? 0.7 : 1.15;
       ctx.globalAlpha = 0.3 + 0.7 * tw * s.z;
       ctx.fillStyle = s.z > 0.7 ? '#d7e6ff' : '#888fc4';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.z, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x + px * layer, s.y + py * layer, s.r * s.z, 0, Math.PI * 2); ctx.fill();
       s.y += s.z * 9 * dt;
       if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
     }
     ctx.globalAlpha = 1;
+
+    // 月轮：留在画面上方侧边，避开中心操作与卡片区域。
+    const moonX = w * 0.84 + px * 0.55, moonY = h * 0.17 + py * 0.45, moonR = Math.min(38, Math.max(22, w * 0.035));
+    ctx.save();
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 2, moonX, moonY, moonR * 2.8);
+    moonGlow.addColorStop(0, 'rgba(255,200,87,0.24)'); moonGlow.addColorStop(1, 'rgba(255,200,87,0)');
+    ctx.fillStyle = moonGlow; ctx.beginPath(); ctx.arc(moonX, moonY, moonR * 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffe7a8'; ctx.shadowColor = '#ffc857'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = '#11152f';
+    ctx.beginPath(); ctx.arc(moonX + moonR * 0.42, moonY - moonR * 0.16, moonR * 0.88, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 远景灯河：三盏小灯缓慢漂浮，作为低对比装饰层。
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const lx = w * (0.16 + i * 0.31) + px * (0.3 + i * 0.1);
+      const ly = h * (0.36 + (i % 2) * 0.16) + (reduceMotion ? 0 : Math.sin(motionTime * 0.35 + i * 2) * 5);
+      ctx.globalAlpha = 0.32;
+      ctx.shadowColor = '#ffc857'; ctx.shadowBlur = 12;
+      ctx.fillStyle = 'rgba(255,200,87,0.18)'; ctx.strokeStyle = 'rgba(255,200,87,0.55)'; ctx.lineWidth = 1;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx - 5, ly - 8, 10, 16, 3); else ctx.rect(lx - 5, ly - 8, 10, 16);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lx, ly - 12); ctx.lineTo(lx, ly - 8); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 流星偶发划过，粒子寿命短且数量固定。
+    if (!reduceMotion) {
+      if (!meteor && Math.random() < dt * 0.035) meteor = { x: Math.random() * w * 0.7, y: Math.random() * h * 0.28, vx: 340, vy: 190, life: 0.8 };
+      if (meteor) {
+        meteor.x += meteor.vx * dt; meteor.y += meteor.vy * dt; meteor.life -= dt;
+        ctx.save(); ctx.globalAlpha = U.clamp(meteor.life / 0.8, 0, 1);
+        const tail = ctx.createLinearGradient(meteor.x - 72, meteor.y - 40, meteor.x, meteor.y);
+        tail.addColorStop(0, 'rgba(110,243,214,0)'); tail.addColorStop(1, 'rgba(255,231,168,0.9)');
+        ctx.strokeStyle = tail; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(meteor.x - 72, meteor.y - 40); ctx.lineTo(meteor.x, meteor.y); ctx.stroke();
+        ctx.restore();
+        if (meteor.life <= 0) meteor = null;
+      }
+    } else meteor = null;
   };
 
   /* ---------------- 小夜吉祥物：六表情 WebP 精灵图 ---------------- */
