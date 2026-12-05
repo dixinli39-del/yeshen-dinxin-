@@ -140,5 +140,5 @@ jobs:
             exit 0
           fi
           git add data/contents.json
-          git commit -m "content: 同步共建快照 [skip ci]"
+          git commit -m "content: 同步共建快照"
           git push
