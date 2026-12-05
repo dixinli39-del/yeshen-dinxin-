@@ -22,7 +22,7 @@ const tables = [
 ];
 
 for (const table of tables) {
-  assert.match(normalized, new RegExp(`create table if not exists public\\\\.${table}\\\\b`), `missing table: ${table}`);
+  assert.ok(normalized.includes(`create table if not exists public.${table} (`), `missing table: ${table}`);
   assert.ok(normalized.includes(`alter table public.${table} enable row level security`), `RLS is not enabled: ${table}`);
 }
 
