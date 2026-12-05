@@ -26,29 +26,40 @@
     const d = NG.save.data;
     const need = Math.floor(60 * Math.pow(1.35, d.level - 1));
     const rankName = NG.ui.RANK_NAMES[Math.min(d.level - 1, 9)];
+    const compact = w < 620;
     ctx.save();
-    ctx.fillStyle = 'rgba(10,10,31,0.7)';
+    ctx.fillStyle = 'rgba(10,10,31,0.88)';
     ctx.fillRect(0, 0, w, 48);
     ctx.strokeStyle = 'rgba(124,108,255,0.3)';
     ctx.beginPath(); ctx.moveTo(0, 48); ctx.lineTo(w, 48); ctx.stroke();
 
-    ctx.fillStyle = '#c7c7ff'; ctx.font = '600 15px system-ui'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#e5e4ff';
+    ctx.font = compact ? '600 11px system-ui' : '600 15px system-ui';
+    ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(`Lv.${d.level} ${rankName}`, 18, 24);
-    // 修为条
-    const bx = 170, bw = 200, bh = 10, by = 19;
-    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(bx, by, bw, bh);
-    const ratio = U.clamp(d.cultivation / need, 0, 1);
-    const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-    g.addColorStop(0, '#7c9cff'); g.addColorStop(1, '#c58cff');
-    ctx.fillStyle = g; ctx.fillRect(bx, by, bw * ratio, bh);
-    ctx.fillStyle = '#8b8bb0'; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
-    ctx.fillText(`${Math.floor(d.cultivation)}/${need}`, bx + bw + 10, 24);
+    ctx.fillText(`Lv.${d.level} ${rankName}`, 12, 24);
 
-    // 右侧按钮：静音 / 暂停 / 返回
     const btns = NG.ui.topButtons(w);
-    const muted = NG.settings && !NG.settings.data.sound;
+    const rightLimit = btns.mute.x - 10;
+    const xpX = compact ? Math.min(116, Math.max(92, w * 0.30)) : Math.max(230, Math.min(310, w * 0.32));
+    const xpW = Math.max(42, rightLimit - xpX - 8);
+    const xpLabel = `✦ 修为 ${Math.floor(d.cultivation)} / ${need}`;
+    ctx.fillStyle = '#d8d5ff';
+    ctx.font = compact ? (w < 370 ? '9px system-ui' : '10px system-ui') : '12px system-ui';
+    ctx.fillText(xpLabel, xpX, 15);
+    const barY = 31, barH = 6;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(xpX, barY, xpW, barH, 3); ctx.fill(); }
+    else ctx.fillRect(xpX, barY, xpW, barH);
+    const ratio = U.clamp(d.cultivation / need, 0, 1);
+    const g = ctx.createLinearGradient(xpX, 0, xpX + xpW, 0);
+    g.addColorStop(0, '#6ef3d6'); g.addColorStop(1, '#9b7bff');
+    ctx.fillStyle = g;
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(xpX, barY, Math.max(0, xpW * ratio), barH, 3); ctx.fill(); }
+    else ctx.fillRect(xpX, barY, xpW * ratio, barH);
+
     ctx.textAlign = 'center'; ctx.font = '15px system-ui';
+    const muted = NG.settings && !NG.settings.data.sound;
     ctx.fillStyle = muted ? '#ff7c6c' : '#8b8bb0';
     ctx.fillText(muted ? '🔇' : '🔊', btns.mute.x + 17, 25);
     ctx.fillStyle = NG.game.paused ? '#ffcf5c' : '#8b8bb0';
