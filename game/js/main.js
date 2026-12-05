@@ -13,10 +13,11 @@
     const assetLoader = document.getElementById('assetLoader');
     const assetProgress = document.getElementById('assetLoaderProgress');
     const assetText = document.getElementById('assetLoaderText');
-    if (NG.sprites && NG.sprites.loadAssets) {
-      NG.sprites.loadAssets((loaded, total) => {
+    if (NG.sprites && (NG.sprites.loadAllAssets || NG.sprites.loadAssets)) {
+      const loadAssets = NG.sprites.loadAllAssets || NG.sprites.loadAssets;
+      loadAssets.call(NG.sprites, (loaded, total) => {
         if (assetProgress) assetProgress.style.width = (total ? loaded / total * 100 : 100) + '%';
-        if (assetText) assetText.textContent = loaded >= total ? '素材已就绪，准备进入秘境' : '正在载入星光素材…';
+        if (assetText) assetText.textContent = loaded >= total ? '秘境美术已就绪，准备进入秘境' : '小夜正在载入秘境美术 ' + loaded + ' / ' + total;
       }).then(() => {
         if (assetLoader) { assetLoader.classList.add('is-done'); setTimeout(() => assetLoader.remove(), 420); }
       });
