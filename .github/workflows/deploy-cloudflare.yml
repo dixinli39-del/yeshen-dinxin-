@@ -27,11 +27,12 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf dist
-          mkdir -p dist/game
+          mkdir -p dist/game dist/games
           cp index.html LICENSE yeshen-patch.css yeshen-patch.js dist/
           cp -R css js data dist/
           cp game/index.html dist/game/
           cp -R game/css game/js dist/game/
+          cp -R games dist/games
           node scripts/verify/node/dist-check.js
 
       - name: Check Cloudflare credentials
