@@ -66,10 +66,17 @@
 
   /* ============ 心流节奏：判定窗口 ============ */
   D.RHYTHM = {
-    perfect: 45,   // 毫秒级判定半径（理想）
-    good: 90,
-    notes: 24,     // 关卡音符数
-    bpm: 120
+    perfect: 45, good: 90, notes: 24, bpm: 120,
+    songs: [
+      { id: 'calm', name: '舒缓 · 月下', bpm: 90, pattern: [0,1,2,1,0,2,3,2] },
+      { id: 'bright', name: '轻快 · 灯河', bpm: 120, pattern: [0,2,1,3,0,1,2,3] },
+      { id: 'intense', name: '激昂 · 星潮', bpm: 150, pattern: [0,1,3,2,1,0,2,3] }
+    ],
+    difficulties: [
+      { id: 'easy', name: '初阶', speed: 220, notes: 20 },
+      { id: 'normal', name: '进阶', speed: 260, notes: 24 },
+      { id: 'hard', name: '高阶', speed: 320, notes: 32 }
+    ]
   };
 
   /* ============ Bug 猎杀：代码样本（含植入 bug 行）============ */
