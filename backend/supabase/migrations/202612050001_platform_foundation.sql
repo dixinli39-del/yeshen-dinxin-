@@ -230,6 +230,8 @@ drop policy if exists "learning_events_select_own" on public.learning_events;
 create policy "learning_events_select_own" on public.learning_events for select to authenticated using (user_id = auth.uid());
 drop policy if exists "learning_events_insert_with_consent" on public.learning_events;
 create policy "learning_events_insert_with_consent" on public.learning_events for insert to authenticated with check (user_id = auth.uid() and public.has_nocturne_consent('learning_analytics'));
+drop policy if exists "learning_events_delete_own" on public.learning_events;
+create policy "learning_events_delete_own" on public.learning_events for delete to authenticated using (user_id = auth.uid());
 
 drop policy if exists "editor_sessions_select_own" on public.editor_sessions;
 create policy "editor_sessions_select_own" on public.editor_sessions for select to authenticated using (user_id = auth.uid());
@@ -237,9 +239,11 @@ drop policy if exists "editor_sessions_insert_with_consent" on public.editor_ses
 create policy "editor_sessions_insert_with_consent" on public.editor_sessions for insert to authenticated with check (user_id = auth.uid() and public.has_nocturne_consent('learning_analytics'));
 drop policy if exists "editor_sessions_update_own" on public.editor_sessions;
 create policy "editor_sessions_update_own" on public.editor_sessions for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and public.has_nocturne_consent('learning_analytics'));
+drop policy if exists "editor_sessions_delete_own" on public.editor_sessions;
+create policy "editor_sessions_delete_own" on public.editor_sessions for delete to authenticated using (user_id = auth.uid());
 
 drop policy if exists "progress_select_own" on public.progress_snapshots;
-create policy "progress_select_own" on public.progress_snapshots for select to authenticated using (user_id = auth.uid());
+create policy "progress_select_own" on public.progress_snapshots for select to authenticated using (user_id = auth.uid() and public.has_nocturne_consent('cloud_progress_sync'));
 drop policy if exists "progress_write_with_consent" on public.progress_snapshots;
 create policy "progress_write_with_consent" on public.progress_snapshots for all to authenticated
 using (user_id = auth.uid() and public.has_nocturne_consent('cloud_progress_sync'))
@@ -315,8 +319,8 @@ grant execute on function public.generate_nocturne_weekly_reports(date, date) to
 
 grant select, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.user_consents to authenticated;
-grant select, insert on public.learning_events to authenticated;
-grant select, insert, update on public.editor_sessions to authenticated;
+grant select, insert, delete on public.learning_events to authenticated;
+grant select, insert, update, delete on public.editor_sessions to authenticated;
 grant select, insert, update, delete on public.progress_snapshots to authenticated;
 grant select, insert on public.runtime_jobs to authenticated;
 grant select on public.insect_levels to authenticated;
