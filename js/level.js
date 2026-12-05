@@ -121,7 +121,7 @@ window.NG = (function () {
     dailyQuiz: 0, dailyQuizDate: "",
     dailyDone: "", dailyStreak: 0,
     dailyXp: 0, dailyXpDate: "", ach: [],
-    ghHandle: "",
+    ghHandle: "", rankLevel: 1,
   };
   let S = load();
 
@@ -138,6 +138,11 @@ window.NG = (function () {
       out[k] = (v === undefined || v === null)
         ? (Array.isArray(DEFAULTS[k]) ? DEFAULTS[k].slice() : DEFAULTS[k]) : v;
     }
+    /* 旧档没有 rankLevel：按旧 XP 对应的等级迁移，绝不让老玩家降阶。 */
+    if (!saved || saved.rankLevel === undefined || saved.rankLevel === null) {
+      out.rankLevel = rankOf(Math.max(0, Math.round(Number(out.xp) || 0))).cur.lv;
+    }
+    out.rankLevel = Math.max(1, Math.min(10, Math.floor(Number(out.rankLevel) || 1)));
     return out;
   }
   /* 所有 XP / 徽章 / 签到变动的必经出口：存完本机档，顺手把进度并进游戏侧共享契约。
@@ -162,7 +167,14 @@ window.NG = (function () {
     for (const r of RANKS) if (xp >= r.xp) cur = r;
     return { cur: cur, next: RANKS[cur.lv] || null };
   }
-  function getLevel() { return rankOf(S.xp).cur.lv; }
+  function getLevel() { return Math.max(1, Math.min(10, S.rankLevel || 1)); }
+  function pendingRank() {
+    return getLevel() < 10 && S.xp >= RANKS[getLevel()].xp ? RANKS[getLevel()] : null;
+  }
+  function rankProgress() {
+    const cur = RANKS[getLevel() - 1];
+    return { cur, next: RANKS[getLevel()] || null };
+  }
 
   /* ---- Toast ---- */
   function toast(html, kind) {
@@ -213,14 +225,12 @@ window.NG = (function () {
 
   /* ---- XP 核心 ---- */
   function addXP(n) {
-    const before = getLevel();
     S.xp = Math.round(S.xp) + Math.round(n);       // 旧存档的小数 XP 在此并入整数
     ensureDay();
     S.dailyXp = Math.round(S.dailyXp) + Math.round(n);
-    const cur = getLevel();
-    if (cur > before) levelUp(cur);
+    /* XP 只填满当前阶进度；正式升阶必须通过渡劫。 */
     applyUnlocks();
-    return cur > before;
+    return !!pendingRank();
   }
 
   function awardXP(n, reason) {
@@ -243,6 +253,138 @@ window.NG = (function () {
     if (!el) return;
     if (typeof el.close === "function" && el.open) el.close();
     el.classList.remove("open");
+    if (el.id === "breakthroughModal" && breakthrough && breakthrough.status !== "success") {
+      stopBreakthroughTimer();
+      breakthroughDismissed = true;
+    }
+    if (el.id === "levelupModal") maybeOpenBreakthrough();
+  }
+
+  /* ---- 突破 + 渡劫：按目标阶位抽取题库，失败不扣 XP ---- */
+  const BREAKTHROUGH_SECONDS = 30;
+  const BREAKTHROUGH_BANK = [
+    { min: 2, max: 4, questions: [
+      { q:"JavaScript 中，const 声明的变量具有什么特性？", o:["不能重新赋值","对象内容绝对不可修改","只能保存数字","函数结束后自动删除"], a:0, why:"const 绑定不能重新赋值；若绑定的是对象，对象内部属性仍可能修改。" },
+      { q:"Array.prototype.map() 的主要作用是？", o:["逐项转换并返回新数组","原地删除重复项","只返回第一个元素","停止数组遍历"], a:0, why:"map 对每个元素执行回调，并返回由回调结果组成的新数组。" },
+      { q:"CSS Flex 布局中，justify-content 默认控制哪个方向的对齐？", o:["主轴","交叉轴","文字基线","视口滚动方向"], a:0, why:"justify-content 沿 flex 主轴分配项目间距；交叉轴由 align-items 等属性控制。" }
+    ]},
+    { min: 5, max: 7, questions: [
+      { q:"JavaScript 闭包（Closure）的关键特征是？", o:["函数可继续访问其词法作用域","函数只能执行一次","自动把变量写入 localStorage","让同步代码变成异步"], a:0, why:"闭包使函数在定义时的词法环境离开外层调用后仍可被访问。" },
+      { q:"async 函数调用后会返回什么？", o:["Promise","普通字符串","Generator","必定同步完成的结果"], a:0, why:"async 函数始终返回 Promise；return 值会成为其兑现值。" },
+      { q:"数据库为经常按某列筛选的查询建立索引，主要目的是什么？", o:["减少查找需要扫描的数据量","保证所有查询零延迟","自动消除重复数据","替代事务机制"], a:0, why:"合适的索引可减少扫描范围，但会带来存储与写入维护成本。" }
+    ]},
+    { min: 8, max: 10, questions: [
+      { q:"浏览器事件循环中，当前调用栈清空后，通常先处理哪类任务？", o:["微任务队列","下一次宏任务","浏览器网络请求全部完成","CSS 文件重新下载"], a:0, why:"在进入下一轮任务前，事件循环会清空当前微任务队列。" },
+      { q:"Rust 所有权系统中，借用检查器主要在编译期保证什么？", o:["引用有效性与别名可变性规则","程序永远没有逻辑错误","所有分配都在栈上","网络请求自动重试"], a:0, why:"借用检查器验证引用生命周期及可变/不可变借用规则，帮助防止悬垂引用和数据竞争。" },
+      { q:"Serializable 是数据库事务隔离级别中的哪一种？", o:["最高级别，效果等价于事务串行执行","最低级别，允许脏读","只保证单条 SQL 原子性","仅用于只读事务"], a:0, why:"Serializable 提供最强隔离语义，数据库可能通过冲突检测或锁等机制实现。" }
+    ]}
+  ];
+  let breakthrough = null;
+  let breakthroughTimer = null;
+  let breakthroughDismissed = false;
+
+  function stopBreakthroughTimer() {
+    if (breakthroughTimer !== null) {
+      clearInterval(breakthroughTimer);
+      breakthroughTimer = null;
+    }
+  }
+  function chooseBreakthroughQuestion(targetLv) {
+    const tier = BREAKTHROUGH_BANK.find(x => targetLv >= x.min && targetLv <= x.max) || BREAKTHROUGH_BANK[2];
+    return tier.questions[Math.floor(Math.random() * tier.questions.length)];
+  }
+  function updateBreakthroughUI() {
+    if (!breakthrough) return;
+    const q = breakthrough.question;
+    const stage = document.getElementById("btStage");
+    const title = document.getElementById("btTitle");
+    const countdown = document.getElementById("btCountdown");
+    const question = document.getElementById("btQuestion");
+    const feedback = document.getElementById("btFeedback");
+    const options = document.querySelectorAll("[data-trial-option]");
+    if (stage) stage.textContent = "第 " + breakthrough.targetLv + " 阶 · " + RANKS[breakthrough.targetLv - 1].name;
+    if (title) title.textContent = breakthrough.status === "success" ? "天劫已破" : "突破 · 渡劫";
+    if (countdown) countdown.textContent = breakthrough.status === "active" ? ("剩余 " + breakthrough.remaining + " 秒") : (breakthrough.status === "failed" ? "本次渡劫未通过" : "星门已开启");
+    if (question) question.textContent = q.q;
+    options.forEach((btn, i) => {
+      btn.textContent = q.o[i] || "";
+      btn.hidden = !q.o[i];
+      btn.disabled = breakthrough.status !== "active";
+      btn.classList.remove("correct", "incorrect");
+    });
+    if (feedback) feedback.textContent = breakthrough.feedback || "选择正确答案，在倒数结束前完成突破。";
+    const retry = document.getElementById("btRetry");
+    const complete = document.getElementById("btComplete");
+    if (retry) retry.hidden = breakthrough.status !== "failed";
+    if (complete) complete.hidden = breakthrough.status !== "success";
+  }
+  function failBreakthrough(reason) {
+    if (!breakthrough || breakthrough.status !== "active") return;
+    stopBreakthroughTimer();
+    breakthrough.status = "failed";
+    breakthrough.feedback = reason || "时间已到，别着急。XP 完整保留，再试一次即可。";
+    updateBreakthroughUI();
+  }
+  function tickBreakthrough() {
+    if (!breakthrough || breakthrough.status !== "active") return;
+    breakthrough.remaining = Math.max(0, breakthrough.remaining - 1);
+    updateBreakthroughUI();
+    if (breakthrough.remaining <= 0) failBreakthrough("倒数结束了，XP 完整保留。调整思路后可以重新渡劫。");
+  }
+  function startBreakthrough() {
+    const target = pendingRank();
+    if (!target) return false;
+    stopBreakthroughTimer();
+    breakthroughDismissed = false;
+    breakthrough = {
+      targetLv: target.lv,
+      question: chooseBreakthroughQuestion(target.lv),
+      remaining: BREAKTHROUGH_SECONDS,
+      status: "active",
+      feedback: "选择正确答案，在倒数结束前完成突破。"
+    };
+    updateBreakthroughUI();
+    openModal(document.getElementById("breakthroughModal"));
+    breakthroughTimer = setInterval(tickBreakthrough, 1000);
+    return true;
+  }
+  function answerBreakthrough(index) {
+    if (!breakthrough || breakthrough.status !== "active") return false;
+    if (index === breakthrough.question.a) {
+      stopBreakthroughTimer();
+      breakthrough.status = "success";
+      breakthrough.feedback = "渡劫成功！" + breakthrough.question.why;
+      updateBreakthroughUI();
+      return true;
+    }
+    const options = document.querySelectorAll("[data-trial-option]");
+    if (options[index]) options[index].classList.add("incorrect");
+    failBreakthrough("答案不正确。" + breakthrough.question.why + " XP 不会减少，可以重新挑战。");
+    return false;
+  }
+  function completeBreakthrough() {
+    if (!breakthrough || breakthrough.status !== "success") return false;
+    const target = pendingRank();
+    if (!target || target.lv !== breakthrough.targetLv) return false;
+    const lv = target.lv;
+    stopBreakthroughTimer();
+    breakthrough = null;
+    closeModal(document.getElementById("breakthroughModal"));
+    S.rankLevel = lv;
+    breakthroughDismissed = false;
+    save();
+    applyUnlocks();
+    checkAllAch();
+    renderAll();
+    levelUp(lv);
+    return true;
+  }
+  function maybeOpenBreakthrough() {
+    if (pendingRank() && !breakthroughDismissed &&
+        !(document.getElementById("levelupModal") || {}).open &&
+        !(document.getElementById("breakthroughModal") || {}).open) {
+      startBreakthrough();
+    }
   }
 
   /* ---- 升阶 ---- */
@@ -463,7 +605,7 @@ window.NG = (function () {
 
   /* ---- 渲染 ---- */
   function renderChip() {
-    const { cur, next } = rankOf(S.xp);
+    const { cur, next } = rankProgress();
     const chipLv = document.getElementById("chipLv");
     if (!chipLv) return;
     chipLv.textContent = "Lv." + cur.lv;
@@ -473,7 +615,7 @@ window.NG = (function () {
     if (next) {
       const pct = Math.max(0, Math.min(100, Math.round((S.xp - cur.xp) / (next.xp - cur.xp) * 100)));
       fill.style.width = pct + "%";
-      txt.textContent = fmt(S.xp) + " / " + fmt(next.xp);
+      txt.textContent = pendingRank() ? ("XP 已满 · 待渡劫") : (fmt(S.xp) + " / " + fmt(next.xp));
     } else {
       fill.style.width = "100%";
       txt.textContent = fmt(S.xp) + " · MAX";
@@ -499,12 +641,12 @@ window.NG = (function () {
     RANKS.forEach(r => {
       const step = document.createElement("div");
       const state = r.lv < curLv ? "done" : (r.lv === curLv ? "now" : "future");
-      step.className = "rank-step " + state;
+      step.className = "rank-step " + state + (r.lv === curLv && pendingRank() ? " breakthrough-ready" : "");
       step.innerHTML =
         '<div class="rank-no">' + (r.lv === 10 ? "★" : "Lv." + r.lv) + "</div>" +
         '<div class="rank-info"><h4>' + r.name + ' <em>' + r.en + "</em></h4>" +
         '<p>' + r.xp.toLocaleString() + " XP</p></div>" +
-        '<div class="rank-reward">' + (r.lv <= curLv ? "" : "🔒 ") + r.reward + "</div>";
+        '<div class="rank-reward">' + (r.lv === curLv && pendingRank() ? "⚡ XP 已满 · 等待渡劫" : (r.lv <= curLv ? "" : "🔒 ") + r.reward) + "</div>";
       road.appendChild(step);
     });
   }
@@ -535,7 +677,7 @@ window.NG = (function () {
   function renderProfile() {
     const p = document.getElementById("profileModal");
     if (!p) return;
-    const { cur, next } = rankOf(S.xp);
+    const { cur, next } = rankProgress();
     document.getElementById("pLv").textContent = "Lv." + cur.lv;
     document.getElementById("pName").textContent = cur.name;
     document.getElementById("pEn").textContent = cur.en;
@@ -543,7 +685,7 @@ window.NG = (function () {
     const txt = document.getElementById("pXp");
     if (next) {
       bar.style.width = Math.max(0, Math.min(100, Math.round((S.xp - cur.xp) / (next.xp - cur.xp) * 100))) + "%";
-      txt.textContent = fmt(S.xp) + " / " + fmt(next.xp) + " XP · 距 Lv." + next.lv + " 还差 " + fmt(next.xp - S.xp);
+      txt.textContent = pendingRank() ? (fmt(S.xp) + " XP · 已满阶位要求，完成渡劫即可升至 Lv." + next.lv) : (fmt(S.xp) + " / " + fmt(next.xp) + " XP · 距 Lv." + next.lv + " 还差 " + fmt(next.xp - S.xp));
     } else {
       bar.style.width = "100%";
       txt.textContent = fmt(S.xp) + " XP · 已至夜神之巅";
@@ -572,6 +714,7 @@ window.NG = (function () {
     renderRankRoad();
     renderBadgeWall();
     renderProfile();
+    maybeOpenBreakthrough();
   }
 
   /* ---- 重置 ---- */
@@ -613,6 +756,13 @@ window.NG = (function () {
     );
     const rb = document.getElementById("resetBtn");
     if (rb) rb.addEventListener("click", resetAll);
+    document.querySelectorAll("[data-trial-option]").forEach(btn =>
+      btn.addEventListener("click", () => answerBreakthrough(Number(btn.getAttribute("data-trial-option"))))
+    );
+    const retry = document.getElementById("btRetry");
+    if (retry) retry.addEventListener("click", startBreakthrough);
+    const complete = document.getElementById("btComplete");
+    if (complete) complete.addEventListener("click", completeBreakthrough);
   }
 
   init();
@@ -640,5 +790,11 @@ window.NG = (function () {
     onQuizCorrect: onQuizCorrect,
     onQuizDone: onQuizDone,
     onBossClear: onBossClear,
+    pendingRank: pendingRank,
+    startBreakthrough: startBreakthrough,
+    answerBreakthrough: answerBreakthrough,
+    completeBreakthrough: completeBreakthrough,
+    breakthroughState: () => breakthrough ? { targetLv: breakthrough.targetLv, remaining: breakthrough.remaining, status: breakthrough.status, question: breakthrough.question } : null,
+    tickBreakthrough: tickBreakthrough,
   };
 })();
