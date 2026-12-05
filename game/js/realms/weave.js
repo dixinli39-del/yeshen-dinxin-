@@ -22,7 +22,7 @@
     phase: 'plan',     // plan | execute | win | lose | reward
     message: '', messageTimer: 0,
     combo: 0, resonance: 0,
-    rng: null, fx: [],
+    rng: null, fx: [], chapterIntro: null, chapterIntroTimer: 0,
 
     enter(data) {
       this.realmIndex = data.realmIndex || 0;
@@ -40,6 +40,14 @@
       this.rng = U.seeded(U.todaySeed() + this.realmIndex);
       this.fx = [];
       this.spawnEnemy();
+      const chapter = realm.chapter || 1;
+      const chapterDialogues = {
+        1: ['小夜：先读懂敌方源码，别急着出手。', '空指针·蠹：一个空引用，也能让整座秘境崩塌。', '记住：先定位，再反制。'],
+        2: ['小夜：敌人开始组合防御、循环与状态变化。', '并发死锁·锁魇：所有线程都在等待，谁也无法前进。', '记住：观察执行顺序，找到打破僵局的符文。'],
+        3: ['小夜：最后一章要把边界、递归与内存串起来。', '祖传代码·古龙：旧逻辑缠身，入口藏在层层调用之后。', '记住：拆分问题，逐行预判。']
+      };
+      this.chapterIntro = chapterDialogues[chapter] || chapterDialogues[1];
+      this.chapterIntroTimer = 3.8;
       this.setMessage('阅读敌方源码，编排你的符文反制序列', 2.4);
       // 首次引导
       if (NG.tutorial) {
@@ -225,6 +233,11 @@
 
     /* ---------- 更新 ---------- */
     update(dt) {
+      if (this.chapterIntroTimer > 0) {
+        this.chapterIntroTimer -= dt;
+        if (NG.input.mouse.clicked || NG.input.pressed['Enter'] || NG.input.pressed[' ']) this.chapterIntroTimer = 0;
+        return;
+      }
       if (this.messageTimer > 0) this.messageTimer -= dt;
       if (this.player.hurt > 0) this.player.hurt -= dt;
       if (this.enemy && this.enemy.hurt > 0) this.enemy.hurt -= dt;
@@ -340,6 +353,20 @@
       }
 
       // 首次引导气泡
+      if (this.chapterIntroTimer > 0 && this.chapterIntro) {
+        ctx.save(); ctx.fillStyle = 'rgba(5,6,24,0.86)'; ctx.fillRect(0, 48, w, h - 48);
+        const boxW = Math.min(w - 36, 560), boxX = (w - boxW) / 2, boxY = h * 0.32;
+        ctx.fillStyle = 'rgba(20,18,52,0.96)'; ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, 220, 16); else ctx.rect(boxX, boxY, boxW, 220);
+        ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; ctx.font = 'bold 23px system-ui';
+        ctx.fillText('第 ' + (D.REALMS_WEAVE[this.realmIndex].chapter || 1) + ' 章 · ' + D.REALMS_WEAVE[this.realmIndex].name, w / 2, boxY + 42);
+        ctx.fillStyle = '#e3e6ff'; ctx.font = '14px system-ui';
+        (this.chapterIntro || []).forEach((line, i) => ctx.fillText(line, w / 2, boxY + 88 + i * 32));
+        ctx.fillStyle = '#9da8d0'; ctx.font = '12px system-ui'; ctx.fillText('点击或按 Enter 开始挑战', w / 2, boxY + 194);
+        ctx.restore();
+      }
+
       if (this.tutorialMsgs && this.tutorialMsgs[this.tutorialIdx]) {
         ctx.save();
         ctx.globalAlpha = 0.95;
