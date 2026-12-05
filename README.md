@@ -2,7 +2,7 @@
 
 > 代码不眠，升阶成神 —— 献给深夜程序员的高级编程圣殿。
 
-当前线上前端仍以静态方式托管，原有学习进度默认保存在浏览器本机。项目正在渐进升级为动静结合的平台：`backend/` 已加入 Supabase 数据库与权限基础，但在真实 Supabase 项目部署、RLS 验证及前端接入完成前，云端账号、跨设备同步和虫母后台均未启用。
+当前线上前端仍以静态方式托管，原有学习进度默认保存在浏览器本机。Supabase 项目 `nocturne-platform` 已创建并处于健康状态，数据库基础迁移已应用；但 `js/cloud-config.js` 仍为空，Auth 站点回调配置、双账号隔离验证及前端接入尚未完成，因此云端账号、跨设备同步和虫母后台仍保持关闭。
 本仓库继续承担公开内容协作：想法与内容投稿走 Issue，代码走 Pull Request，共建数据由 GitHub Actions 生成静态快照。
 
 ## 站点里有什么
@@ -151,14 +151,14 @@ data/contents.json（提交回仓库）
 
 ## Supabase 云端接入
 
-目前仓库已包含数据库基础迁移和主站云端档案界面；真实云服务仍需由站点维护者配置后才会启用。
+Supabase 项目 `nocturne-platform` 已部署，数据库基础迁移已应用，当前公开表均启用了 RLS。云端客户端仍默认关闭，尚未开放真实用户登录或数据同步。
 
-1. 在 Supabase 创建项目。
-2. 在 SQL Editor 执行 `backend/supabase/migrations/202612050001_platform_foundation.sql`。
-3. 在 `js/cloud-config.js` 中填写 Supabase Project URL 与公开 anon / publishable key。该文件随网站发布，**只能放公开 anon / publishable key**。
-4. 在 Supabase Authentication 中设置 Site URL 与允许的 Redirect URLs，并验证邮箱注册流程。
-5. 使用两个测试账号验证 RLS：账号 A 不得读取账号 B 的资料、授权、学习事件、存档或周报。
-6. 只有上述验证通过后才开放云端账号；学习分析和跨设备同步仍分别由用户主动授权。
+1. 已完成：Supabase 项目创建（东京区域）及数据库基础迁移。
+2. 已完成：核心数据表、RLS 策略、私有函数与每周周报任务的基础部署。
+3. 待完成：在 Supabase Authentication 的 URL Configuration 中，将 Site URL 设为 `https://yeshan.pages.dev`，并将该站点所需回调地址加入 Redirect URLs。
+4. 待完成：验证邮箱确认 / 登录流程，并使用两个独立测试账号验证账号 A 无法读取账号 B 的资料、授权、学习事件、存档或周报。
+5. 上述检查通过后，才在 `js/cloud-config.js` 中填写 Supabase Project URL 与公开 publishable key。该文件随网站发布，**只能放公开 publishable key，绝不能放 secret / service_role key**。
+6. 学习分析和跨设备同步仍分别由用户主动授权；任何一项都不得默认开启。
 
 禁止将 `service_role`、数据库密码、AI API key 或任何服务器秘密放入 `js/`、HTML、CSS、GitHub Pages 或公开构建产物。用户代码只在浏览器隔离环境运行，不进入学习分析数据。
 
