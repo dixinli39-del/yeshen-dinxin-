@@ -46,6 +46,8 @@ begin
 end;
 $$;
 revoke all on function private.handle_new_user() from public, anon, authenticated;
+grant usage on schema private to supabase_auth_admin;
+grant execute on function private.handle_new_user() to supabase_auth_admin;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
@@ -173,8 +175,10 @@ as $$
 declare
   v_parent_level smallint;
 begin
-  if tg_op = 'UPDATE' and new.agent_level <> old.agent_level then
-    raise exception 'Insect task level is immutable';
+  if tg_op = 'UPDATE' then
+    if new.agent_level <> old.agent_level then
+      raise exception 'Insect task level is immutable';
+    end if;
   end if;
 
   if new.agent_level = 1 then
@@ -201,6 +205,7 @@ begin
 end;
 $$;
 revoke all on function private.enforce_insect_task_hierarchy() from public, anon, authenticated;
+grant execute on function private.enforce_insect_task_hierarchy() to service_role;
 
 drop trigger if exists insect_task_hierarchy_guard on public.insect_tasks;
 create trigger insect_task_hierarchy_guard
@@ -236,6 +241,7 @@ begin
 end;
 $$;
 revoke all on function private.notify_nocturne_security_event() from public, anon, authenticated;
+grant execute on function private.notify_nocturne_security_event() to service_role;
 
 drop trigger if exists security_event_notify on public.security_events;
 create trigger security_event_notify after insert on public.security_events
@@ -387,4 +393,5 @@ grant all on table public.profiles, public.user_consents, public.learning_events
   public.weekly_reports to service_role;
 
 -- Keep internal trigger/helper functions out of the exposed Data API.
-revoke all on function private.set_updated_at() from public, anon, authenticated;
+revoke all on function private.set_updated_at() from public, anon;
+grant execute on function private.set_updated_at() to authenticated;
