@@ -30,6 +30,8 @@ jobs:
         run: node scripts/verify/cloud-client.test.cjs
       - name: 三关试炼回归测试
         run: node scripts/verify/node/quiz-trial.test.cjs
+      - name: 三大主力工作站契约检查
+        run: node scripts/verify/node/editor-workspaces.test.cjs
 
       - name: 十阶突破渡劫回归测试
         run: node scripts/verify/node/level-smoke.js
