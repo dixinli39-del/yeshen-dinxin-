@@ -35,7 +35,7 @@
       { id: 'danmaku_300', name: '星尘猎人', desc: '星轨弹幕收集星尘破百', check: d => (d.best.danmaku || 0) >= 300 },
       { id: 'alchemy_3', name: '炼金术士', desc: '代码炼金发现 3 种道纹', check: d => (d.best.alchemy || 0) >= 3 },
       { id: 'hex_master', name: '参悟天机', desc: '答对一次每日卦象', check: d => (d.log || []).some(x => String(x).startsWith('hex_')) },
-      { id: 'rhythm_combo50', name: '连击如流', desc: '心流节奏单局连击达 50', check: d => (d.best.rhythmCombo || 0) >= 50 },
+      { id: 'rhythm_combo50', name: '连击如流', desc: '心流节奏单局连击达 20', check: d => (d.best.rhythmCombo || 0) >= 20 },
       { id: 'danmaku_clear', name: '星轨执念', desc: '星轨弹幕撑满 45 秒通关', check: d => (d.best.danmakuClear || 0) >= 1 },
       { id: 'level_5', name: '五重天', desc: '修为达到 Lv.5', check: d => (d.level || 1) >= 5 },
       { id: 'level_10', name: '夜神之名', desc: '修为达到 Lv.10', check: d => (d.level || 1) >= 10 }
