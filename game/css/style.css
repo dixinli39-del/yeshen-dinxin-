@@ -150,3 +150,16 @@ html, body {
 @media(prefers-reduced-motion:reduce){.hint{transition:none}}
 
 @media(min-width:561px) and (max-width:800px){.site-editor{display:none}.hint{max-width:52vw}}
+
+
+/* 小夜素材加载屏：轻量 CSS 跑步动画，图片加载失败也能进入游戏 */
+.asset-loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 42%,rgba(90,70,170,.22),transparent 35%),#0b0a1f;color:#f4efff;transition:opacity .35s ease,visibility .35s ease}
+.asset-loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-moon{position:absolute;top:18%;font-size:42px;color:#ffc857;text-shadow:0 0 24px rgba(255,200,87,.8)}
+.loader-cat{font-size:56px;filter:drop-shadow(0 0 16px rgba(155,123,255,.8));animation:night-run .72s ease-in-out infinite alternate}
+.asset-loader strong{font-size:18px;letter-spacing:.12em}
+.asset-loader span{font-size:12px;color:#aeb6d8}
+.loader-track{width:min(240px,64vw);height:6px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.12)}
+.loader-track i{display:block;width:12%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6ef3d6,#9b7bff,#ffc857);box-shadow:0 0 16px rgba(110,243,214,.7);transition:width .2s ease}
+@keyframes night-run{from{transform:translateX(-10px) translateY(0) rotate(-5deg)}to{transform:translateX(10px) translateY(-7px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.loader-cat{animation:none}.asset-loader{transition:none}}
