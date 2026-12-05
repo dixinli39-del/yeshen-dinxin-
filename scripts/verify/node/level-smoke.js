@@ -140,7 +140,9 @@ console.log("\n[5] 等阶阈值与曲线可达性");
   const S = NG.state();
   th.forEach((t, i) => {
     S.xp = t;
-    check("Lv." + (i + 1) + " 在 " + t + " XP 达成", NG.getLevel() === i + 1, "实际 Lv." + NG.getLevel());
+    S.rankLevel = i + 1; // 新规则：XP 阈值与正式等阶分离，正式等级由渡劫结果推进
+    check("Lv." + (i + 1) + " XP 阈值可被识别", NG.rankOf(t).cur.lv === i + 1, "阈值识别 Lv." + NG.rankOf(t).cur.lv);
+    check("正式等阶由突破档案控制", NG.getLevel() === i + 1, "实际 Lv." + NG.getLevel());
   });
   const days = (t, rate) => Math.ceil(t / (rate || 30));
   console.log("    30 XP/天：" + th.map(t => "Lv" + (th.indexOf(t) + 1) + " " + days(t) + "d").join(" · "));
@@ -270,10 +272,12 @@ console.log("\n[10] G4 突破制：旧档迁移、限时挑战、失败重试与
 }
 {
   const { NG } = load();
+  const before = NG.state().xp;
   NG.awardXP(60, "测试倒数");
+  const afterAward = NG.state().xp;
   for (let i = 0; i < 30; i++) NG.tickBreakthrough();
   check("倒数归零判定失败", NG.breakthroughState().status === "failed");
-  check("超时同样保留 XP 与当前阶位", NG.state().xp === 60 && NG.getLevel() === 1);
+  check("超时同样保留全部 XP 与当前阶位", NG.state().xp === afterAward && afterAward >= before + 60 && NG.getLevel() === 1);
 }
 console.log("\n" + (fails ? "✗ " + fails + " 项失败" : "✓ 全部通过") + "\n");
 process.exit(fails ? 1 : 0);
