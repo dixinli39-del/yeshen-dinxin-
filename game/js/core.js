@@ -116,7 +116,7 @@
         const osc = this.ctx.createOscillator(), env = this.ctx.createGain();
         osc.type = 'triangle'; osc.frequency.setValueAtTime(notes[step % notes.length], now);
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(this.musicVolume, now + 0.025);
+        env.gain.exponentialRampToValueAtTime(Math.max(0.0002, this.musicVolume), now + 0.025);
         env.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.28, interval / 1000 * 0.88));
         osc.connect(env); env.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + Math.min(0.3, interval / 1000));
