@@ -69,12 +69,16 @@ const reportFunction = normalized.indexOf("create or replace function private.ge
 const reportRevoke = normalized.indexOf("revoke all on function private.generate_nocturne_weekly_reports(date, date)");
 const reportGrant = normalized.indexOf("grant execute on function private.generate_nocturne_weekly_reports(date, date) to service_role");
 assert.ok(reportFunction >= 0 && reportRevoke > reportFunction && reportGrant > reportRevoke, "weekly report privileges must be restricted after the function exists");
-assert.ok(normalized.includes("p_end - p_start > 7"), "weekly report period must be limited to seven days");
+assert.ok(normalized.includes("p_end - p_start > 6"), "weekly report period must be limited to seven calendar days");
+assert.ok(normalized.includes("create extension if not exists pg_cron with schema pg_catalog"), "pg_cron must be installed for automatic weekly reports");
+assert.ok(normalized.includes("'nocturne-weekly-reports'"));
+assert.ok(normalized.includes("'0 2 * * 1'"), "weekly reports must run every Monday at 02:00 UTC");
+assert.ok(normalized.includes("current_date - 7, current_date - 1"), "report schedule must cover the previous complete seven-day period");
 
 const roleSeedCount = (normalized.match(/^\s*\([1-7], '(scout|gatekeeper|inspector|shield|repairer|analyst|commander)'/gm) || []).length;
 assert.equal(roleSeedCount, 7, "the insect hierarchy must contain exactly seven fixed roles");
 
 assert.doesNotMatch(normalized, /^\s*(source_code|code_content|password|keystrokes)\s+/m, "private source or credential content must not become stored columns");
-assert.equal((sql.match(/\$\$/g) || []).length, 10, "SQL dollar-quoted function blocks must be balanced");
+assert.equal((sql.match(/\$\$/g) || []).length, 12, "SQL dollar-quoted function blocks must be balanced");
 
 console.log("ok  NOCTURNE backend foundation: tables, RLS, consent gates, private functions, seven roles and server-only grants");
