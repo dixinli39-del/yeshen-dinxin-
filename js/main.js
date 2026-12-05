@@ -643,18 +643,76 @@ setInterval(() => {
   motto.textContent = phases[i];
 }, 1500);`;
 
-  const editors = {
-    html: document.getElementById("ed-html"),
-    css: document.getElementById("ed-css"),
-    js: document.getElementById("ed-js"),
+  const DEFAULT_PYTHON = `class NightGod:
+    def __init__(self, soul):
+        self.soul = soul
+
+    def compile(self):
+        return f"{self.soul} 不眠"
+
+print(NightGod("代码").compile())
+`;
+  const DEFAULT_CPP = `#include <iostream>
+#include <string>
+
+int main() {
+    const std::string soul = "代码";
+    std::cout << soul << " 不眠\\n";
+    return 0;
+}
+`;
+
+  const EDITOR_CONFIG = {
+    python: { key: "yeshen-python", extension: "py", label: "Python", runnable: false },
+    javascript: { key: "yeshen-js", extension: "js", label: "JavaScript", runnable: true },
+    cpp: { key: "yeshen-cpp", extension: "cpp", label: "C++", runnable: false },
   };
+  const editors = {
+    python: document.getElementById("ed-python"),
+    javascript: document.getElementById("ed-javascript"),
+    cpp: document.getElementById("ed-cpp"),
+  };
+  let activeLanguage = localStorage.getItem("yeshen-active-editor") || "javascript";
+  if (!EDITOR_CONFIG[activeLanguage]) activeLanguage = "javascript";
   let preview = document.getElementById("preview");
   const consoleOut = document.getElementById("consoleOut");
+  const consolePanel = document.querySelector(".console-panel");
+  const runtimeGate = document.getElementById("runtimeGate");
+  const runtimeGateTitle = document.getElementById("runtimeGateTitle");
+  const runtimeGateText = document.getElementById("runtimeGateText");
+  const runtimeStatus = document.getElementById("runtimeStatus");
+  const runtimeActions = document.querySelector(".preview-actions");
+  const autoRunLabel = document.querySelector(".autorun-toggle");
+  const runBtn = document.getElementById("runBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  const workspaceStatus = document.getElementById("workspaceStatus");
+
+  function setWorkspaceStatus(message, kind) {
+    if (!workspaceStatus) return;
+    workspaceStatus.textContent = message;
+    workspaceStatus.dataset.state = kind || "info";
+  }
+
+  function persistWorkspace(showMessage) {
+    try {
+      Object.keys(EDITOR_CONFIG).forEach(language => {
+        localStorage.setItem(EDITOR_CONFIG[language].key, editors[language].value);
+      });
+      localStorage.setItem("yeshen-active-editor", activeLanguage);
+      if (showMessage) setWorkspaceStatus(EDITOR_CONFIG[activeLanguage].label + " 工作区已保存到本机", "success");
+      return true;
+    } catch (error) {
+      if (showMessage) setWorkspaceStatus("本机存储不可用，请导出代码备份", "error");
+      return false;
+    }
+  }
 
   function loadDefaults() {
-    editors.html.value = localStorage.getItem("yeshen-html") || DEFAULT_HTML;
-    editors.css.value = localStorage.getItem("yeshen-css") || DEFAULT_CSS;
-    editors.js.value = localStorage.getItem("yeshen-js") || DEFAULT_JS;
+    const pythonSample = (LANGS.find(l => l.id === "python") || {}).code || DEFAULT_PYTHON;
+    const cppSample = (LANGS.find(l => l.id === "cpp") || {}).code || DEFAULT_CPP;
+    editors.python.value = localStorage.getItem("yeshen-python") || pythonSample;
+    editors.javascript.value = localStorage.getItem("yeshen-js") || DEFAULT_JS;
+    editors.cpp.value = localStorage.getItem("yeshen-cpp") || cppSample;
   }
   loadDefaults();
 
@@ -794,77 +852,143 @@ setInterval(() => {
   }
 
   function run(award) {
-    localStorage.setItem("yeshen-html", editors.html.value);
-    localStorage.setItem("yeshen-css", editors.css.value);
-    localStorage.setItem("yeshen-js", editors.js.value);
+    if (activeLanguage !== "javascript") {
+      setWorkspaceStatus(EDITOR_CONFIG[activeLanguage].label + " 在线执行需先接入安全运行服务；当前可编辑、保存和导出。", "warning");
+      return;
+    }
+    persistWorkspace(false);
     consoleClear();
     const doc = "<!DOCTYPE html><html><head><meta charset='utf-8'>" +
       "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
       CONSOLE_BRIDGE +
-      "<style>" + editors.css.value.replace(/<\/(style)/gi, "<\\/$1") + "</style></head><body>" +
-      editors.html.value.replace(/<\/(script)/gi, "<\\/$1") +
-      "<script type=\"text/plain\" id=\"ng-user-code\">" + safeRawScript(editors.js.value) + "<\/script>" +
+      "<style>" + DEFAULT_CSS.replace(/<\/(style)/gi, "<\\/$1") + "</style></head><body>" +
+      DEFAULT_HTML.replace(/<\/(script)/gi, "<\\/$1") +
+      "<script type=\"text/plain\" id=\"ng-user-code\">" + safeRawScript(editors.javascript.value) + "<\\/script>" +
       USER_RUNNER +
       "</body></html>";
     lastDoc = doc;
     armDoc(doc);
     startWatchdog();
     if (award && NG) NG.onRun();
+    setWorkspaceStatus("JavaScript 已提交到隔离预览环境", "success");
   }
 
-  document.getElementById("runBtn").addEventListener("click", () => run(true));
-  const stopBtn = document.getElementById("stopBtn");
+  runBtn.addEventListener("click", () => run(true));
   if (stopBtn) stopBtn.addEventListener("click", () => {
-    killFrame("已手动停止运行 · 点「运行 ⚡」重新执行。");
+    killFrame("已手动停止运行 · 点「运行 JavaScript」重新执行。");
     if (NG) NG.msg("运行已停止 ■");
   });
 
-  /* ---- 自动运行：开关开启后，输入停止 600ms 自动渲染（不计 XP） ---- */
+  const saveWorkspaceBtn = document.getElementById("saveWorkspaceBtn");
+  if (saveWorkspaceBtn) saveWorkspaceBtn.addEventListener("click", () => persistWorkspace(true));
+
+  const exportWorkspaceBtn = document.getElementById("exportWorkspaceBtn");
+  if (exportWorkspaceBtn) exportWorkspaceBtn.addEventListener("click", () => {
+    persistWorkspace(false);
+    const config = EDITOR_CONFIG[activeLanguage];
+    const blob = new Blob([editors[activeLanguage].value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "nocturne-" + activeLanguage + "." + config.extension;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setWorkspaceStatus(config.label + " 代码已导出", "success");
+  });
+
+  /* ---- 自动运行只适用于 JavaScript；Python/C++ 的输入只触发本机自动保存 ---- */
   const autoRunEl = document.getElementById("autoRun");
   const AUTO_RUN_KEY = "yeshen-autorun";
   let autoRunTimer = null;
+
   function scheduleAutoRun() {
-    if (!autoRunEl || !autoRunEl.checked) return;
+    persistWorkspace(false);
+    if (activeLanguage !== "javascript" || !autoRunEl || !autoRunEl.checked) return;
     clearTimeout(autoRunTimer);
     autoRunTimer = setTimeout(() => run(false), 600);
-  }
-  Object.values(editors).forEach(ta => ta.addEventListener("input", scheduleAutoRun));
-  if (autoRunEl) {
-    autoRunEl.checked = localStorage.getItem(AUTO_RUN_KEY) === "1";
-    autoRunEl.addEventListener("change", () => {
-      localStorage.setItem(AUTO_RUN_KEY, autoRunEl.checked ? "1" : "0");
-      clearTimeout(autoRunTimer);
-      if (autoRunEl.checked) run(false);
-    });
   }
 
   function tabInsert(e) {
     if (e.key === "Tab") {
       e.preventDefault();
       const t = e.target;
-      const s = t.selectionStart, en = t.selectionEnd;
-      t.value = t.value.slice(0, s) + "  " + t.value.slice(en);
-      t.selectionStart = t.selectionEnd = s + 2;
+      const start = t.selectionStart, end = t.selectionEnd;
+      t.value = t.value.slice(0, start) + "  " + t.value.slice(end);
+      t.selectionStart = t.selectionEnd = start + 2;
+      persistWorkspace(false);
     }
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
-      run(true);
+      if (activeLanguage === "javascript") run(true);
+      else setWorkspaceStatus(EDITOR_CONFIG[activeLanguage].label + " 尚未接入安全在线执行；代码已保存在本机。", "warning");
     }
   }
-  editors.html.addEventListener("keydown", tabInsert);
-  editors.css.addEventListener("keydown", tabInsert);
-  editors.js.addEventListener("keydown", tabInsert);
 
-  document.querySelectorAll(".tab").forEach(tab => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      tab.classList.add("active");
-      Object.values(editors).forEach(a => a.classList.add("hidden"));
-      editors[tab.dataset.pane].classList.remove("hidden");
+  function setActiveWorkspace(language, runPreview) {
+    if (!EDITOR_CONFIG[language]) return;
+    const previous = activeLanguage;
+    if (previous === "javascript" && language !== "javascript") {
+      clearTimeout(autoRunTimer);
+      if (!frameDone) killFrame("已切换工作区，JavaScript 运行会话已停止。");
+      else stopWatchdog();
+    }
+    activeLanguage = language;
+    try { localStorage.setItem("yeshen-active-editor", language); } catch (e) {}
+
+    document.querySelectorAll(".tab[data-pane]").forEach(tab => {
+      const active = tab.dataset.pane === language;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
     });
+    Object.keys(editors).forEach(key => {
+      editors[key].classList.toggle("hidden", key !== language);
+    });
+
+    const isRunnable = EDITOR_CONFIG[language].runnable;
+    if (runtimeGate) runtimeGate.hidden = isRunnable;
+    if (preview) preview.hidden = !isRunnable;
+    if (consolePanel) consolePanel.hidden = !isRunnable;
+    if (autoRunLabel) autoRunLabel.hidden = !isRunnable;
+    if (runBtn) runBtn.hidden = !isRunnable;
+    if (stopBtn) stopBtn.hidden = !isRunnable;
+
+    if (runtimeStatus) runtimeStatus.textContent = isRunnable ? "JS 沙箱就绪" : "运行服务待接入";
+    if (!isRunnable) {
+      if (runtimeGateTitle) runtimeGateTitle.textContent = EDITOR_CONFIG[language].label + " · 安全运行环境待接入";
+      if (runtimeGateText) runtimeGateText.textContent =
+        language === "python"
+          ? "Python 工作区已开放编辑、本机自动保存、手动保存和 .py 导出。接入受限 Python 执行服务并完成超时、内存、CPU、网络隔离测试后，才会开放在线运行。"
+          : "C++ 工作区已开放编辑、本机自动保存、手动保存和 .cpp 导出。接入受限编译执行服务并完成 CPU、内存、超时、输出与进程清理测试后，才会开放在线运行。";
+      setWorkspaceStatus(EDITOR_CONFIG[language].label + " 工作区：编辑 / 保存 / 导出可用，在线运行待安全服务接入", "warning");
+    } else {
+      setWorkspaceStatus("JavaScript 工作区：隔离 iframe 运行可用；代码独立保存", "success");
+      if (runPreview) run(false);
+    }
+  }
+
+  Object.keys(editors).forEach(language => {
+    editors[language].addEventListener("input", scheduleAutoRun);
+    editors[language].addEventListener("keydown", tabInsert);
   });
 
-  run(false);   // 初次渲染不计 XP
+  if (autoRunEl) {
+    autoRunEl.checked = localStorage.getItem(AUTO_RUN_KEY) === "1";
+    autoRunEl.addEventListener("change", () => {
+      localStorage.setItem(AUTO_RUN_KEY, autoRunEl.checked ? "1" : "0");
+      clearTimeout(autoRunTimer);
+      if (autoRunEl.checked && activeLanguage === "javascript") run(false);
+    });
+  }
+
+  document.querySelectorAll(".tab[data-pane]").forEach(tab => {
+    tab.addEventListener("click", () => setActiveWorkspace(tab.dataset.pane, true));
+  });
+
+  window.addEventListener("beforeunload", () => persistWorkspace(false));
+  setActiveWorkspace(activeLanguage, activeLanguage === "javascript");
+   // 初次渲染不计 XP
 
   /* ---------------- 滚动浮现 ---------------- */
   document.querySelectorAll(".section-head, .lang-card, .road, .algo-lab, .editor-wrap, .about-card, .quiz-lab, .rank-road, .badge-wall, .xp-sources, .gh-entry, .comm-panel, .rune-card")
