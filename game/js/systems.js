@@ -275,13 +275,103 @@
     load() { try { this.seen = JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { this.seen = {}; } },
     shouldShow(id) { return !this.seen[id]; },
     mark(id) { this.seen[id] = true; try { localStorage.setItem(this.KEY, JSON.stringify(this.seen)); } catch (e) {} },
+    active: false, gameId: null, step: 0,
+    titles: { weave: '符文织阵', rhythm: '心流节奏', bughunt: 'Bug 猎杀', hexagram: '卦象推演', danmaku: '星轨弹幕', alchemy: '代码炼金' },
     tips: {
-      weave: ['阅读右上角「敌方源码」，预测它下一步', '数字键 1-8 选择符文，Enter 执行序列', '用「御」格挡攻击、用「斩」趁它蓄力时破防'],
-      rhythm: ['音符落到判定线时按空格', '越接近判定线得分越高，保持连击'],
-      bughunt: ['点击你认为有 Bug 的那一行代码', '点错会扣时间，看清楚再点'],
-      hexagram: ['根据古文线索，选出对应的卦', '每日一卦，答对有修为'],
-      danmaku: ['WASD / 方向键移动', '躲避弹幕，收集金色星尘'],
-      alchemy: ['选择两个道纹，Enter 合成', '目标是合成出「架构」']
+      weave: ['阅读右上角敌方源码，观察它的下一步意图', '数字键 1–8 或点击玉牌，编排最多六枚符文', '按 Enter 执行；用「御」格挡、用「斩」破防'],
+      rhythm: ['先选曲目与难度，熟悉判定线和节拍', '音符抵达判定线时按空格；长按音符要按住', '保持连击；连续命中 30 次进入心流状态'],
+      bughunt: ['观察卷轴代码，找出唯一存在问题的那一行', '点错会扣心或时间；放大镜可缩小候选范围', '答题后阅读解析，错题会自动进入错题本'],
+      hexagram: ['先从最上爻向下读三条阴阳爻', '对照八卦图鉴与古文线索，再选择卦名', '完成后查看今日运势卡，也可进入无奖励练习'],
+      danmaku: ['WASD / 方向键移动，鼠标或触屏可跟随', 'Shift 慢速精确移动；注意弹幕预警和安全空隙', '擦弹积攒星尘，空格释放清屏大招'],
+      alchemy: ['选择两张道纹卡牌，拖入丹炉或点击选择', '按 Enter 合成；失败也会得到配方线索', '发现新道纹后查看代码示例，再完成客人订单']
+    },
+    begin(id) {
+      this.active = false; this.gameId = id; this.step = 0;
+      if (id === 'menu' || !this.tips[id] || !this.shouldShow(id)) return;
+      this.active = true;
+    },
+    finish() {
+      if (!this.active) return;
+      this.mark(this.gameId); this.active = false;
+    },
+    handleInput() {
+      if (!this.active || !NG.input) return false;
+      const m = NG.input.mouse;
+      if (NG.input.pressed['Escape']) { this.finish(); return true; }
+      if (NG.input.pressed['Enter'] || NG.input.pressed[' '] || m.clicked) {
+        if (this.step >= this.tips[this.gameId].length - 1) this.finish();
+        else this.step++;
+        return true;
+      }
+      return true;
+    },
+    render(ctx, w, h) {
+      if (!this.active) return;
+      const title = this.titles[this.gameId] || '秘境试炼';
+      const tips = this.tips[this.gameId] || [];
+      const cardW = Math.min(560, w - 28), cardH = 250;
+      const x = (w - cardW) / 2, y = Math.max(70, (h - cardH) / 2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(5,7,24,.84)'; ctx.fillRect(0, 48, w, Math.max(0, h - 48));
+      ctx.fillStyle = 'rgba(15,17,48,.98)'; ctx.strokeStyle = '#9b7bff'; ctx.lineWidth = 2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, cardW, cardH, 18); else ctx.rect(x, y, cardW, cardH);
+      ctx.fill(); ctx.stroke();
+      if (NG.sprites && NG.sprites.drawMascot) NG.sprites.drawMascot(ctx, w / 2, y + 58, 64, 'thinking');
+      ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; ctx.font = 'bold 22px system-ui';
+      ctx.fillText(title + ' · 入门指引', w / 2, y + 112);
+      ctx.fillStyle = '#9b7bff'; ctx.font = '12px system-ui';
+      ctx.fillText('第 ' + (this.step + 1) + ' / ' + tips.length + ' 步', w / 2, y + 140);
+      ctx.fillStyle = '#edf0ff'; ctx.font = '15px system-ui';
+      ctx.fillText(tips[this.step] || '', w / 2, y + 174, cardW - 38);
+      ctx.fillStyle = '#6ef3d6'; ctx.font = '13px system-ui';
+      ctx.fillText(this.step === tips.length - 1 ? '点击 / Enter 开始试炼' : '点击 / Enter 继续 · Esc 跳过', w / 2, y + 216);
+      ctx.restore();
+    }
+  };
+
+  NG.pauseMenu = {
+    buttons(w, h) {
+      const bw = Math.min(240, w - 48), bh = 42, gap = 12;
+      const x = (w - bw) / 2, y = h / 2 + 12;
+      return [
+        { id: 'resume', label: '继续修行', x, y, w: bw, h: bh, color: '#6ef3d6' },
+        { id: 'restart', label: '重新挑战', x, y: y + bh + gap, w: bw, h: bh, color: '#9b7bff' },
+        { id: 'menu', label: '返回秘境地图', x, y: y + (bh + gap) * 2, w: bw, h: bh, color: '#ffc857' }
+      ];
+    },
+    update() {
+      const input = NG.input, m = input && input.mouse;
+      if (!input) return;
+      if (input.pressed['Escape'] || input.pressed['p'] || input.pressed['P']) {
+        NG.game.setPaused(false); return;
+      }
+      if (!m || !m.clicked) return;
+      const hit = this.buttons(NG.game.w, NG.game.h).find(b =>
+        m.x >= b.x && m.x <= b.x + b.w && m.y >= b.y && m.y <= b.y + b.h);
+      if (!hit) return;
+      const name = NG.scenes.currentName;
+      const current = NG.scenes.current;
+      if (hit.id === 'resume') { NG.game.setPaused(false); NG.audio.click(); return; }
+      if (hit.id === 'restart') {
+        const data = name === 'weave' ? { realmIndex: current.realmIndex } : {};
+        NG.game.setPaused(false); NG.scenes.go(name, data); NG.audio.click(); return;
+      }
+      NG.game.setPaused(false); NG.scenes.go('menu'); NG.audio.click();
+    },
+    render(ctx, w, h) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(5,6,22,.88)'; ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; ctx.font = 'bold 30px system-ui';
+      ctx.fillText('修行暂歇', w / 2, h / 2 - 118);
+      ctx.fillStyle = '#bfc6eb'; ctx.font = '13px system-ui';
+      ctx.fillText('进度已自动保留 · 选择接下来要做的事', w / 2, h / 2 - 88);
+      this.buttons(w, h).forEach(b => {
+        ctx.fillStyle = b.color; ctx.globalAlpha = .16;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(b.x, b.y, b.w, b.h, 12); else ctx.rect(b.x, b.y, b.w, b.h);
+        ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = b.color; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#f2f2ff'; ctx.font = '600 14px system-ui'; ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 5);
+      });
+      ctx.restore();
     }
   };
 
@@ -289,6 +379,10 @@
   let achTimer = 0, bridgeTimer = 0;
   NG.systemsUpdate = function (dt) {
     if (NG.ui && NG.ui._broodToastTick) NG.ui._broodToastTick(dt);
+    // 首次进入每个秘境时显示三步引导，期间不让底层玩法偷跑。
+    if (NG.tutorial && NG.tutorial.handleInput && NG.tutorial.active) { NG.tutorial.handleInput(); return true; }
+    // 暂停菜单独立处理输入，避免暂停期间游戏场景继续响应。
+    if (NG.game && NG.game.paused && NG.pauseMenu) { NG.pauseMenu.update(dt); return true; }
     // 虫母输入优先（口令/面板打开时拦截所有输入，对外不可见）
     if (NG.brood && NG.brood.handleInput && NG.brood.handleInput(NG.input.pressed)) return true;
     // 面板优先拦截输入
@@ -307,6 +401,7 @@
 
   NG.systemsRender = function (ctx) {
     Panels.render(ctx);
+    if (NG.tutorial && NG.tutorial.render) NG.tutorial.render(ctx, NG.game.w, NG.game.h);
     // 虫母面板/口令框（只有被暗号唤出时才有内容，普通用户永远看不到）
     if (NG.brood && (NG.brood.panelOpen || NG.brood.inputActive)) {
       try { NG.brood.render(ctx, NG.game.w, NG.game.h); } catch (e) {}
