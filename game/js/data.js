@@ -24,13 +24,13 @@
   // source 数组：敌人每回合按此"程序"行动，玩家可提前阅读预判
   // 这是核心创新：读敌方源码 -> 决定自己的符文序列
   D.ENEMIES = {
-    bug       : { id: 'bug',    name: '空指针·蟊', hp: 30, color: '#8b5cf6', skin: 'bug',
+    bug       : { id: 'bug',    name: '空指针·蠹', hp: 30, color: '#8b5cf6', skin: 'bug',
                   source: ['atk', 'atk'], intent: '连续普通攻击 ×2' },
-    loopbeast : { id: 'loop',   name: '死循环·蜃', hp: 48, color: '#ef4444', skin: 'loop',
+    loopbeast : { id: 'loop',   name: '死循环·螣', hp: 48, color: '#ef4444', skin: 'loop',
                   source: ['atk', 'atk', 'atk', 'charge'], intent: '三连击后蓄力大招' },
     shieldbug : { id: 'shield', name: '防御壳·龟', hp: 56, color: '#10b981', skin: 'shield',
                   source: ['guard', 'atk'], intent: '先加防再反击' },
-    drainer   : { id: 'drain',  name: '内存泄漏·魇', hp: 42, color: '#ec4899', skin: 'drain',
+    drainer   : { id: 'drain',  name: '内存泄漏·泽', hp: 42, color: '#ec4899', skin: 'drain',
                   source: ['drain', 'atk'], intent: '吸取生命并反击' },
     boss      : { id: 'boss',   name: '夜神·残念', hp: 120, color: '#a855f7', skin: 'boss',
                   source: ['atk', 'charge', 'atk', 'atk', 'guard'], intent: '循环：攻击→蓄力→连击→防御' },
@@ -40,7 +40,15 @@
     stack     : { id: 'stack',  name: '栈溢出·渊', hp: 70, color: '#ffa94d', skin: 'shield',
                   source: ['atk', 'atk', 'guard', 'charge'], intent: '连击→防御→蓄力大招' },
     recursion : { id: 'recursion', name: '无限递归·环', hp: 88, color: '#f06595', skin: 'boss',
-                  source: ['atk', 'drain', 'charge', 'atk'], intent: '攻击→吸取→蓄力→重击' }
+                  source: ['atk', 'drain', 'charge', 'atk'], intent: '攻击→吸取→蓄力→重击' },
+    bounds    : { id: 'bounds', name: '越界·狰', hp: 74, color: '#ff6b6b', skin: 'shield',
+                  source: ['atk', 'charge', 'atk'], intent: '越界突袭后蓄力重击' },
+    guardian  : { id: 'guardian', name: '断点守门人', hp: 132, color: '#ffc857', skin: 'boss',
+                  source: ['guard', 'atk', 'charge', 'atk'], intent: '防御、攻击、蓄力后反击' },
+    deadlock  : { id: 'deadlock', name: '并发死锁·锁魇', hp: 176, color: '#9b7bff', skin: 'boss',
+                  source: ['guard', 'drain', 'charge', 'atk', 'guard'], intent: '锁定、防御、吸取与循环攻击' },
+    legacyDragon: { id: 'legacyDragon', name: '祖传代码·古龙', hp: 260, color: '#ff6b6b', skin: 'boss',
+                  source: ['guard', 'atk', 'drain', 'charge', 'atk', 'atk'], intent: '古老分支交错，阶段性蓄力与连击' }
   };
 
   /* 敌人"意图"符号映射（给 UI 显示敌方下一步） */
@@ -54,15 +62,27 @@
   /* ============ 关卡（秘境）============ */
   // 每个秘境是一串敌人；通关解锁下一个
   D.REALMS_WEAVE = [
-    { name: '初心院', enemies: ['bug', 'bug'], reward: 40, unlock: null },
-    { name: '回廊', enemies: ['bug', 'loopbeast'], reward: 60, unlock: null },
-    { name: '镜阶', enemies: ['shieldbug', 'drainer'], reward: 90, unlock: null },
-    { name: '夜神殿', enemies: ['boss'], reward: 160, unlock: null },
-    // 扩充秘境：高阶挑战
-    { name: '蜃楼界', enemies: ['mirror', 'mirror'], reward: 140, unlock: null },
-    { name: '深渊栈', enemies: ['stack', 'drainer', 'stack'], reward: 190, unlock: null },
-    { name: '无尽环', enemies: ['recursion', 'boss'], reward: 260, unlock: null }
+    { chapter: 1, name: '初心院', enemies: ['bug', 'bug'], reward: 40, boss: false },
+    { chapter: 1, name: '回廊', enemies: ['bug', 'loopbeast'], reward: 60, boss: false },
+    { chapter: 1, name: '镜阶', enemies: ['shieldbug', 'drainer'], reward: 90, boss: false },
+    { chapter: 1, name: '断点守门人', enemies: ['guardian'], reward: 160, boss: true },
+    { chapter: 2, name: '蜃楼界', enemies: ['mirror', 'mirror'], reward: 140, boss: false },
+    { chapter: 2, name: '深渊栈', enemies: ['stack', 'drainer', 'stack'], reward: 190, boss: false },
+    { chapter: 2, name: '越界荒原', enemies: ['bounds', 'mirror'], reward: 220, boss: false },
+    { chapter: 2, name: '并发死锁', enemies: ['deadlock'], reward: 300, boss: true },
+    { chapter: 3, name: '递归回廊', enemies: ['recursion', 'loopbeast'], reward: 250, boss: false },
+    { chapter: 3, name: '指针迷宫', enemies: ['bounds', 'drainer', 'mirror'], reward: 280, boss: false },
+    { chapter: 3, name: '内存深渊', enemies: ['drainer', 'stack', 'recursion'], reward: 320, boss: false },
+    { chapter: 3, name: '祖传代码·古龙', enemies: ['legacyDragon'], reward: 500, boss: true }
   ];
+
+  D.validateWeaveRealms = function () {
+    return D.REALMS_WEAVE.length === 12 &&
+      D.REALMS_WEAVE.filter(r => r.boss).length === 3 &&
+      D.REALMS_WEAVE.every((r, i) => r.chapter === Math.floor(i / 4) + 1 && r.enemies.every(id => !!D.ENEMIES[id]));
+  };
+  D.weaveRealmsValid = D.validateWeaveRealms();
+  if (!D.weaveRealmsValid) throw new Error('[夜神] 符文织阵 3 章 12 关配置校验失败。');
 
   /* ============ 心流节奏：判定窗口 ============ */
   D.RHYTHM = {
