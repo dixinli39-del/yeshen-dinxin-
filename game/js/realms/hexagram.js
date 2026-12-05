@@ -22,7 +22,13 @@
     card: null, lastCard: null, gain: 0,
     enter() {
       const rng = U.seeded(U.todaySeed());
+      if (!D.validateHexagrams || !D.validateHexagrams()) throw new Error('[夜神] 八卦数据校验失败，已阻止显示不一致题目。');
       this.puzzle = D.HEXAGRAMS[Math.floor(rng() * D.HEXAGRAMS.length)];
+      const expectedPattern = D.HEXAGRAM_PATTERN_MAP[this.puzzle.name];
+      const visiblePattern = this.puzzle.lines.map(v => v === 1 ? '1' : '0').join('');
+      if (visiblePattern !== expectedPattern || this.puzzle.answer !== this.puzzle.name) {
+        throw new Error('[夜神] 卦象图形与题目答案不一致：' + this.puzzle.name);
+      }
       this.options = this.shuffleOptions(this.puzzle, rng);
       this.chosen = null; this.answered = false; this.correct = false;
       this.practiceMode = false; this.practiceIndex = 0; this.panelMode = 'question';
@@ -107,6 +113,10 @@
       if (link.click) link.click();
     },
     drawTrigram(ctx, cx, cy, lines, scale) {
+      // lines[0] 永远是画面最上爻；依次向下，不做隐式反转。
+      if (!Array.isArray(lines) || lines.length !== 3 || lines.some(v => v !== 0 && v !== 1)) {
+        throw new Error('[夜神] 卦象必须包含从上到下的三条阴阳爻。');
+      }
       ctx.save(); ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 8 * scale; ctx.lineCap = 'round';
       for (let i = 0; i < 3; i++) {
         const y = cy - 48 * scale + i * 48 * scale;
