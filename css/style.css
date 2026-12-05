@@ -1885,3 +1885,52 @@ a.rune-cta { text-decoration: none; }
  .nav-burger{font-size:12px;padding:9px 10px}
 }
 @media(prefers-reduced-motion:reduce){.nav-links{transition:none!important}}
+
+
+/* NOCTURNE 2026-12：导航在所有窄于超宽桌面的视口统一收纳，中文始终横排单行。 */
+.nav-inner{min-width:0}
+.nav-links,.nav-links a{
+  writing-mode:horizontal-tb!important;
+  text-orientation:mixed;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+}
+@media(max-width:1600px){
+  .nav-inner{gap:clamp(8px,1vw,14px)}
+  .nav-links{
+    position:fixed!important;
+    top:calc(72px + env(safe-area-inset-top))!important;
+    right:0!important;
+    z-index:101!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:0!important;
+    width:min(340px,92vw)!important;
+    max-height:calc(100dvh - 80px - env(safe-area-inset-top))!important;
+    overflow:auto!important;
+    padding:16px 18px 22px!important;
+    background:rgba(10,12,32,.985)!important;
+    border:1px solid var(--border)!important;
+    border-right:0!important;
+    border-radius:16px 0 0 16px!important;
+    box-shadow:0 18px 60px rgba(0,0,0,.52)!important;
+    transform:translateX(110%)!important;
+    transition:transform .28s ease!important;
+  }
+  .nav-links.open{transform:translateX(0)!important}
+  .nav-links a{display:flex!important;align-items:center;min-height:46px;padding:12px 8px!important;font-size:15px!important;line-height:1.4!important;border-bottom:1px solid rgba(140,150,255,.12)}
+  .nav-burger{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap}
+  .nav-right{margin-left:auto;flex:0 1 auto;min-width:0}
+}
+@media(max-width:700px){
+  .nav-inner{padding:10px 12px;gap:7px}
+  .brand{flex:0 1 auto;min-width:0}
+  .brand-name{font-size:15px;letter-spacing:1px;white-space:nowrap}
+  .brand-name em{font-size:7px;letter-spacing:1.5px}
+  .nav-right{gap:5px}
+  .theme-btn,.checkin-btn{padding:6px 8px;font-size:11px}
+  .level-chip{padding:5px 7px}
+  .nav-burger{font-size:11px;padding:8px 9px}
+}
