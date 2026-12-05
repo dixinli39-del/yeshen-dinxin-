@@ -4,13 +4,18 @@
 
 create extension if not exists pgcrypto;
 
-create or replace function public.set_updated_at()
+-- Internal functions live outside the exposed Data API schemas.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to anon, authenticated, service_role;
+
+create or replace function private.set_updated_at()
 returns trigger
 language plpgsql
-set search_path = pg_catalog, public
-as $$
+set search_path = ''
+as $
 begin
-  new.updated_at = now();
+  new.updated_at = pg_catalog.now();
   return new;
 end;
 $$;
@@ -25,25 +30,26 @@ create table if not exists public.profiles (
 
 drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at before update on public.profiles
-for each row execute function public.set_updated_at();
+for each row execute function private.set_updated_at();
 
-create or replace function public.handle_new_user()
+create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public
-as $$
+set search_path = ''
+as $
 begin
   insert into public.profiles (id, display_name)
-  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'display_name', ''), 48))
+  values (new.id, pg_catalog.left(coalesce(new.raw_user_meta_data ->> 'display_name', ''), 48))
   on conflict (id) do nothing;
   return new;
 end;
-$$;
+$;
+revoke all on function private.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
-for each row execute function public.handle_new_user();
+for each row execute function private.handle_new_user();
 
 create table if not exists public.user_consents (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -56,24 +62,24 @@ create table if not exists public.user_consents (
 
 drop trigger if exists user_consents_set_updated_at on public.user_consents;
 create trigger user_consents_set_updated_at before update on public.user_consents
-for each row execute function public.set_updated_at();
+for each row execute function private.set_updated_at();
 
-create or replace function public.has_nocturne_consent(p_key text)
+create or replace function private.has_nocturne_consent(p_key text)
 returns boolean
 language sql
 stable
-security definer
-set search_path = pg_catalog, public
-as $$
+security invoker
+set search_path = ''
+as $
   select exists (
     select 1 from public.user_consents c
-    where c.user_id = auth.uid()
+    where c.user_id = (select auth.uid())
       and c.consent_key = p_key
       and c.enabled = true
   );
-$$;
-revoke all on function public.has_nocturne_consent(text) from public;
-grant execute on function public.has_nocturne_consent(text) to authenticated;
+$;
+revoke all on function private.has_nocturne_consent(text) from public, anon;
+grant execute on function private.has_nocturne_consent(text) to authenticated;
 
 create table if not exists public.learning_events (
   id uuid primary key default gen_random_uuid(),
@@ -168,26 +174,27 @@ create table if not exists public.security_events (
 );
 create index if not exists security_events_time_idx on public.security_events(created_at desc);
 
-create or replace function public.notify_nocturne_security_event()
+create or replace function private.notify_nocturne_security_event()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public
-as $$
+set search_path = ''
+as $
 begin
   if new.severity in ('high', 'critical') then
-    perform pg_notify(
+    perform pg_catalog.pg_notify(
       'nocturne_security_alert',
-      json_build_object('event_id', new.id, 'severity', new.severity, 'event_code', new.event_code)::text
+      pg_catalog.json_build_object('event_id', new.id, 'severity', new.severity, 'event_code', new.event_code)::text
     );
   end if;
   return new;
 end;
-$$;
+$;
+revoke all on function private.notify_nocturne_security_event() from public, anon, authenticated;
 
 drop trigger if exists security_event_notify on public.security_events;
 create trigger security_event_notify after insert on public.security_events
-for each row execute function public.notify_nocturne_security_event();
+for each row execute function private.notify_nocturne_security_event();
 
 create table if not exists public.weekly_reports (
   id uuid primary key default gen_random_uuid(),
@@ -229,25 +236,25 @@ create policy "consents_delete_own" on public.user_consents for delete to authen
 drop policy if exists "learning_events_select_own" on public.learning_events;
 create policy "learning_events_select_own" on public.learning_events for select to authenticated using (user_id = auth.uid());
 drop policy if exists "learning_events_insert_with_consent" on public.learning_events;
-create policy "learning_events_insert_with_consent" on public.learning_events for insert to authenticated with check (user_id = auth.uid() and public.has_nocturne_consent('learning_analytics'));
+create policy "learning_events_insert_with_consent" on public.learning_events for insert to authenticated with check (user_id = auth.uid() and private.has_nocturne_consent('learning_analytics'));
 drop policy if exists "learning_events_delete_own" on public.learning_events;
 create policy "learning_events_delete_own" on public.learning_events for delete to authenticated using (user_id = auth.uid());
 
 drop policy if exists "editor_sessions_select_own" on public.editor_sessions;
 create policy "editor_sessions_select_own" on public.editor_sessions for select to authenticated using (user_id = auth.uid());
 drop policy if exists "editor_sessions_insert_with_consent" on public.editor_sessions;
-create policy "editor_sessions_insert_with_consent" on public.editor_sessions for insert to authenticated with check (user_id = auth.uid() and public.has_nocturne_consent('learning_analytics'));
+create policy "editor_sessions_insert_with_consent" on public.editor_sessions for insert to authenticated with check (user_id = auth.uid() and private.has_nocturne_consent('learning_analytics'));
 drop policy if exists "editor_sessions_update_own" on public.editor_sessions;
-create policy "editor_sessions_update_own" on public.editor_sessions for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and public.has_nocturne_consent('learning_analytics'));
+create policy "editor_sessions_update_own" on public.editor_sessions for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and private.has_nocturne_consent('learning_analytics'));
 drop policy if exists "editor_sessions_delete_own" on public.editor_sessions;
 create policy "editor_sessions_delete_own" on public.editor_sessions for delete to authenticated using (user_id = auth.uid());
 
 drop policy if exists "progress_select_own" on public.progress_snapshots;
-create policy "progress_select_own" on public.progress_snapshots for select to authenticated using (user_id = auth.uid() and public.has_nocturne_consent('cloud_progress_sync'));
+create policy "progress_select_own" on public.progress_snapshots for select to authenticated using (user_id = auth.uid() and private.has_nocturne_consent('cloud_progress_sync'));
 drop policy if exists "progress_write_with_consent" on public.progress_snapshots;
 create policy "progress_write_with_consent" on public.progress_snapshots for all to authenticated
-using (user_id = auth.uid() and public.has_nocturne_consent('cloud_progress_sync'))
-with check (user_id = auth.uid() and public.has_nocturne_consent('cloud_progress_sync'));
+using (user_id = auth.uid() and private.has_nocturne_consent('cloud_progress_sync'))
+with check (user_id = auth.uid() and private.has_nocturne_consent('cloud_progress_sync'));
 
 drop policy if exists "runtime_jobs_select_own" on public.runtime_jobs;
 create policy "runtime_jobs_select_own" on public.runtime_jobs for select to authenticated using (user_id = auth.uid());
@@ -261,13 +268,14 @@ create policy "weekly_reports_select_own" on public.weekly_reports for select to
 drop policy if exists "insect_levels_read_authenticated" on public.insect_levels;
 create policy "insect_levels_read_authenticated" on public.insect_levels for select to authenticated using (true);
 
-revoke all on public.insect_tasks, public.security_events from anon, authenticated;
-create or replace function public.generate_nocturne_weekly_reports(p_start date, p_end date)
+revoke all on table public.profiles, public.user_consents, public.learning_events, public.editor_sessions, public.progress_snapshots, public.runtime_jobs, public.insect_levels, public.insect_tasks, public.security_events, public.weekly_reports from public, anon;
+revoke all on table public.insect_tasks, public.security_events from authenticated, anon, public;
+create or replace function private.generate_nocturne_weekly_reports(p_start date, p_end date)
 returns integer
 language plpgsql
 security definer
-set search_path = pg_catalog, public
-as $$
+set search_path = ''
+as $
 declare
   v_count integer;
 begin
@@ -279,7 +287,7 @@ begin
   select u.id,
          p_start,
          p_end,
-         jsonb_build_object(
+         pg_catalog.jsonb_build_object(
            'learning_event_count', coalesce(le.event_count, 0),
            'active_days', coalesce(le.active_days, 0),
            'total_learning_ms', coalesce(le.total_ms, 0),
@@ -307,15 +315,15 @@ begin
     where c.user_id = u.id and c.consent_key = 'learning_analytics' and c.enabled = true
   )
   on conflict (user_id, period_start, period_end)
-  do update set report = excluded.report, generated_at = now();
+  do update set report = excluded.report, generated_at = pg_catalog.now();
 
   get diagnostics v_count = row_count;
   return v_count;
 end;
 $$;
 
-revoke all on function public.generate_nocturne_weekly_reports(date, date) from public, anon, authenticated;
-grant execute on function public.generate_nocturne_weekly_reports(date, date) to service_role;
+revoke all on function private.generate_nocturne_weekly_reports(date, date) from public, anon, authenticated;
+grant execute on function private.generate_nocturne_weekly_reports(date, date) to service_role;
 
 grant select, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.user_consents to authenticated;
@@ -325,3 +333,13 @@ grant select, insert, update, delete on public.progress_snapshots to authenticat
 grant select, insert on public.runtime_jobs to authenticated;
 grant select on public.insect_levels to authenticated;
 grant select on public.weekly_reports to authenticated;
+
+
+-- Explicit server-side grants, independent of project default privileges.
+grant all on table public.profiles, public.user_consents, public.learning_events,
+  public.editor_sessions, public.progress_snapshots, public.runtime_jobs,
+  public.insect_levels, public.insect_tasks, public.security_events,
+  public.weekly_reports to service_role;
+
+-- Keep internal trigger/helper functions out of the exposed Data API.
+revoke all on function private.set_updated_at() from public, anon, authenticated;
