@@ -7,24 +7,25 @@
   const closeButton = dialog.querySelector('[data-support-close]');
   const qrImage = document.getElementById('supportQrImage');
   const qrPlaceholder = document.getElementById('supportQrPlaceholder');
+  let qrRequested = false;
 
-  if (qrImage && qrPlaceholder) {
-    qrImage.src = 'assets/support-qr.png';
+  // 二维码必须等访客主动点击后才发起网络请求，避免首页加载时产生 404。
+  const loadQrOnDemand = () => {
+    if (!qrImage || !qrPlaceholder || qrRequested) return;
+    qrRequested = true;
     qrImage.addEventListener('load', () => {
       qrImage.hidden = false;
       qrPlaceholder.hidden = true;
-    });
+    }, { once: true });
     qrImage.addEventListener('error', () => {
       qrImage.hidden = true;
       qrPlaceholder.hidden = false;
-    });
-    if (qrImage.complete && qrImage.naturalWidth > 0) {
-      qrImage.hidden = false;
-      qrPlaceholder.hidden = true;
-    }
-  }
+    }, { once: true });
+    qrImage.src = 'assets/support-qr.png';
+  };
 
   openButton.addEventListener('click', () => {
+    loadQrOnDemand();
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     if (closeButton) closeButton.focus();
