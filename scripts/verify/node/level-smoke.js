@@ -177,7 +177,10 @@ console.log("\n[7] 每日一题同日不重复发 XP");
 console.log("\n[8] 隐藏成就、稀有度与组合羁绊");
 {
   const { NG, env } = load();
-  NG.onRun();
+  /* 固定为白天，避免 CI runner 所在时区恰好落在 00:00–04:59 时触发 night-owl，干扰隐藏卡数量断言。 */
+  const realGetHours = Date.prototype.getHours;
+  Date.prototype.getHours = function () { return 12; };
+  try { NG.onRun(); } finally { Date.prototype.getHours = realGetHours; }
   const hiddenCards = env.doc.getElementById("badgeWall").children.filter(x => x.innerHTML.includes("???"));
   check("未解锁隐藏成就显示剪影卡", hiddenCards.length === 3, "隐藏卡 " + hiddenCards.length);
   check("隐藏卡使用谜语提示而非条件明示", hiddenCards.every(x => x.innerHTML.includes("星辰") || x.innerHTML.includes("兽印") || x.innerHTML.includes("十五道")));
