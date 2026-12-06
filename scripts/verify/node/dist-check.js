@@ -68,7 +68,7 @@ files.forEach(f => {
 ["scripts", "docs", ".github", "game/scripts", "game/docs", "game/README.md"].forEach(p => {
   if (fs.existsSync(path.join(DIST, p))) fail.push("快照里混进了仓库专属内容：" + p + "/");
 });
-if (files.some(f => /\.zip$|\.qode\.json$|\.txt$/.test(f))) fail.push("快照里混进了压缩包或本地草稿文件");
+if (files.some(f => /\.zip$|\.qode\.json$/.test(f) || (/\.txt$/.test(f) && path.basename(f) !== "robots.txt"))) fail.push("快照里混进了压缩包或本地草稿文件");
 
 /* 4. 数据文件仍能 JSON.parse（Actions 生成的快照直接对外） */
 fs.readdirSync(path.join(DIST, "data")).filter(f => f.endsWith(".json")).forEach(f => {
