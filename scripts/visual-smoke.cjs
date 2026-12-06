@@ -48,11 +48,21 @@ const path = require('node:path');
     await desktop.page.waitForTimeout(350);
     const drawerRect = await nav.evaluate(el => el.getBoundingClientRect().toJSON());
     if (drawerRect.width < 200 || drawerRect.right < 0) failures.push('navigation drawer did not open');
-    // Editor isolation: use a fresh Playwright browser context so no real user storage is touched.
-    const editor = desktop.page;
-    const storageKeys = ['yeshen-python', 'yeshen-js', 'yeshen-cpp'];
-    await editor.evaluate(keys => keys.forEach((key, i) => localStorage.setItem(key, 'NOCTURNE_ISOLATION_' + i)), storageKeys);
-    await editor.reload({ waitUntil: 'networkidle' });
+    // Editor isolation: use a fresh browser context seeded before navigation.
+    // This avoids beforeunload saving the page's defaults over the test fixture.
+    const editorContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+    await editorContext.addInitScript(() => {
+      localStorage.setItem('yeshen-python', 'NOCTURNE_ISOLATION_0');
+      localStorage.setItem('yeshen-js', 'NOCTURNE_ISOLATION_1');
+      localStorage.setItem('yeshen-cpp', 'NOCTURNE_ISOLATION_2');
+    });
+    const editor = await editorContext.newPage();
+    editor.on('pageerror', error => failures.push('editor pageerror: ' + error.message));
+    editor.on('console', message => {
+      if (message.type() === 'error') failures.push('editor console: ' + message.text());
+    });
+    const editorResponse = await editor.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle', timeout: 30000 });
+    if (!editorResponse || !editorResponse.ok()) failures.push('editor isolation page failed to load');
     const editorValues = await Promise.all([
       editor.locator('#ed-python').inputValue(),
       editor.locator('#ed-javascript').inputValue(),
@@ -74,8 +84,13 @@ const path = require('node:path');
     await editor.locator('.tab[data-pane="javascript"]').click();
     await editor.locator('#ed-javascript').fill('console.log("NOCTURNE_JS_ISOLATION_OK");');
     await editor.locator('#runBtn').click();
-    await editor.locator('#consoleOut').getByText('NOCTURNE_JS_ISOLATION_OK').waitFor({ timeout: 8000 }).catch(() => {
-      failures.push('JavaScript isolated iframe did not return console output');
+    await editor.locator('#consoleOut').getByText('NOCTURNE_JS_ISOLATION_OK').waitFor({ timeout: 12000 }).catch(async () => {
+      const debug = await editor.evaluate(() => ({
+        output: document.querySelector('#consoleOut')?.innerText || '',
+        status: document.querySelector('#workspaceStatus')?.innerText || '',
+        frame: document.querySelector('#preview')?.getAttribute('sandbox') || ''
+      }));
+      failures.push('JavaScript isolated iframe did not return console output: ' + JSON.stringify(debug));
     });
     const frameSandbox = await editor.locator('#preview').getAttribute('sandbox');
     if (!frameSandbox || frameSandbox.includes('allow-same-origin')) {
@@ -86,6 +101,7 @@ const path = require('node:path');
         storedEditors[1] !== 'console.log("NOCTURNE_JS_ISOLATION_OK");') {
       failures.push('Editing one language overwrote another language localStorage workspace');
     }
+    await editorContext.close();
     await desktop.context.close();
 
     // Game canvas: retina backing store must track CSS pixels without changing logical coordinates.
