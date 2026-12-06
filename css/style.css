@@ -1586,10 +1586,7 @@ a.rune-cta { text-decoration: none; }
   font-size: 13px;
   line-height: 1.7;
 }
-@media (max-width: 700px) {
-  .quiz-stage { margin: 8px 0 0; }
-  .quiz-boss-timer { margin-top: 10px; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .quiz-boss-timer { transition: none; animation: none; }
 }
@@ -1757,11 +1754,7 @@ a.rune-cta { text-decoration: none; }
   77% { opacity: .22; }
   80% { opacity: .8; }
 }
-@media (max-width: 560px) {
-  .breakthrough-card { padding: 24px 18px; }
-  .breakthrough-options { grid-template-columns: 1fr; }
-  .breakthrough-option { min-height: 48px; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .breakthrough-storm span, .breakthrough-storm i { animation: none !important; opacity: .25; }
   .breakthrough-option { transition: none !important; }
@@ -1851,12 +1844,7 @@ a.rune-cta { text-decoration: none; }
 .console-panel[hidden] {
   display: none !important;
 }
-@media (max-width: 760px) {
-  .workspace-actions { align-items: stretch; }
-  .workspace-actions .btn { flex: 1 1 42%; }
-  .workspace-status { flex-basis: 100%; }
-  .runtime-status { margin-left: 0; }
-}
+
 
 
 /* NOCTURNE：导航单行排版与自适应抽屉 */
@@ -1875,15 +1863,7 @@ a.rune-cta { text-decoration: none; }
  .nav-burger{display:inline-flex;flex:0 0 auto}
  .nav-right{margin-left:auto}
 }
-@media(max-width:700px){
- .nav-inner{padding:10px 14px;gap:8px}
- .brand-name{font-size:16px;letter-spacing:1px}
- .brand-name em{font-size:8px;letter-spacing:2px}
- .nav-right{gap:6px}
- .theme-btn,.checkin-btn{padding:7px 9px}
- .level-chip{padding:6px 8px}
- .nav-burger{font-size:12px;padding:9px 10px}
-}
+
 @media(prefers-reduced-motion:reduce){.nav-links{transition:none!important}}
 
 
@@ -1924,13 +1904,4 @@ a.rune-cta { text-decoration: none; }
   .nav-burger{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap}
   .nav-right{margin-left:auto;flex:0 1 auto;min-width:0}
 }
-@media(max-width:700px){
-  .nav-inner{padding:10px 12px;gap:7px}
-  .brand{flex:0 1 auto;min-width:0}
-  .brand-name{font-size:15px;letter-spacing:1px;white-space:nowrap}
-  .brand-name em{font-size:7px;letter-spacing:1.5px}
-  .nav-right{gap:5px}
-  .theme-btn,.checkin-btn{padding:6px 8px;font-size:11px}
-  .level-chip{padding:5px 7px}
-  .nav-burger{font-size:11px;padding:8px 9px}
-}
+
