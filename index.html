@@ -109,6 +109,60 @@ try {
   </div>
 </section>
 
+<!-- ====== 公告与写给每位访客的信 ====== -->
+<section class="visitor-welcome section" id="visitor-welcome" aria-label="网站公告与站长来信">
+  <div class="visitor-welcome-inner">
+    <details class="notice-card" open>
+      <summary class="notice-summary">
+        <span class="notice-heading">📢 网站公告</span>
+        <span class="notice-toggle" aria-hidden="true">收起 / 展开</span>
+      </summary>
+      <div class="notice-content">
+        <p>本网站完全免费，遵循自愿原则。扫码付款纯属自愿，款项用于网站的升级与维护。不强制付款，不付款也可以正常使用全部功能。感谢你的支持 ❤️</p>
+        <button class="support-open-btn" type="button" data-support-open>自愿支持 <span aria-hidden="true">↗</span></button>
+      </div>
+    </details>
+
+    <article class="founder-letter" aria-labelledby="founderLetterTitle">
+      <div class="letter-envelope" aria-hidden="true"><span>✉</span></div>
+      <div class="letter-copy">
+        <p class="letter-kicker">A LETTER FROM THE CREATOR</p>
+        <h2 id="founderLetterTitle">写给每一位来到这里的朋友</h2>
+        <p class="letter-teaser">你好，欢迎来到夜神。这里有一封来自建站者的小小来信。</p>
+        <details class="letter-details">
+          <summary>拆开信封，读一读这封信 <span aria-hidden="true">♡</span></summary>
+          <div class="letter-body">
+            <p>亲爱的朋友：</p>
+            <p>你好！感谢你愿意来到这里，看看我用心搭建的这个小小网站。</p>
+            <p>我是一个大学生。说实话，我知道自己做得还不够好，网站里可能有不完善的地方，也还有很多值得学习和改进的空间。这个网站是我和 AI 一起一点一点制作出来的。</p>
+            <p>我一直有一个梦想：亲手建成一个属于自己的网站。夜神就是我朝着这个梦想迈出的一步。它也许还不完美，但每一个页面、每一次修改，都承载着我想把它慢慢做好的心意。</p>
+            <p>所以，如果你在使用过程中遇到问题，或者觉得某些地方还不够好，希望你能多一点理解与包容。你的建议、鼓励，甚至只是愿意进来逛一逛，对我来说都很珍贵。</p>
+            <p>网站会继续努力改进。也请记得：这里的功能完全免费，支持与否都不影响正常使用。</p>
+            <p class="letter-signoff">谢谢你来到这里。愿你在夜神找到灵感，也愿每一个认真追梦的人，都能离自己的梦想更近一点。</p>
+            <p class="letter-signature">一位仍在学习、仍在努力的大学生<br><span>夜神 NOCTURNE·DEV 创建者</span></p>
+          </div>
+        </details>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ====== 自愿支持二维码弹窗（仅由按钮触发） ====== -->
+<dialog class="support-dialog" id="supportDialog" aria-labelledby="supportDialogTitle" aria-describedby="supportDialogNotice">
+  <div class="support-dialog-card">
+    <button class="support-dialog-close" type="button" data-support-close aria-label="关闭自愿支持窗口">×</button>
+    <p class="support-dialog-kicker">OPTIONAL SUPPORT</p>
+    <h2 id="supportDialogTitle">感谢你愿意支持夜神</h2>
+    <p class="support-voluntary" id="supportDialogNotice">自愿支持，不付款不影响使用</p>
+    <p class="support-dialog-copy">如果你愿意，可以扫码支持网站后续升级与维护。完全自愿，请根据自己的意愿决定。</p>
+    <div class="support-qr-frame">
+      <img id="supportQrImage" src="assets/support-qr.png" alt="夜神自愿支持二维码" hidden>
+      <p class="support-qr-placeholder" id="supportQrPlaceholder">二维码图片尚未放入项目。请将你提供的原始二维码图片放到 <code>assets/support-qr.png</code>，无需裁切或修改。</p>
+    </div>
+    <p class="support-dialog-foot">不付款也可以正常使用网站全部功能。谢谢你的理解与支持 ❤️</p>
+  </div>
+</dialog>
+
 <!-- ====== 语言圣殿 ====== -->
 <section class="section" id="languages">
   <div class="section-head">
@@ -594,6 +648,6 @@ try {
 <script src="js/patch-guard.js" defer></script>
 <script src="js/cloud-config.js" defer></script>
 <script src="js/cloud-platform.js" defer></script>
-<script src="js/cloud-account.js" defer></script>
+<script src="js/cloud-account.js" defer></script>\n<script src="js/visitor-welcome.js" defer></script>
 </body>
 </html>
