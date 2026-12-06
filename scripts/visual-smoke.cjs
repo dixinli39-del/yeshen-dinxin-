@@ -96,6 +96,7 @@ const path = require('node:path');
     if (!frameSandbox || frameSandbox.includes('allow-same-origin')) {
       failures.push('JavaScript preview iframe sandbox isolation contract changed');
     }
+    const storageKeys = ['yeshen-python', 'yeshen-js', 'yeshen-cpp'];
     const storedEditors = await editor.evaluate(keys => keys.map(key => localStorage.getItem(key)), storageKeys);
     if (storedEditors[0] !== 'PYTHON_CONTEXT_ONLY' || storedEditors[2] !== 'CPP_CONTEXT_ONLY' ||
         storedEditors[1] !== 'console.log("NOCTURNE_JS_ISOLATION_OK");') {
