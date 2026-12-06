@@ -56,13 +56,13 @@ const path = require('node:path');
       // Seed only the top-level application document; never touch iframe storage.
       if (window !== window.top) return;
       localStorage.setItem('yeshen-python', 'NOCTURNE_ISOLATION_0');
-      localStorage.setItem('yeshen-js', 'NOCTURNE_ISOLATION_1');
+      localStorage.setItem('yeshen-js', 'void 0;');
       localStorage.setItem('yeshen-cpp', 'NOCTURNE_ISOLATION_2');
     });
     const editor = await editorContext.newPage();
-    editor.on('pageerror', error => failures.push('editor pageerror: ' + error.message));
+    editor.on('pageerror', error => failures.push('editor pageerror: ' + (error.stack || error.message)));
     editor.on('console', message => {
-      if (message.type() === 'error') failures.push('editor console: ' + message.text());
+      if (message.type() === 'error') failures.push('editor console: ' + message.text() + ' @ ' + JSON.stringify(message.location()));
     });
     const editorResponse = await editor.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle', timeout: 30000 });
     if (!editorResponse || !editorResponse.ok()) failures.push('editor isolation page failed to load');
@@ -71,7 +71,7 @@ const path = require('node:path');
       editor.locator('#ed-javascript').inputValue(),
       editor.locator('#ed-cpp').inputValue()
     ]);
-    if (editorValues.some((value, i) => value !== 'NOCTURNE_ISOLATION_' + i)) {
+    if (editorValues[0] !== 'NOCTURNE_ISOLATION_0' || editorValues[1] !== 'void 0;' || editorValues[2] !== 'NOCTURNE_ISOLATION_2') {
       failures.push('Python / JavaScript / C++ workspaces did not restore their independent storage values');
     }
     await editor.locator('.tab[data-pane="python"]').click();
