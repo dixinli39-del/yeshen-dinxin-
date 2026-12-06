@@ -2,90 +2,25 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080b1d">
-<title>夜神 · 管理控制台</title>
-<link rel="stylesheet" href="admin.css">
+<meta name="robots" content="noindex,nofollow">
+<title>夜神 · 管理系统已关闭</title>
+<style>
+:root{color-scheme:dark;background:#080b1d;color:#edf0ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(83,67,177,.25),transparent 55%),#080b1d}
+main{width:min(680px,100%);padding:clamp(26px,6vw,48px);border:1px solid rgba(153,170,255,.2);border-radius:22px;background:linear-gradient(145deg,rgba(20,27,55,.96),rgba(12,16,37,.96));box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.eyebrow{color:#55e5f5;font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:12px 0}p{color:#aeb8d8;line-height:1.8}.status{display:inline-block;padding:6px 12px;border:1px solid rgba(255,126,156,.35);border-radius:999px;color:#ff9aae;background:rgba(255,126,156,.08);font-size:12px}a{display:inline-block;margin-top:18px;padding:11px 17px;border-radius:10px;background:linear-gradient(120deg,#6255c9,#167b9b);color:white;text-decoration:none;font-weight:650}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="../index.html">☾ 夜神 <span>NOCTURNE·DEV</span></a>
-  <nav><a href="../index.html#cloud-account">云端账号</a><a href="../games/index.html">游戏大厅</a></nav>
-</header>
-<main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">NOCTURNE CONTROL PLANE</p>
-    <h1>管理员控制台</h1>
-    <p>身份由 Supabase Auth 服务端验证；本页面不保存或授予浏览器本地权限。</p>
-  </section>
-
-  <div id="status" class="status" role="status" aria-live="polite">正在验证当前账号……</div>
-
-  <section id="authGate" class="panel" hidden>
-    <h2>需要先登录夜神云端账号</h2>
-    <p>请在同一浏览器标签页打开主站，注册或登录管理员邮箱并完成邮箱验证，然后返回控制台。</p>
-    <a class="button primary" href="../index.html#cloud-account">前往云端账号</a>
-  </section>
-
-  <section id="bootstrapPanel" class="panel" hidden>
-    <span class="pill warn">首次初始化</span>
-    <h2>初始化超级管理员</h2>
-    <p>只有预先配置的所有者邮箱、且已完成邮箱验证的账号，才能执行一次性初始化。系统会检查是否已有超级管理员。</p>
-    <button id="bootstrapBtn" class="button primary" type="button">验证身份并初始化超级管理员</button>
-  </section>
-
-  <section id="dashboard" hidden>
-    <div class="section-head">
-      <div><p class="eyebrow">OVERVIEW</p><h2>系统概览</h2><p id="identity"></p></div>
-      <button id="refreshBtn" class="button" type="button">刷新数据</button>
-    </div>
-    <div id="metrics" class="metrics"></div>
-
-    <section id="rolePanel" class="panel" hidden>
-      <div class="section-head"><div><p class="eyebrow">ACCESS CONTROL</p><h2>账号与角色管理</h2></div></div>
-      <form id="roleForm" class="role-form">
-        <label>目标账号邮箱<input id="targetEmail" type="email" maxlength="254" required placeholder="user@example.com"></label>
-        <label>授予角色<select id="targetRole">
-          <option value="user">普通用户</option>
-          <option value="reviewer">审核人员</option>
-          <option value="moderator">内容管理员</option>
-          <option value="admin">管理员</option>
-          <option value="super_admin">超级管理员</option>
-        </select></label>
-        <button class="button primary" type="submit">保存角色</button>
-      </form>
-      <p class="hint">角色变更由服务端执行并写入审计日志；目标账号需要重新登录或刷新会话才能取得最新权限。</p>
-    </section>
-
-    <section id="qaPanel" class="panel" hidden>
-      <div class="section-head"><div><p class="eyebrow">QA EXPERIENCE</p><h2>满级体验模式</h2></div><span class="pill warn">仅本机测试</span></div>
-      <p>为超级管理员准备独立的本地体验档案：主站夜神 Lv.10、符阵六大玩法全部开放、七个战役秘境全部可选。不会改写其他用户、不会授予其他账号权限，也不会上传伪造的学习成绩。</p>
-      <p id="qaState" class="hint">正在检查体验档案……</p>
-      <div class="qa-actions">
-        <button id="qaEnableBtn" class="button primary" type="button">启用满级体验档案</button>
-        <button id="qaRestoreBtn" class="button" type="button" hidden>恢复体验前档案</button>
-        <a class="button" href="../index.html" target="_blank" rel="noopener">打开主站</a>
-        <a class="button" href="../game/index.html" target="_blank" rel="noopener">体验六大玩法与七个秘境</a>
-        <a class="button" href="../games/index.html" target="_blank" rel="noopener">打开游戏大厅</a>
-      </div>
-      <p class="hint">说明：满级档案只作用于当前浏览器的本机存档。能量贪吃蛇目前提供三档难度，没有独立等级或关卡系统；不会伪造最高分。</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-head"><div><p class="eyebrow">IDENTITIES</p><h2>最近注册账号</h2></div></div>
-      <div class="table-wrap"><table><thead><tr><th scope="col">邮箱</th><th scope="col">角色</th><th scope="col">邮箱验证</th><th scope="col">注册时间</th><th scope="col">最近登录</th></tr></thead><tbody id="usersBody"><tr><td colspan="5">加载中……</td></tr></tbody></table></div>
-    </section>
-
-    <section id="auditPanel" class="panel" hidden>
-      <div class="section-head"><div><p class="eyebrow">AUDIT TRAIL</p><h2>管理员操作记录</h2></div><button id="auditBtn" class="button" type="button">刷新审计</button></div>
-      <div class="table-wrap"><table><thead><tr><th scope="col">时间</th><th scope="col">操作</th><th scope="col">原角色</th><th scope="col">新角色</th><th scope="col">目标用户 ID</th></tr></thead><tbody id="auditBody"><tr><td colspan="5">加载中……</td></tr></tbody></table></div>
-    </section>
-  </section>
-  <footer>夜神 NOCTURNE·DEV · 管理操作受服务端身份校验与审计保护</footer>
+<main>
+<p class="eyebrow">NOCTURNE CONTROL PLANE</p>
+<span class="status">管理员系统已关闭</span>
+<h1>管理控制台暂不可用</h1>
+<p>夜神 NOCTURNE·DEV 管理员系统已由项目所有者关闭。所有管理员角色及管理员服务接口均已停用，超级管理员初始化入口也已关闭。</p>
+<p>普通用户账号、云端登录、游戏、代码编辑器、个人数据与现有存档不受此次关闭影响。</p>
+<a href="../index.html">返回夜神主站</a>
 </main>
-<script src="../js/cloud-config.js" defer></script>
-<script src="../js/cloud-platform.js" defer></script>
-<script src="admin.js" defer></script>
 </body>
 </html>
