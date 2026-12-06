@@ -62,9 +62,7 @@
   border-radius: 18px;
   overflow: hidden;
 }
-@media (max-width: 960px) {
-  .editor-wrap { grid-template-columns: 1fr; }
-}
+
 .editor-pane, .preview-pane {
   background: #0d0d24;
   border: 1px solid rgba(124, 108, 255, .2);
