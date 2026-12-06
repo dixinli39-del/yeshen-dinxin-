@@ -52,6 +52,9 @@ const path = require('node:path');
     // This avoids beforeunload saving the page's defaults over the test fixture.
     const editorContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
     await editorContext.addInitScript(() => {
+      // Playwright init scripts also run inside the opaque-origin preview iframe.
+      // Seed only the top-level application document; never touch iframe storage.
+      if (window !== window.top) return;
       localStorage.setItem('yeshen-python', 'NOCTURNE_ISOLATION_0');
       localStorage.setItem('yeshen-js', 'NOCTURNE_ISOLATION_1');
       localStorage.setItem('yeshen-cpp', 'NOCTURNE_ISOLATION_2');
@@ -96,8 +99,9 @@ const path = require('node:path');
     if (!frameSandbox || frameSandbox.includes('allow-same-origin')) {
       failures.push('JavaScript preview iframe sandbox isolation contract changed');
     }
-    const storageKeys = ['yeshen-python', 'yeshen-js', 'yeshen-cpp'];
-    const storedEditors = await editor.evaluate(keys => keys.map(key => localStorage.getItem(key)), storageKeys);
+    const storedEditors = await editor.evaluate(() =>
+      ['yeshen-python', 'yeshen-js', 'yeshen-cpp'].map(key => localStorage.getItem(key))
+    );
     if (storedEditors[0] !== 'PYTHON_CONTEXT_ONLY' || storedEditors[2] !== 'CPP_CONTEXT_ONLY' ||
         storedEditors[1] !== 'console.log("NOCTURNE_JS_ISOLATION_OK");') {
       failures.push('Editing one language overwrote another language localStorage workspace');
