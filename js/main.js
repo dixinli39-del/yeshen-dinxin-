@@ -876,7 +876,7 @@ int main() {
       CONSOLE_BRIDGE +
       "<style>" + DEFAULT_CSS.replace(/<\/(style)/gi, "<\\/$1") + "</style></head><body>" +
       DEFAULT_HTML.replace(/<\/(script)/gi, "<\\/$1") +
-      "<script type=\"text/plain\" id=\"ng-user-code\">" + safeRawScript(editors.javascript.value) + "<\\/script>" +
+      "<script type=\"text/plain\" id=\"ng-user-code\">" + safeRawScript(editors.javascript.value) + "<\/script>" +
       USER_RUNNER +
       "</body></html>";
     lastDoc = doc;
