@@ -21,7 +21,7 @@
       qrImage.hidden = true;
       qrPlaceholder.hidden = false;
     }, { once: true });
-    qrImage.src = 'assets/support-qr.png';
+    qrImage.src = 'assets/mm_reward_qrcode_1796521312278.png';
   };
 
   openButton.addEventListener('click', () => {
