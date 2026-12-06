@@ -67,7 +67,7 @@ const path = require('node:path');
     }
     await editor.locator('#ed-python').fill('PYTHON_CONTEXT_ONLY');
     await editor.locator('.tab[data-pane="cpp"]').click();
-    if (!(await editor.locator('#ed-cpp').isVisible()) || await editor.locator('#ed-preview').count()) {
+    if (!(await editor.locator('#ed-cpp').isVisible()) || await editor.locator('#preview').isVisible()) {
       failures.push('C++ workspace did not switch to its own editor');
     }
     await editor.locator('#ed-cpp').fill('CPP_CONTEXT_ONLY');
