@@ -207,11 +207,7 @@
   padding: 0 2px;
   max-width: 980px;
 }
-@media (max-width: 760px) {
-  .cloud-grid { grid-template-columns: 1fr; }
-  .cloud-card { padding: 19px; }
-  .cloud-actions .btn { flex: 1 1 auto; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .cloud-field input { transition: none; }
 }
