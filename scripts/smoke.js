@@ -119,7 +119,7 @@ if (!/id="runeSync"/.test(html)) fail.push("index.html 缺少秘境进度同步�
 
 /* 11. 管理员控制台必须有服务端角色验证，浏览器不得持有服务端密钥 */
 [
-  ["admin/index.html", ["管理员控制台", "admin.js", "cloud-platform.js"]],
+  ["admin/index.html", ["管理员系统已关闭", "NOCTURNE CONTROL PLANE", "admin.js is intentionally not loaded"]],
   ["admin/admin.css", [".metrics", ".role-form"]],
   ["admin/admin.js", ["adminAction", "bootstrap", "overview", "set-role", "email_confirmed_at"]],
   ["backend/supabase/functions/admin-control/index.ts", ["verify", "email_confirmed_at", "app_metadata", "service_role", "super_admin"]],
@@ -141,7 +141,7 @@ if (!fs.readFileSync("index.html", "utf8").includes("cloudRecoveryPanel")) fail.
 const adminQaSource = fs.readFileSync("admin/admin.js", "utf8");
 if (!adminQaSource.includes("nocturne-admin-qa-backup-v1") || !adminQaSource.includes("restoreQaProfile")) fail.push("管理员满级体验档案必须支持备份与恢复");
 if (!adminQaSource.includes('role!=="super_admin"')) fail.push("满级体验档案必须限制为超级管理员");
-if (!fs.readFileSync("admin/index.html", "utf8").includes("qaPanel")) fail.push("管理员控制台缺少满级体验面板");
+if (/<script[^>]+src=["\'](?:\.\/)?admin\.js["\']/.test(fs.readFileSync("admin/index.html", "utf8"))) fail.push("管理员关闭页不得加载后台脚本");
 if (!adminQaSource.includes("40000") || !adminQaSource.includes("weave:7")) fail.push("满级体验档案未覆盖主站 Lv.10 与全部七个战役秘境");
 if (!/verify_jwt\s*=\s*true/.test(fs.readFileSync("backend/supabase/config.toml", "utf8"))) fail.push("管理员 Edge Function 必须启用 JWT 验证");
 
