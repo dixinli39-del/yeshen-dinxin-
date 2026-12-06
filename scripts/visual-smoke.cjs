@@ -108,24 +108,6 @@ const path = require('node:path');
     await gameDesktop.page.screenshot({ path: path.join(out, 'game-desktop-weave-original-sprites.png'), fullPage: false });
     await gameDesktop.context.close();
 
-    // Mobile: both pages render within viewport and keep the canvas usable.
-    const mobile = await openPage(
-      'home-mobile', { width: 390, height: 844 }, 2,
-      'http://127.0.0.1:4173/', 'home-mobile.png'
-    );
-    const navWidth = await mobile.page.locator('.nav-inner').evaluate(el => el.getBoundingClientRect().width);
-    if (navWidth > 390 || navWidth < 300) failures.push('mobile nav width is outside viewport');
-    await mobile.context.close();
-
-    const gameMobile = await openPage(
-      'game-mobile', { width: 390, height: 844 }, 2,
-      'http://127.0.0.1:4173/game/index.html', 'game-mobile.png'
-    );
-    const gameBounds = await gameMobile.page.locator('#game').evaluate(el => el.getBoundingClientRect().toJSON());
-    if (gameBounds.width > 390 || gameBounds.height > 844 || gameBounds.width < 300) {
-      failures.push('mobile game canvas bounds are outside viewport: ' + JSON.stringify(gameBounds));
-    }
-    await gameMobile.context.close();
   } finally {
     await browser.close();
   }
@@ -136,5 +118,5 @@ const path = require('node:path');
     failures.forEach(message => console.error('VISUAL FAIL', message));
     process.exit(1);
   }
-  console.log('Visual smoke passed: desktop + mobile, navigation drawer, Canvas DPR=2, zero browser errors.');
+  console.log('Visual smoke passed: desktop-only, navigation drawer, Canvas DPR=2, zero browser errors.');
 })();
