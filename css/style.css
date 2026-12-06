@@ -1118,31 +1118,7 @@ dialog.modal-overlay:focus { outline: none; }   /* dialog 自身仅作容器，�
 @media (max-width: 1180px) {
   .nav-cta { display: none; }
 }
-@media (max-width: 900px) {
-  .editor-wrap { grid-template-columns: 1fr; }
-  .nav-links {
-    position: fixed;
-    top: 62px; right: -260px;
-    flex-direction: column;
-    gap: 0;
-    width: 240px;
-    background: rgba(10, 12, 32, 0.97);
-    border-left: 1px solid var(--border);
-    padding: 20px;
-    transition: right 0.35s ease;
-    z-index: 99;
-  }
-  .nav-links.open { right: 0; }
-  .nav-links a { padding: 12px 6px; border-bottom: 1px solid rgba(140, 150, 255, 0.08); }
-  .nav-burger { display: flex; }
-  .chip-meta { display: none; }
-  .checkin-btn { padding: 8px 12px; }
-  .quiz-opts { grid-template-columns: 1fr; }
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .rank-step { flex-wrap: wrap; }
-  .rank-reward { text-align: left; max-width: none; width: 100%; }
-  .hero-stats { gap: 26px; }
-}
+
 
 /* ============================================================
    v5 新增 · 组件
@@ -1317,9 +1293,7 @@ dialog.modal-overlay:focus { outline: none; }   /* dialog 自身仅作容器，�
 /* 面板内文字不跟随全局浅色 token，否则深底配深字 */
 :root[data-theme="moon"] .hero-code,
 :root[data-theme="moon"] .code-mini { --text-faint: #9aa3d0; --cyan: #38e1ff; }
-@media (max-width: 900px) {
-  :root[data-theme="moon"] .nav-links { background: rgba(255, 255, 255, 0.98); }
-}
+
 
 /* ---------- 共建圣殿（GitHub 当后端） ---------- */
 .gh-entry { text-align: center; margin-bottom: 46px; }
