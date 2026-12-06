@@ -8,7 +8,8 @@
   const qrImage = document.getElementById('supportQrImage');
   const qrPlaceholder = document.getElementById('supportQrPlaceholder');
 
-  if (qrImage && qrPlaceholder) {\n    qrImage.src = 'assets/support-qr.png';
+  if (qrImage && qrPlaceholder) {
+    qrImage.src = 'assets/support-qr.png';
     qrImage.addEventListener('load', () => {
       qrImage.hidden = false;
       qrPlaceholder.hidden = true;
