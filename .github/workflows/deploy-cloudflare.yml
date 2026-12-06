@@ -30,7 +30,7 @@ jobs:
           mkdir -p dist/game dist/games dist/admin
           cp robots.txt sitemap.xml 404.html dist/
           cp index.html LICENSE yeshen-patch.css yeshen-patch.js dist/
-          cp -R css js data dist/
+          cp -R css js data dist/\n          if [[ -d assets ]]; then cp -R assets dist/; fi
           cp game/index.html dist/game/
           cp -R game/css game/js dist/game/
           mkdir -p dist/games/energy-snake/js
