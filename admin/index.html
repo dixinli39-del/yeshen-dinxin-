@@ -2,19 +2,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080b1d">
 <meta name="robots" content="noindex,nofollow">
 <title>夜神 · 管理系统已关闭</title>
+<link rel="stylesheet" href="admin.css">
 <style>
-:root{color-scheme:dark;background:#080b1d;color:#edf0ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(83,67,177,.25),transparent 55%),#080b1d}
-main{width:min(680px,100%);padding:clamp(26px,6vw,48px);border:1px solid rgba(153,170,255,.2);border-radius:22px;background:linear-gradient(145deg,rgba(20,27,55,.96),rgba(12,16,37,.96));box-shadow:0 24px 80px rgba(0,0,0,.3)}
-.eyebrow{color:#55e5f5;font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:12px 0}p{color:#aeb8d8;line-height:1.8}.status{display:inline-block;padding:6px 12px;border:1px solid rgba(255,126,156,.35);border-radius:999px;color:#ff9aae;background:rgba(255,126,156,.08);font-size:12px}a{display:inline-block;margin-top:18px;padding:11px 17px;border-radius:10px;background:linear-gradient(120deg,#6255c9,#167b9b);color:white;text-decoration:none;font-weight:650}
+.shutdown{max-width:720px;margin:10vh auto;padding:clamp(26px,6vw,48px);border:1px solid rgba(153,170,255,.2);border-radius:22px;background:linear-gradient(145deg,rgba(20,27,55,.96),rgba(12,16,37,.96));box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.shutdown .status{display:inline-block;padding:6px 12px;border:1px solid rgba(255,126,156,.35);border-radius:999px;color:#ff9aae;background:rgba(255,126,156,.08);font-size:12px}
+.shutdown h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:16px 0}
+.shutdown p{color:#aeb8d8;line-height:1.8}
+.shutdown a{display:inline-block;margin-top:18px;padding:11px 17px;border-radius:10px;background:linear-gradient(120deg,#6255c9,#167b9b);color:white;text-decoration:none;font-weight:650}
 </style>
 </head>
 <body>
-<main>
+<main class="shutdown">
 <p class="eyebrow">NOCTURNE CONTROL PLANE</p>
 <span class="status">管理员系统已关闭</span>
 <h1>管理控制台暂不可用</h1>
@@ -22,5 +25,6 @@ main{width:min(680px,100%);padding:clamp(26px,6vw,48px);border:1px solid rgba(15
 <p>普通用户账号、云端登录、游戏、代码编辑器、个人数据与现有存档不受此次关闭影响。</p>
 <a href="../index.html">返回夜神主站</a>
 </main>
+<!-- admin.js is intentionally not loaded while the admin system is disabled. -->
 </body>
 </html>
