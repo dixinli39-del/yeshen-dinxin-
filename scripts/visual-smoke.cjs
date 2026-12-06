@@ -48,6 +48,44 @@ const path = require('node:path');
     await desktop.page.waitForTimeout(350);
     const drawerRect = await nav.evaluate(el => el.getBoundingClientRect().toJSON());
     if (drawerRect.width < 200 || drawerRect.right < 0) failures.push('navigation drawer did not open');
+    // Editor isolation: use a fresh Playwright browser context so no real user storage is touched.
+    const editor = desktop.page;
+    const storageKeys = ['yeshen-python', 'yeshen-js', 'yeshen-cpp'];
+    await editor.evaluate(keys => keys.forEach((key, i) => localStorage.setItem(key, 'NOCTURNE_ISOLATION_' + i)), storageKeys);
+    await editor.reload({ waitUntil: 'networkidle' });
+    const editorValues = await Promise.all([
+      editor.locator('#ed-python').inputValue(),
+      editor.locator('#ed-javascript').inputValue(),
+      editor.locator('#ed-cpp').inputValue()
+    ]);
+    if (editorValues.some((value, i) => value !== 'NOCTURNE_ISOLATION_' + i)) {
+      failures.push('Python / JavaScript / C++ workspaces did not restore their independent storage values');
+    }
+    await editor.locator('.tab[data-pane="python"]').click();
+    if (!(await editor.locator('#ed-python').isVisible()) || await editor.locator('#preview').isVisible()) {
+      failures.push('Python workspace did not isolate its editor from the JavaScript runtime');
+    }
+    await editor.locator('#ed-python').fill('PYTHON_CONTEXT_ONLY');
+    await editor.locator('.tab[data-pane="cpp"]').click();
+    if (!(await editor.locator('#ed-cpp').isVisible()) || await editor.locator('#ed-preview').count()) {
+      failures.push('C++ workspace did not switch to its own editor');
+    }
+    await editor.locator('#ed-cpp').fill('CPP_CONTEXT_ONLY');
+    await editor.locator('.tab[data-pane="javascript"]').click();
+    await editor.locator('#ed-javascript').fill('console.log("NOCTURNE_JS_ISOLATION_OK");');
+    await editor.locator('#runBtn').click();
+    await editor.locator('#consoleOut').getByText('NOCTURNE_JS_ISOLATION_OK').waitFor({ timeout: 8000 }).catch(() => {
+      failures.push('JavaScript isolated iframe did not return console output');
+    });
+    const frameSandbox = await editor.locator('#preview').getAttribute('sandbox');
+    if (!frameSandbox || frameSandbox.includes('allow-same-origin')) {
+      failures.push('JavaScript preview iframe sandbox isolation contract changed');
+    }
+    const storedEditors = await editor.evaluate(keys => keys.map(key => localStorage.getItem(key)), storageKeys);
+    if (storedEditors[0] !== 'PYTHON_CONTEXT_ONLY' || storedEditors[2] !== 'CPP_CONTEXT_ONLY' ||
+        storedEditors[1] !== 'console.log("NOCTURNE_JS_ISOLATION_OK");') {
+      failures.push('Editing one language overwrote another language localStorage workspace');
+    }
     await desktop.context.close();
 
     // Game canvas: retina backing store must track CSS pixels without changing logical coordinates.
@@ -118,5 +156,5 @@ const path = require('node:path');
     failures.forEach(message => console.error('VISUAL FAIL', message));
     process.exit(1);
   }
-  console.log('Visual smoke passed: desktop-only, navigation drawer, Canvas DPR=2, zero browser errors.');
+  console.log('Visual smoke passed: desktop-only, editor isolation, navigation drawer, Canvas DPR=2, zero browser errors.');
 })();
